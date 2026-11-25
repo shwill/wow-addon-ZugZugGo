@@ -4,7 +4,7 @@ local L = ns.L
 local ARRIVE, PASS, OFF, EPS = 10, 25, 40, 6
 local sqrt = math.sqrt
 local route, ticker, trail, own
-local lastPlan = 0
+local lastPlan, gen = 0, 0
 
 local function d2(ax, ay, bx, by) return sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) end
 
@@ -190,7 +190,10 @@ function ns.plan(quiet, dx, dy)
     return
   end
   local g = ns.graph(ui)
+  gen = gen + 1
+  local mine = gen
   ns.run(function()
+    if mine ~= gen then return end
     local function pick(rf, rt)
       local from, to = ns.near(g, px, py, rf), ns.near(g, dx, dy, rt)
       local goal = {}
@@ -222,6 +225,7 @@ function ns.plan(quiet, dx, dy)
       flat[#flat + 1] = math.floor(q[2] * 10 + 0.5) / 10
       if k > 1 then total = total + d2(q[1], q[2], pts[k - 1][1], pts[k - 1][2]) end
     end
+    if mine ~= gen then return end
     route = { ui = ui, g = raw, pts = pts, i = 2, dest = { dx, dy }, total = total, flat = flat, px = px, py = py }
     ns.char.dest = { dx, dy }
     forget()
@@ -277,7 +281,9 @@ ns.on("USER_WAYPOINT_UPDATED", function()
   if wp then
     if isOwn(wp) then return end
     forget()
-    C_Timer.After(0.1, function() ns.plan() end)
+    local any = ns.graphs[next(ns.graphs)]
+    local dx, dy = ns.pinWorld(any)
+    if dx then ns.plan(false, dx, dy) end
   elseif route then
     if own then
       local p = route.pts[route.i]
