@@ -238,6 +238,7 @@ function ns.debug()
     end
   end
   if route then ns.print("route", route.i, "/", #route.pts, ns.yards(remaining())) end
+  ns.print("map", ns.mapInfo())
 end
 
 ns.on("USER_WAYPOINT_UPDATED", function()

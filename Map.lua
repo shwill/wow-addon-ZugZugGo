@@ -39,19 +39,25 @@ end
 function P:RemoveAllData() hideAll() end
 
 function P:RefreshAllData()
+  P.why = "no layer"
   if not layer then return end
   hideAll()
   local r = ns.route()
   local map = self:GetMap()
   local m = map:GetMapID()
+  P.why = "no route or map"
   if not r or not m then return end
   local cont = r.g.cont
   local l, rr, t, b = 0, 1, 0, 1
   if m ~= cont then
     l, rr, t, b = C_Map.GetMapRectOnMap(m, cont)
+    P.why = "no rect of " .. m
     if not l or rr == l or b == t then return end
   end
+  P.why = format("drawn on %d, rect %.3f %.3f %.3f %.3f", m, l, rr, t, b)
   local canvas = map:GetCanvas()
+  local lm = map.GetPinFrameLevelsManager and map:GetPinFrameLevelsManager()
+  layer:SetFrameLevel((lm and lm:GetValidFrameLevel("PIN_FRAME_LEVEL_MAP_EXPLORATION") or 2002) + 10)
   local w, h = canvas:GetSize()
   local s = 1 / map:GetCanvasScale()
   local pos = {}
@@ -89,8 +95,25 @@ local function attach()
   if layer or not WorldMapFrame then return end
   layer = CreateFrame("Frame", nil, WorldMapFrame:GetCanvas())
   layer:SetAllPoints()
-  layer:SetFrameLevel(WorldMapFrame:GetCanvas():GetFrameLevel() + 400)
   WorldMapFrame:AddDataProvider(P)
+end
+
+function ns.mapInfo()
+  if not layer then return "no layer" end
+  local n, first = 0, nil
+  for k, l in pairs(lines) do
+    if l:IsShown() then
+      n = n + 1
+      if k == 1 then
+        local _, _, _, x, y = l:GetStartPoint()
+        first = format("%.0f %.0f", x or -1, y or -1)
+      end
+    end
+  end
+  local c = WorldMapFrame:GetCanvas()
+  return format("layer vis %s %dx%d lvl %d canvas %dx%d lvl %d scale %.2f lines %d first %s | %s",
+    tostring(layer:IsVisible()), layer:GetWidth(), layer:GetHeight(), layer:GetFrameLevel(), c:GetWidth(), c:GetHeight(),
+    c:GetFrameLevel(), WorldMapFrame:GetCanvasScale(), n, first or "-", P.why or "never refreshed")
 end
 
 function ns.redraw()
