@@ -1,5 +1,6 @@
 std = "lua51"
 max_line_length = 160
+files["Locale.lua"] = { max_line_length = false }
 self = false
 ignore = { "212/_", "212/self", "213", "211/ADDON" }
 globals = { "WayfinderGraphs", "WayfinderDB", "WayfinderCharDB", "SLASH_WAYFINDER1", "SLASH_WAYFINDER2", "SlashCmdList" }
