@@ -5,7 +5,7 @@ local f, tex, dist, info
 local atan2, pi, sin, cos, tan, sqrt, abs, rad = math.atan2, math.pi, math.sin, math.cos, math.tan, math.sqrt, math.abs, math.rad
 local EYE = 1.8
 local psi, phi = 0, rad(30)
-local shown
+local shown, tilt = nil, pi / 2
 
 local function save()
   local p, _, rp, x, y = f:GetPoint()
@@ -14,7 +14,7 @@ end
 
 -- the arrow lies on the ground: turned by psi (clockwise from straight ahead), seen from a camera pitched down by phi
 local function lay(a, b)
-  local k = math.max(sin(b), 0.3)
+  local k = 0.6 + 0.4 * sin(b)
   local c, s = cos(a), sin(a)
   local function uv(sx, sy)
     local u = c * sx - s * sy / k
@@ -148,7 +148,9 @@ local function build()
       if not shown then shown = psi end
       local d = (psi - shown + pi) % (2 * pi) - pi
       shown = shown + (abs(d) > 1.5 and d or d * 0.35)
-      lay(shown, pi / 2)
+      local want = ns.char.mode ~= "char" and math.min(math.max(phi, 0), pi / 2) or pi / 2
+      tilt = tilt + (want - tilt) * 0.08
+      lay(shown, tilt)
       tex:Show()
     else
       tex:Hide()
