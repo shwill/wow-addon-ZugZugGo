@@ -92,6 +92,8 @@ SlashCmdList.WAYFINDER = function(msg)
     ns.print(format(L["Trail logging %s."], ns.db.log and L["on"] or L["off"]))
   elseif cmd == "debug" then
     ns.debug()
+  elseif cmd == "arrow" then
+    ns.resetArrow()
   else
     ns.plan()
   end

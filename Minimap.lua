@@ -1,0 +1,89 @@
+local _, ns = ...
+
+local layer, paint
+local last = 0
+local sin, cos, sqrt = math.sin, math.cos, math.sqrt
+
+local function clipSquare(x1, y1, x2, y2, hw, hh)
+  local t0, t1 = 0, 1
+  local dx, dy = x2 - x1, y2 - y1
+  for _, e in ipairs({ { -dx, x1 + hw }, { dx, hw - x1 }, { -dy, y1 + hh }, { dy, hh - y1 } }) do
+    local p, q = e[1], e[2]
+    if p == 0 then
+      if q < 0 then return end
+    else
+      local r = q / p
+      if p < 0 then
+        if r > t1 then return end
+        if r > t0 then t0 = r end
+      else
+        if r < t0 then return end
+        if r < t1 then t1 = r end
+      end
+    end
+  end
+  return x1 + t0 * dx, y1 + t0 * dy, x1 + t1 * dx, y1 + t1 * dy
+end
+
+local function clipCircle(x1, y1, x2, y2, R)
+  local dx, dy = x2 - x1, y2 - y1
+  local a = dx * dx + dy * dy
+  if a == 0 then return end
+  local b = 2 * (x1 * dx + y1 * dy)
+  local c = x1 * x1 + y1 * y1 - R * R
+  local disc = b * b - 4 * a * c
+  if disc <= 0 then return end
+  local s = sqrt(disc)
+  local t0, t1 = math.max(0, (-b - s) / (2 * a)), math.min(1, (-b + s) / (2 * a))
+  if t0 >= t1 then return end
+  return x1 + t0 * dx, y1 + t0 * dy, x1 + t1 * dx, y1 + t1 * dy
+end
+
+local function draw()
+  paint:begin()
+  local r = ns.route()
+  if not r then return paint:finish() end
+  local px, py = ns.playerWorld(r.g)
+  if not px then return paint:finish() end
+  local w, h = Minimap:GetSize()
+  local scale = (w / 2) / C_Minimap.GetViewRadius()
+  local rot = GetCVar("rotateMinimap") == "1" and GetPlayerFacing()
+  if rot and issecretvalue(rot) then rot = nil end
+  local cs, sn = 1, 0
+  if rot then cs, sn = cos(rot), sin(rot) end
+  local square = GetMinimapShape and GetMinimapShape() == "SQUARE"
+  local function at(x, y)
+    local sx, sy = -(y - py) * scale, (x - px) * scale
+    return sx * cs + sy * sn, -sx * sn + sy * cs
+  end
+  local ax, ay = 0, 0
+  for k = r.i, #r.pts do
+    local bx, by = at(r.pts[k][1], r.pts[k][2])
+    local x1, y1, x2, y2
+    if square then x1, y1, x2, y2 = clipSquare(ax, ay, bx, by, w / 2 - 2, h / 2 - 2)
+    else x1, y1, x2, y2 = clipCircle(ax, ay, bx, by, w / 2 - 2) end
+    if x1 then paint:line(x1, y1, x2, y2, 2) end
+    local inside = square and math.abs(bx) < w / 2 - 4 and math.abs(by) < h / 2 - 4 or (not square and bx * bx + by * by < (w / 2 - 4) ^ 2)
+    if inside then paint:dot(bx, by, k == #r.pts and 10 or 6) end
+    if not x1 and k > r.i then break end
+    ax, ay = bx, by
+  end
+  paint:finish()
+end
+
+function ns.redrawMinimap()
+  if paint then draw() end
+end
+
+ns.on("PLAYER_LOGIN", function()
+  layer = CreateFrame("Frame", nil, Minimap)
+  layer:SetAllPoints()
+  layer:SetFrameLevel(Minimap:GetFrameLevel() + 5)
+  paint = ns.painter(layer, "CENTER")
+  layer:SetScript("OnUpdate", function(_, e)
+    last = last + e
+    if last < 0.05 then return end
+    last = 0
+    if ns.route() then draw() elseif paint.nl > 0 or paint.nd > 0 then paint:begin() paint:finish() end
+  end)
+end)

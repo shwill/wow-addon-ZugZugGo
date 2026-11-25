@@ -3,7 +3,7 @@ local L = ns.L
 
 local ARRIVE, PASS, OFF, EPS = 10, 25, 40, 6
 local sqrt = math.sqrt
-local route, pending, uid, ticker, trail
+local route, ticker, trail
 local lastPlan = 0
 
 local function d2(ax, ay, bx, by) return sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) end
@@ -45,29 +45,12 @@ local function graphFor(px, py, dx, dy)
   return nil, nil, table.concat(names, ", ")
 end
 
-local function remaining()
+function ns.remaining(px, py)
   if not route then return 0 end
-  local px, py = ns.playerWorld(route.g)
   local p = route.pts
   local d = px and d2(px, py, p[route.i][1], p[route.i][2]) or 0
   for k = route.i, #p - 1 do d = d + d2(p[k][1], p[k][2], p[k + 1][1], p[k + 1][2]) end
   return d
-end
-
-local function clearArrow()
-  if uid and TomTom and TomTom.RemoveWaypoint then pcall(TomTom.RemoveWaypoint, TomTom, uid) end
-  uid = nil
-end
-
-local function arrow()
-  clearArrow()
-  if not route or not (TomTom and TomTom.AddWaypoint) then return end
-  local p = route.pts[route.i]
-  local u, v = ns.toCont(route.g.rect, p[1], p[2])
-  local title = format(L["Waypoint %d/%d"], route.i - 1, #route.pts - 1) .. " · " .. ns.yards(remaining())
-  uid = TomTom:AddWaypoint(route.g.cont, u, v, { title = "Wayfinder: " .. title, persistent = false, minimap = true, world = false,
-    crazy = true, from = "Wayfinder", silent = true, cleardistance = 0, arrivaldistance = ARRIVE })
-  if uid and TomTom.SetCrazyArrow then TomTom:SetCrazyArrow(uid, ARRIVE, title) end
 end
 
 local function endTrail(result)
@@ -104,17 +87,15 @@ local function tick()
   if not route then return end
   local px, py = ns.playerWorld(route.g)
   if not px then return end
+  route.px, route.py = px, py
   logStep(px, py)
   local p, i = route.pts, route.i
-  local moved = false
   while i <= #p do
     local here = d2(px, py, p[i][1], p[i][2])
     if here <= ARRIVE then
       i = i + 1
-      moved = true
     elseif i < #p and here <= PASS and d2(px, py, p[i + 1][1], p[i + 1][2]) < d2(p[i][1], p[i][2], p[i + 1][1], p[i + 1][2]) then
       i = i + 1
-      moved = true
     else
       break
     end
@@ -126,10 +107,8 @@ local function tick()
     return
   end
   route.i = i
-  if moved then
-    arrow()
-    ns.redraw()
-  elseif segDist(px, py, p[i - 1][1], p[i - 1][2], p[i][1], p[i][2]) > OFF and GetTime() - lastPlan > 5 then
+  ns.redraw()
+  if segDist(px, py, p[i - 1][1], p[i - 1][2], p[i][1], p[i][2]) > OFF and GetTime() - lastPlan > 5 then
     ns.print(L["Off the route, planning again."])
     ns.plan(true)
   end
@@ -139,7 +118,7 @@ function ns.route() return route end
 
 function ns.plan(quiet)
   lastPlan = GetTime()
-  local any = next(ns.graphs) and ns.graphs[next(ns.graphs)]
+  local any = ns.graphs[next(ns.graphs)]
   if not any then return end
   local px, py = ns.playerWorld(any)
   local dx, dy = ns.pinWorld(any)
@@ -152,34 +131,30 @@ function ns.plan(quiet)
     ns.print(format(L["No way graph here. Known: %s."], known))
     return
   end
-  local g = ns.graph(ui)
-  if not g then
-    pending = quiet and "quiet" or true
-    if not quiet then ns.print(format(L["Loading the way graph of %s ..."], GetLocale() == "deDE" and raw.nameDE or raw.name)) end
-    return
-  end
   if not px or not ns.inBox(raw, px, py) or not ns.inBox(raw, dx, dy) then
-    ns.print(format(L["Pin is outside the way graph of %s."], raw.name))
+    ns.print(format(L["Pin is outside the way graph of %s."], GetLocale() == "deDE" and raw.nameDE or raw.name))
     return
   end
-  local from, to = ns.near(g, px, py, 80), ns.near(g, dx, dy, 120)
-  if not from[1] then ns.print(L["No walkable spot near you."]) return end
-  if not to[1] then ns.print(L["No walkable spot near the pin."]) return end
-  local s, t, best
-  for a = 1, math.min(#from, 12) do
-    for b = 1, math.min(#to, 12) do
-      local fa, tb = from[a], to[b]
-      if g.C[fa[1]] == g.C[tb[1]] and (not best or fa[2] + tb[2] < best) then
-        s, t, best = fa[1], tb[1], fa[2] + tb[2]
+  local g = ns.graph(ui)
+  ns.run(function()
+    local from, to = ns.near(g, px, py, 80), ns.near(g, dx, dy, 120)
+    if not from[1] then ns.print(L["No walkable spot near you."]) return end
+    if not to[1] then ns.print(L["No walkable spot near the pin."]) return end
+    local s, t, best
+    for a = 1, math.min(#from, 12) do
+      for b = 1, math.min(#to, 12) do
+        local fa, tb = from[a], to[b]
+        local pa = ns.part(g, fa[1])
+        if pa < 63 and pa == ns.part(g, tb[1]) and (not best or fa[2] + tb[2] < best) then
+          s, t, best = fa[1], tb[1], fa[2] + tb[2]
+        end
       end
     end
-  end
-  if not s then ns.print(L["No way found on foot."]) return end
-  ns.run(function()
+    if not s then ns.print(L["No way found on foot."]) return end
     local path = ns.astar(g, s, t)
     if not path then ns.print(L["No way found on foot."]) return end
     local pts = { { px, py } }
-    for _, n in ipairs(path) do pts[#pts + 1] = { g.X[n], g.Y[n] } end
+    for _, n in ipairs(path) do pts[#pts + 1] = n end
     pts[#pts + 1] = { dx, dy }
     pts = simplify(pts, EPS)
     local flat, total = {}, 0
@@ -188,23 +163,15 @@ function ns.plan(quiet)
       flat[#flat + 1] = math.floor(q[2] * 10 + 0.5) / 10
       if k > 1 then total = total + d2(q[1], q[2], pts[k - 1][1], pts[k - 1][2]) end
     end
-    route = { ui = ui, g = raw, pts = pts, i = 2, dest = { dx, dy }, total = total, flat = flat }
+    route = { ui = ui, g = raw, pts = pts, i = 2, dest = { dx, dy }, total = total, flat = flat, px = px, py = py }
     startTrail(route)
     if not quiet then
       ns.print(format(L["Route: %s, %d waypoints, on foot %s, mounted %s."], ns.yards(total), #pts - 1, ns.clock(total / 7), ns.clock(total / ns.mountSpeed())))
     end
-    arrow()
     ns.redraw()
-    if not ticker then ticker = C_Timer.NewTicker(0.5, tick) end
+    ns.showArrow(true)
+    if not ticker then ticker = C_Timer.NewTicker(0.25, tick) end
   end)
-end
-
-function ns.graphReady()
-  if pending then
-    local quiet = pending == "quiet"
-    pending = nil
-    ns.plan(quiet)
-  end
 end
 
 function ns.stop(silent)
@@ -213,31 +180,23 @@ function ns.stop(silent)
     ns.print(L["Route stopped."])
   end
   route = nil
-  clearArrow()
   if ticker then ticker:Cancel() ticker = nil end
   ns.redraw()
+  ns.showArrow(false)
 end
 
 function ns.debug()
   local any = ns.graphs[next(ns.graphs)]
   local px, py = ns.playerWorld(any)
   local dx, dy = ns.pinWorld(any)
-  ns.print("player world", px and format("%.1f %.1f", px, py) or "-", "pin world", dx and format("%.1f %.1f", dx, dy) or "-")
-  local wp = C_Map.GetBestMapForUnit("player")
-  local zp = wp and C_Map.GetPlayerMapPosition(wp, "player")
-  if zp then ns.print("map", wp, format("%.2f %.2f", zp.x * 100, zp.y * 100)) end
-  local cont, v = C_Map.GetWorldPosFromMapPos(any.ui, CreateVector2D(0, 0))
-  if v then ns.print("api topleft of", any.ui, cont, format("%.1f %.1f", v:GetXY()), "data", any.box[2], any.box[4]) end
+  ns.print("player world", px and format("%.1f %.1f", px, py) or "-", "pin world", dx and format("%.1f %.1f", dx, dy) or "-",
+    "facing", tostring(GetPlayerFacing()))
   for ui in pairs(ns.graphs) do
     local g = ns.graph(ui)
-    if g and px then
-      local n = ns.near(g, px, py, 80)[1]
-      ns.print(ui, "nodes", g.n, "nearest", n and format("%d (%.1f yd, z %.1f)", n[1], n[2], g.Z[n[1]]) or "-")
-    else
-      ns.print(ui, g and "ready" or "loading")
-    end
+    local n = px and ns.near(g, px, py, 80)[1]
+    ns.print(ui, "nodes", g.n, "nearest", n and format("%d (%.1f yd, part %d)", n[1], n[2], ns.part(g, n[1])) or "-")
   end
-  if route then ns.print("route", route.i, "/", #route.pts, ns.yards(remaining())) end
+  if route then ns.print("route", route.i, "/", #route.pts, ns.yards(ns.remaining(px, py))) end
   ns.print("map", ns.mapInfo())
 end
 
@@ -251,6 +210,5 @@ ns.on("USER_WAYPOINT_UPDATED", function()
 end)
 
 ns.on("PLAYER_ENTERING_WORLD", function()
-  for ui in pairs(ns.graphs) do ns.graph(ui) end
   if C_Map.HasUserWaypoint() and not route then C_Timer.After(2, function() ns.plan(true) end) end
 end)
