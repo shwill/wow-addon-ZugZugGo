@@ -1,6 +1,9 @@
 local ADDON, ns = ...
 local L = ns.L
 
+WayfinderGraphs = WayfinderGraphs or {}
+ns.graphs = WayfinderGraphs
+
 local f = CreateFrame("Frame")
 local handlers = {}
 f:SetScript("OnEvent", function(_, ev, ...)
@@ -97,10 +100,18 @@ C_Timer.NewTicker(2, function()
   if run and not issecretvalue(run) and run > (ns.char.mountSpeed or 0) and run < 30 then ns.char.mountSpeed = run end
 end)
 
+function ns.loadAll()
+  local ok, why = C_AddOns.LoadAddOn("Wayfinder_AllZones")
+  if not ok then return ns.print(format(L["Could not load %s: %s"], "Wayfinder_AllZones", tostring(why))) end
+  local n = 0
+  for _ in pairs(ns.graphs) do n = n + 1 end
+  ns.print(format(L["All zones loaded (%d way graphs)."], n))
+end
+
 SLASH_WAYFINDER1 = "/wf"
 SLASH_WAYFINDER2 = "/wayfinder"
 SlashCmdList.WAYFINDER = function(msg)
-  local cmd = (msg or ""):lower():match("^%s*(%S*)")
+  local cmd, arg = (msg or ""):lower():match("^%s*(%S*)%s*(%S*)")
   if cmd == "stop" then
     ns.stop()
   elseif cmd == "log" then
@@ -108,6 +119,10 @@ SlashCmdList.WAYFINDER = function(msg)
     ns.print(format(L["Trail logging %s."], ns.db.log and L["on"] or L["off"]))
   elseif cmd == "debug" then
     ns.debug()
+  elseif cmd == "from" then
+    ns.setOrigin(arg ~= "off")
+  elseif cmd == "all" then
+    ns.loadAll()
   elseif cmd == "arrow" then
     ns.resetArrow()
   elseif cmd == "cam" then

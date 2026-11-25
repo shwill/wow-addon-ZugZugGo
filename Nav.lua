@@ -45,6 +45,8 @@ local function conts()
 end
 
 function ns.here()
+  local o = ns.char.origin
+  if o then return o[1], o[2], o[3] end
   for _, g in ipairs(conts()) do
     local x, y = ns.playerWorld(g)
     if x then return x, y, g.cont end
@@ -114,10 +116,10 @@ local function camera() return ns.char.mode ~= "char" end
 
 local function mapPos(r, x, y)
   local cu, cv = ns.toCont(r.g.rect, x, y)
-  local l, rr, t, b = C_Map.GetMapRectOnMap(r.ui, r.g.cont)
+  local l, rr, t, b = C_Map.GetMapRectOnMap(r.g.ui, r.g.cont)
   if l and rr ~= l and b ~= t then
     local u, v = (cu - l) / (rr - l), (cv - t) / (b - t)
-    if u >= 0 and u <= 1 and v >= 0 and v <= 1 then return r.ui, u, v end
+    if u >= 0 and u <= 1 and v >= 0 and v <= 1 then return r.g.ui, u, v end
   end
   return r.g.cont, cu, cv
 end
@@ -136,7 +138,7 @@ local function clearBend()
 end
 
 local function setBend()
-  if not route or not camera() then return clearBend() end
+  if not route or not camera() or ns.char.origin then return clearBend() end
   local p = route.pts[route.i]
   local m, u, v = mapPos(route, p[1], p[2])
   if own and own.i == route.i and own.m == m then return end
@@ -155,7 +157,7 @@ local function isOwn(wp)
 end
 
 local function tick()
-  if not route then return end
+  if not route or ns.char.origin then return end
   local px, py = ns.playerWorld(route.g)
   if not px then return end
   route.px, route.py = px, py
@@ -262,7 +264,7 @@ function ns.plan(quiet, dest)
       ns.print(format(L["Route: %s, %d waypoints, on foot %s, mounted %s."], ns.yards(total), #pts - 1, ns.clock(total / 7), ns.clock(total / ns.mountSpeed())))
     end
     ns.redraw()
-    ns.showArrow(true)
+    ns.showArrow(not ns.char.origin)
     if not ticker then ticker = C_Timer.NewTicker(0.25, tick) end
   end)
 end
@@ -278,6 +280,20 @@ function ns.stop(silent)
   if ticker then ticker:Cancel() ticker = nil end
   ns.redraw()
   ns.showArrow(false)
+end
+
+function ns.setOrigin(on)
+  if on then
+    local d = ns.pinDest()
+    if not d then return ns.print(L["Set a pin on the map first (Ctrl-click)."]) end
+    ns.stop(true)
+    ns.char.origin = d
+    ns.print(L["Test start set at the pin. Set another pin as the destination; /wf from off goes back to your position."])
+  else
+    ns.char.origin = nil
+    ns.stop(true)
+    ns.print(L["Test start removed, routes start at you again."])
+  end
 end
 
 function ns.setMode(m)

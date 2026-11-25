@@ -20,6 +20,8 @@ Zones with a way graph: **Ashenvale**, **Hillsbrad Foothills**, **Alterac Mounta
 | `/wf stop` | stop the route (or Ctrl-right-click the arrow; Cmd-right-click works too on a Mac) |
 | `/wf log` | trail logging on or off (default on: planned route and the way you walked are kept in the saved variables, for finding errors in the graph) |
 | `/wf cam` | arrow follows the camera (default) or your character |
+| `/wf from` | test start: route from the current pin instead of from you; set a second pin as the destination (`/wf from off` ends it) |
+| `/wf all` | load the way graphs of every zone (addon Wayfinder_AllZones, about 34 MB) |
 | `/wf arrow` | put the arrow back to its place at the top (drag it to move it) |
 | `/wf debug` | positions, nearest graph node, route state |
 

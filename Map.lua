@@ -40,6 +40,10 @@ function P:RefreshAllData()
     px, py = x, y
   end
   paint:dot(px, py, 14 * s)
+  if ns.char.origin then
+    local ox, oy = at(list[1][1], list[1][2])
+    paint:dot(ox, oy, 12 * s)
+  end
   paint:finish()
   P.why = format("drawn on %d", m)
 end
