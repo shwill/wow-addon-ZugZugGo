@@ -1,0 +1,11 @@
+std = "lua51"
+max_line_length = 160
+self = false
+ignore = { "212/_", "212/self", "213", "211/ADDON" }
+globals = { "WayfinderDB", "WayfinderCharDB", "SLASH_WAYFINDER1", "SLASH_WAYFINDER2", "SlashCmdList" }
+read_globals = {
+  "CreateFrame", "C_Timer", "C_Map", "CreateVector2D", "CreateFromMixins", "MapCanvasDataProviderMixin", "WorldMapFrame",
+  "TomTom", "GetUnitSpeed", "IsMounted", "GetLocale", "GetTime", "issecretvalue", "format", "print", "unpack", "time",
+  "debugprofilestop", "geterrorhandler",
+}
+files["Data/*.lua"] = { max_line_length = false }

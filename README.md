@@ -1,0 +1,32 @@
+# Wayfinder
+
+Set a pin on the world map (Ctrl-click) and Wayfinder plans the walk there along paths you can really take: around cliffs, up the switchback to the cave, over the bridge instead of through the river. The route is drawn on the world map, and the TomTom arrow points to the next bend.
+
+```
+Wayfinder Route: 1843 yd, 14 waypoints, on foot 4:23, mounted 2:44.
+```
+
+## How it gets its data
+
+The way graph is computed outside the game from the game's own collision geometry (a Recast navmesh of the zone). Every edge of the graph is a straight line that can be walked, so the arrow never points into a wall. Mounted time uses the fastest ground speed seen while you were mounted.
+
+Zones with a way graph: **Ashenvale** (test).
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/wf` | plan the route to the map pin (also happens on its own when you set a pin) |
+| `/wf stop` | stop the route |
+| `/wf log` | trail logging on or off (default on: planned route and the way you walked are kept in the saved variables, for finding errors in the graph) |
+| `/wf debug` | positions, nearest graph node, route state |
+
+## Caveats
+
+- Walking only, inside a zone with a way graph. No flight paths, boats or zone changes yet.
+- Not in the graph: jumping down, swimming in deep water, doors and other moving objects, hostile mobs.
+- The arrow needs TomTom. Without it you still get the line on the world map.
+
+## Install
+
+Copy the `Wayfinder` folder to `_forever_/Interface/AddOns/`.

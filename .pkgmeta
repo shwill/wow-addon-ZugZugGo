@@ -1,0 +1,4 @@
+package-as: Wayfinder
+enable-nolib-creation: no
+ignore:
+  - .luacheckrc

@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: Wayfinder
+## Notes: Walking route to your map pin along real paths, with an arrow to the next bend
+## Author: sebas
+## Version: @project-version@
+## OptionalDeps: TomTom
+## SavedVariables: WayfinderDB
+## SavedVariablesPerCharacter: WayfinderCharDB
+## X-Website: https://github.com/shwill/wow-addon-Wayfinder
+
+Locale.lua
+Data\Ashenvale.lua
+Core.lua
+Graph.lua
+Nav.lua
+Map.lua

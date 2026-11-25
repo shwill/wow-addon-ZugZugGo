@@ -1,0 +1,98 @@
+local ADDON, ns = ...
+local L = ns.L
+
+local f = CreateFrame("Frame")
+local handlers = {}
+f:SetScript("OnEvent", function(_, ev, ...)
+  for _, fn in ipairs(handlers[ev]) do fn(...) end
+end)
+
+function ns.on(ev, fn)
+  if not handlers[ev] then
+    handlers[ev] = {}
+    f:RegisterEvent(ev)
+  end
+  table.insert(handlers[ev], fn)
+end
+
+function ns.print(...)
+  print("|cff88ccffWayfinder|r", ...)
+end
+
+function ns.toWorld(rect, u, v)
+  return rect[2] - v * (rect[2] - rect[1]), rect[4] - u * (rect[4] - rect[3])
+end
+
+function ns.toCont(rect, x, y)
+  return (rect[4] - y) / (rect[4] - rect[3]), (rect[2] - x) / (rect[2] - rect[1])
+end
+
+function ns.playerWorld(g)
+  local p = C_Map.GetPlayerMapPosition(g.cont, "player")
+  if not p then return end
+  local u, v = p:GetXY()
+  if issecretvalue and (issecretvalue(u) or issecretvalue(v)) then return end
+  return ns.toWorld(g.rect, u, v)
+end
+
+function ns.pinWorld(g)
+  local p = C_Map.GetUserWaypoint()
+  if not p then return end
+  local u, v = p.position:GetXY()
+  if p.uiMapID ~= g.cont then
+    local l, r, t, b = C_Map.GetMapRectOnMap(p.uiMapID, g.cont)
+    if not l then return end
+    u, v = l + u * (r - l), t + v * (b - t)
+  end
+  return ns.toWorld(g.rect, u, v)
+end
+
+function ns.inBox(g, x, y)
+  local b = g.box
+  return x >= b[1] - 150 and x <= b[2] + 150 and y >= b[3] - 150 and y <= b[4] + 150
+end
+
+function ns.clock(s)
+  s = math.floor(s + 0.5)
+  if s >= 3600 then return format("%d:%02d:%02d", s / 3600, s % 3600 / 60, s % 60) end
+  return format("%d:%02d", s / 60, s % 60)
+end
+
+function ns.yards(d)
+  return format("%d yd", d + 0.5)
+end
+
+function ns.mountSpeed()
+  return math.max(ns.char.mountSpeed or 0, 7 * 1.6)
+end
+
+ns.on("ADDON_LOADED", function(name)
+  if name ~= ADDON then return end
+  WayfinderDB = WayfinderDB or {}
+  WayfinderDB.trails = WayfinderDB.trails or {}
+  if WayfinderDB.log == nil then WayfinderDB.log = true end
+  WayfinderCharDB = WayfinderCharDB or {}
+  ns.db, ns.char = WayfinderDB, WayfinderCharDB
+end)
+
+C_Timer.NewTicker(2, function()
+  if not ns.char or not IsMounted() then return end
+  local _, run = GetUnitSpeed("player")
+  if run and not issecretvalue(run) and run > (ns.char.mountSpeed or 0) and run < 30 then ns.char.mountSpeed = run end
+end)
+
+SLASH_WAYFINDER1 = "/wf"
+SLASH_WAYFINDER2 = "/wayfinder"
+SlashCmdList.WAYFINDER = function(msg)
+  local cmd = (msg or ""):lower():match("^%s*(%S*)")
+  if cmd == "stop" then
+    ns.stop()
+  elseif cmd == "log" then
+    ns.db.log = not ns.db.log
+    ns.print(format(L["Trail logging %s."], ns.db.log and L["on"] or L["off"]))
+  elseif cmd == "debug" then
+    ns.debug()
+  else
+    ns.plan()
+  end
+end
