@@ -42,7 +42,7 @@ end
 local function draw()
   paint:begin()
   local r = ns.route()
-  if not r then return paint:finish() end
+  if not r or IsInInstance() then return paint:finish() end
   local px, py = ns.playerWorld(r.g)
   if not px then return paint:finish() end
   local w, h = Minimap:GetSize()

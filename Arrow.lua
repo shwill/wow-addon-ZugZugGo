@@ -137,6 +137,16 @@ local function build()
   f:SetScript("OnDragStart", f.StartMoving)
   f:SetScript("OnDragStop", function() f:StopMovingOrSizing() save() end)
   f:SetClampedToScreen(true)
+  f:SetScript("OnMouseUp", function(_, button)
+    if button == "RightButton" and (IsControlKeyDown() or IsMetaKeyDown()) then ns.stop() end
+  end)
+  f:SetScript("OnEnter", function()
+    GameTooltip:SetOwner(f, "ANCHOR_BOTTOM")
+    GameTooltip:AddLine("Wayfinder")
+    GameTooltip:AddLine(L["Drag to move. Ctrl-right-click (Cmd on a Mac) drops the route."], 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  f:SetScript("OnLeave", function() GameTooltip:Hide() end)
   tex = f:CreateTexture(nil, "ARTWORK")
   tex:SetTexture(ns.MEDIA .. "arrow-top", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
   tex:SetSize(80, 80)
@@ -168,8 +178,10 @@ local function build()
     acc = 0
     local r = ns.route()
     if not r then f:Hide() return end
+    if IsInInstance() then f:SetAlpha(0) return end
     local px, py = ns.playerWorld(r.g)
-    if not px then return end
+    if not px then f:SetAlpha(0) return end
+    f:SetAlpha(1)
     local ok = ns.char.mode ~= "char" and fromCamera(r, px, py) or fromFacing(r, px, py)
     if ok then
       if not shown then shown = psi end

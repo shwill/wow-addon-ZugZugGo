@@ -17,7 +17,7 @@ Zones with a way graph: **Ashenvale** (test).
 | Command | What it does |
 |---|---|
 | `/wf` | plan the route to the map pin (also happens on its own when you set a pin) |
-| `/wf stop` | stop the route |
+| `/wf stop` | stop the route (or Ctrl-right-click the arrow; Cmd-right-click works too on a Mac) |
 | `/wf log` | trail logging on or off (default on: planned route and the way you walked are kept in the saved variables, for finding errors in the graph) |
 | `/wf cam` | arrow follows the camera (default) or your character |
 | `/wf arrow` | put the arrow back to its place at the top (drag it to move it) |
@@ -25,6 +25,7 @@ Zones with a way graph: **Ashenvale** (test).
 
 ## Caveats
 
+- Nothing is shown inside dungeons and raids: the game gives addons no position there.
 - Walking only, inside a zone with a way graph. No flight paths, boats or zone changes yet.
 - Not in the graph: jumping down, swimming in deep water, doors and other moving objects, hostile mobs.
 

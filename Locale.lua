@@ -15,6 +15,7 @@ local de = {
   ["Waypoint %d/%d"] = "Wegpunkt %d/%d",
   ["Trail logging %s."] = "Spuraufzeichnung %s.",
   ["on"] = "an",
+  ["Drag to move. Ctrl-right-click (Cmd on a Mac) drops the route."] = "Ziehen zum Verschieben. Strg-Rechtsklick (am Mac auch Cmd) verwirft die Route.",
   ["Arrow follows the %s."] = "Der Pfeil richtet sich nach der %s.",
   ["character"] = "Figur",
   ["camera"] = "Kamera",
