@@ -5,6 +5,7 @@ local f, tex, dist, info
 local atan2, pi, sin, cos, tan, sqrt, abs, rad = math.atan2, math.pi, math.sin, math.cos, math.tan, math.sqrt, math.abs, math.rad
 local EYE = 1.8
 local psi, phi = 0, rad(30)
+local shown
 
 local function save()
   local p, _, rp, x, y = f:GetPoint()
@@ -144,7 +145,10 @@ local function build()
     if not px then return end
     local ok = ns.char.mode ~= "char" and fromCamera(r, px, py) or fromFacing(r, px, py)
     if ok then
-      lay(psi, phi)
+      if not shown then shown = psi end
+      local d = (psi - shown + pi) % (2 * pi) - pi
+      shown = shown + (abs(d) > 1.5 and d or d * 0.35)
+      lay(shown, pi / 2)
       tex:Show()
     else
       tex:Hide()
