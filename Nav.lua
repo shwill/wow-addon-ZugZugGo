@@ -209,6 +209,9 @@ function ns.plan(quiet, dest)
     return
   end
   local ui, raw, known = graphFor(px, py, cont, dest)
+  if not ui and ns.loadAll(true) then
+    ui, raw, known = graphFor(px, py, cont, dest)
+  end
   if not ui then
     ns.print(format(L["No way graph here. Known: %s."], known))
     return

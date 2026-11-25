@@ -100,12 +100,17 @@ C_Timer.NewTicker(2, function()
   if run and not issecretvalue(run) and run > (ns.char.mountSpeed or 0) and run < 30 then ns.char.mountSpeed = run end
 end)
 
-function ns.loadAll()
+function ns.loadAll(auto)
+  if C_AddOns.IsAddOnLoaded("Wayfinder_AllZones") then return false end
   local ok, why = C_AddOns.LoadAddOn("Wayfinder_AllZones")
-  if not ok then return ns.print(format(L["Could not load %s: %s"], "Wayfinder_AllZones", tostring(why))) end
+  if not ok then
+    if not auto then ns.print(format(L["Could not load %s: %s"], "Wayfinder_AllZones", tostring(why))) end
+    return false
+  end
   local n = 0
   for _ in pairs(ns.graphs) do n = n + 1 end
   ns.print(format(L["All zones loaded (%d way graphs)."], n))
+  return true
 end
 
 SLASH_WAYFINDER1 = "/wf"
