@@ -291,6 +291,7 @@ function ns.setOrigin(on)
     if not d then return ns.print(L["Set a pin on the map first (Ctrl-click)."]) end
     ns.stop(true)
     ns.char.origin = d
+    ns.redraw()
     ns.print(L["Test start set at the pin. Set another pin as the destination; /wf from off goes back to your position."])
   else
     ns.char.origin = nil

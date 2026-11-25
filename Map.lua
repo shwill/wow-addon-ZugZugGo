@@ -14,6 +14,15 @@ function P:RefreshAllData()
   local r = ns.route()
   local map = self:GetMap()
   local m = map:GetMapID()
+  local o = ns.char.origin
+  if not r and o then
+    for _, g in pairs(ns.graphs) do
+      if g.cont == o[3] then
+        r = { g = g, pts = { o }, i = 2, px = o[1], py = o[2] }
+        break
+      end
+    end
+  end
   P.why = "no route or map"
   if not r or not m then return paint:finish() end
   local cont = r.g.cont
@@ -39,7 +48,7 @@ function P:RefreshAllData()
     paint:line(px, py, x, y, 2.5 * s)
     px, py = x, y
   end
-  paint:dot(px, py, 14 * s)
+  if r.i <= #r.pts then paint:dot(px, py, 14 * s) end
   if ns.char.origin then
     local ox, oy = at(list[1][1], list[1][2])
     paint:dot(ox, oy, 12 * s)
