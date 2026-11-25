@@ -27,7 +27,22 @@ function ns.toCont(rect, x, y)
   return (rect[4] - y) / (rect[4] - rect[3]), (rect[2] - x) / (rect[2] - rect[1])
 end
 
+local contCache = {}
+function ns.contOf(m)
+  if not m then return end
+  if contCache[m] ~= nil then return contCache[m] or nil end
+  local id, info = m, C_Map.GetMapInfo(m)
+  while info and info.mapType and info.mapType > 2 and info.parentMapID and info.parentMapID > 0 do
+    id = info.parentMapID
+    info = C_Map.GetMapInfo(id)
+  end
+  local c = info and info.mapType == 2 and id or false
+  contCache[m] = c
+  return c or nil
+end
+
 function ns.playerWorld(g)
+  if ns.contOf(C_Map.GetBestMapForUnit("player")) ~= g.cont then return end
   local p = C_Map.GetPlayerMapPosition(g.cont, "player")
   if not p then return end
   local u, v = p.x, p.y
@@ -38,10 +53,11 @@ end
 function ns.pinWorld(g)
   local p = C_Map.GetUserWaypoint()
   if not p then return end
+  if ns.contOf(p.uiMapID) ~= g.cont then return end
   local u, v = p.position.x, p.position.y
   if p.uiMapID ~= g.cont then
     local l, r, t, b = C_Map.GetMapRectOnMap(p.uiMapID, g.cont)
-    if not l then return end
+    if not l or r <= l or b <= t then return end
     u, v = l + u * (r - l), t + v * (b - t)
   end
   return ns.toWorld(g.rect, u, v)
