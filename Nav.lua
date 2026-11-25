@@ -36,12 +36,39 @@ local function simplify(pts, eps)
   return out
 end
 
-local function graphFor(px, py, dx, dy)
-  local names = {}
-  for ui, g in pairs(ns.graphs) do
-    names[#names + 1] = g.name
-    if ns.inBox(g, px, py) or ns.inBox(g, dx, dy) then return ui, g end
+local function conts()
+  local out, seen = {}, {}
+  for _, g in pairs(ns.graphs) do
+    if not seen[g.cont] then seen[g.cont] = true out[#out + 1] = g end
   end
+  return out
+end
+
+function ns.here()
+  for _, g in ipairs(conts()) do
+    local x, y = ns.playerWorld(g)
+    if x then return x, y, g.cont end
+  end
+end
+
+function ns.pinDest()
+  for _, g in ipairs(conts()) do
+    local x, y = ns.pinWorld(g)
+    if x then return { x, y, g.cont } end
+  end
+end
+
+local function graphFor(px, py, cont, d)
+  local names, near = {}, nil
+  for ui, g in pairs(ns.graphs) do
+    names[#names + 1] = GetLocale() == "deDE" and g.nameDE or g.name
+    if g.cont == cont and px and ns.inBox(g, px, py) then
+      if d and d[3] == cont and ns.inBox(g, d[1], d[2]) then return ui, g end
+      near = near or { ui, g }
+    end
+  end
+  table.sort(names)
+  if near then return near[1], near[2] end
   return nil, nil, table.concat(names, ", ")
 end
 
@@ -164,28 +191,28 @@ end
 
 function ns.route() return route end
 
-function ns.plan(quiet, dx, dy)
+function ns.plan(quiet, dest)
   lastPlan = GetTime()
-  local any = ns.graphs[next(ns.graphs)]
-  if not any then return end
-  local px, py = ns.playerWorld(any)
-  if not dx then
+  if not next(ns.graphs) then return end
+  local px, py, cont = ns.here()
+  if not dest then
     if route and isOwn(C_Map.GetUserWaypoint()) then
-      dx, dy = route.dest[1], route.dest[2]
+      dest = route.dest
     else
-      dx, dy = ns.pinWorld(any)
+      dest = ns.pinDest()
     end
   end
-  if not dx then
+  if not dest then
     if not quiet then ns.print(L["Set a pin on the map first (Ctrl-click)."]) end
     return
   end
-  local ui, raw, known = graphFor(px or dx, py or dy, dx, dy)
+  local ui, raw, known = graphFor(px, py, cont, dest)
   if not ui then
     ns.print(format(L["No way graph here. Known: %s."], known))
     return
   end
-  if not px or not ns.inBox(raw, px, py) or not ns.inBox(raw, dx, dy) then
+  local dx, dy = dest[1], dest[2]
+  if dest[3] ~= raw.cont or not ns.inBox(raw, dx, dy) then
     ns.print(format(L["Pin is outside the way graph of %s."], GetLocale() == "deDE" and raw.nameDE or raw.name))
     return
   end
@@ -226,8 +253,8 @@ function ns.plan(quiet, dx, dy)
       if k > 1 then total = total + d2(q[1], q[2], pts[k - 1][1], pts[k - 1][2]) end
     end
     if mine ~= gen then return end
-    route = { ui = ui, g = raw, pts = pts, i = 2, dest = { dx, dy }, total = total, flat = flat, px = px, py = py }
-    ns.char.dest = { dx, dy }
+    route = { ui = ui, g = raw, pts = pts, i = 2, dest = dest, total = total, flat = flat, px = px, py = py }
+    ns.char.dest = dest
     forget()
     setBend()
     startTrail(route)
@@ -261,14 +288,14 @@ function ns.setMode(m)
 end
 
 function ns.debug()
-  local any = ns.graphs[next(ns.graphs)]
-  local px, py = ns.playerWorld(any)
-  local dx, dy = ns.pinWorld(any)
-  ns.print("player world", px and format("%.1f %.1f", px, py) or "-", "pin world", dx and format("%.1f %.1f", dx, dy) or "-",
+  local px, py, cont = ns.here()
+  local d = ns.pinDest()
+  local dx, dy = d and d[1], d and d[2]
+  ns.print("continent", tostring(cont), "player world", px and format("%.1f %.1f", px, py) or "-", "pin world", dx and format("%.1f %.1f", dx, dy) or "-",
     "facing", tostring(GetPlayerFacing()))
-  for ui in pairs(ns.graphs) do
+  for ui, raw in pairs(ns.graphs) do
     local g = ns.graph(ui)
-    local n = px and ns.near(g, px, py, 80)[1]
+    local n = px and raw.cont == cont and ns.inBox(raw, px, py) and ns.near(g, px, py, 80)[1]
     ns.print(ui, "nodes", g.n, "nearest", n and format("%d (%.1f yd, part %d)", n[1], n[2], ns.part(g, n[1])) or "-")
   end
   if route then ns.print("route", route.i, "/", #route.pts, ns.yards(ns.remaining(px, py))) end
@@ -281,9 +308,8 @@ ns.on("USER_WAYPOINT_UPDATED", function()
   if wp then
     if isOwn(wp) then return end
     forget()
-    local any = ns.graphs[next(ns.graphs)]
-    local dx, dy = ns.pinWorld(any)
-    if dx then ns.plan(false, dx, dy) end
+    local d = ns.pinDest()
+    if d then ns.plan(false, d) end
   elseif route then
     if own then
       local p = route.pts[route.i]
@@ -298,8 +324,11 @@ end)
 ns.on("PLAYER_ENTERING_WORLD", function()
   if route then return end
   local d = ns.char.dest
+  if d and not d[3] then
+    ns.char.dest, d = nil, nil
+  end
   if d then
-    C_Timer.After(2, function() ns.plan(true, d[1], d[2]) end)
+    C_Timer.After(2, function() ns.plan(true, d) end)
   elseif C_Map.HasUserWaypoint() then
     C_Timer.After(2, function() ns.plan(true) end)
   end
