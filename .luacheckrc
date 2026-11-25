@@ -6,6 +6,6 @@ globals = { "WayfinderDB", "WayfinderCharDB", "SLASH_WAYFINDER1", "SLASH_WAYFIND
 read_globals = {
   "CreateFrame", "C_Timer", "C_Map", "CreateVector2D", "CreateFromMixins", "MapCanvasDataProviderMixin", "WorldMapFrame",
   "TomTom", "GetUnitSpeed", "IsMounted", "GetLocale", "GetTime", "issecretvalue", "format", "print", "unpack", "time",
-  "debugprofilestop", "geterrorhandler", "GetPlayerFacing", "GetCVar", "GetMinimapShape", "Minimap", "C_Minimap", "UIParent",
+  "debugprofilestop", "geterrorhandler", "IsSwimming", "GetPlayerFacing", "GetCVar", "GetMinimapShape", "Minimap", "C_Minimap", "UIParent",
 }
 files["Data/*.lua"] = { max_line_length = false }

@@ -108,7 +108,7 @@ local function tick()
   end
   route.i = i
   ns.redraw()
-  if segDist(px, py, p[i - 1][1], p[i - 1][2], p[i][1], p[i][2]) > OFF and GetTime() - lastPlan > 5 then
+  if not IsSwimming() and segDist(px, py, p[i - 1][1], p[i - 1][2], p[i][1], p[i][2]) > OFF and GetTime() - lastPlan > 5 then
     ns.print(L["Off the route, planning again."])
     ns.plan(true)
   end
@@ -137,19 +137,24 @@ function ns.plan(quiet)
   end
   local g = ns.graph(ui)
   ns.run(function()
-    local from, to = ns.near(g, px, py, 80), ns.near(g, dx, dy, 120)
-    if not from[1] then ns.print(L["No walkable spot near you."]) return end
-    if not to[1] then ns.print(L["No walkable spot near the pin."]) return end
-    local s, t, best
-    for a = 1, math.min(#from, 12) do
-      for b = 1, math.min(#to, 12) do
-        local fa, tb = from[a], to[b]
-        local pa = ns.part(g, fa[1])
-        if pa < 63 and pa == ns.part(g, tb[1]) and (not best or fa[2] + tb[2] < best) then
-          s, t, best = fa[1], tb[1], fa[2] + tb[2]
-        end
+    local function pick(rf, rt)
+      local from, to = ns.near(g, px, py, rf), ns.near(g, dx, dy, rt)
+      local goal = {}
+      for _, tb in ipairs(to) do
+        local p = ns.part(g, tb[1])
+        if p < 63 and not goal[p] then goal[p] = tb end
       end
+      local s, t, best
+      for _, fa in ipairs(from) do
+        local tb = goal[ns.part(g, fa[1])]
+        if tb and (not best or fa[2] + tb[2] < best) then s, t, best = fa[1], tb[1], fa[2] + tb[2] end
+      end
+      return s, t, #from > 0, #to > 0
     end
+    local s, t, hasFrom, hasTo = pick(IsSwimming() and 300 or 80, 120)
+    if not s then s, t, hasFrom, hasTo = pick(300, 300) end
+    if not hasFrom then ns.print(L["No walkable spot near you."]) return end
+    if not hasTo then ns.print(L["No walkable spot near the pin."]) return end
     if not s then ns.print(L["No way found on foot."]) return end
     local path = ns.astar(g, s, t)
     if not path then ns.print(L["No way found on foot."]) return end
