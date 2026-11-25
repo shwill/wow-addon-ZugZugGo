@@ -1,6 +1,6 @@
 # Wayfinder
 
-Set a pin on the world map (Ctrl-click) and Wayfinder plans the walk there along paths you can really take: around cliffs, up the switchback to the cave, over the bridge instead of through the river. The route is drawn on the world map and the minimap, and an arrow on the screen points to the next bend.
+Set a pin on the world map (Ctrl-click) and Wayfinder plans the walk there along paths you can really take: around cliffs, up the switchback to the cave, over the bridge instead of through the river. The route is drawn on the world map and the minimap, and an arrow on the screen points to the next bend, lying on the ground in the camera's perspective. The next bend is set as the game's map waypoint, so the game's own marker stands on it in the world; your destination is kept by Wayfinder.
 
 ```
 Wayfinder Route: 1843 yd, 14 waypoints, on foot 4:23, mounted 2:44.
@@ -19,6 +19,7 @@ Zones with a way graph: **Ashenvale** (test).
 | `/wf` | plan the route to the map pin (also happens on its own when you set a pin) |
 | `/wf stop` | stop the route |
 | `/wf log` | trail logging on or off (default on: planned route and the way you walked are kept in the saved variables, for finding errors in the graph) |
+| `/wf cam` | arrow follows the camera (default) or your character |
 | `/wf arrow` | put the arrow back to its place at the top (drag it to move it) |
 | `/wf debug` | positions, nearest graph node, route state |
 

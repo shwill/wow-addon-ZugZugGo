@@ -60,3 +60,26 @@ function P:finish()
   end
   for k = self.nd + 1, #self.dots do self.dots[k]:Hide() end
 end
+
+function ns.smooth(pts, cut, rounds)
+  for _ = 1, rounds or 2 do
+    local out = { pts[1] }
+    for k = 1, #pts - 1 do
+      local a, b = pts[k], pts[k + 1]
+      local dx, dy = b[1] - a[1], b[2] - a[2]
+      local len = math.sqrt(dx * dx + dy * dy)
+      local t = len > 0 and math.min(0.25, cut / len) or 0
+      if k > 1 then out[#out + 1] = { a[1] + dx * t, a[2] + dy * t } end
+      if k < #pts - 1 then out[#out + 1] = { b[1] - dx * t, b[2] - dy * t } end
+    end
+    out[#out + 1] = pts[#pts]
+    pts = out
+  end
+  return pts
+end
+
+function ns.ahead(r, px, py)
+  local list = { { px or r.px, py or r.py } }
+  for k = r.i, #r.pts do list[#list + 1] = r.pts[k] end
+  return ns.smooth(list, 12, 3)
+end

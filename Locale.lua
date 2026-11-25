@@ -15,6 +15,9 @@ local de = {
   ["Waypoint %d/%d"] = "Wegpunkt %d/%d",
   ["Trail logging %s."] = "Spuraufzeichnung %s.",
   ["on"] = "an",
+  ["Arrow follows the %s."] = "Der Pfeil richtet sich nach der %s.",
+  ["character"] = "Figur",
+  ["camera"] = "Kamera",
   ["off"] = "aus",
 }
 

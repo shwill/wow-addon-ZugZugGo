@@ -32,16 +32,14 @@ function P:RefreshAllData()
     local u, v = ns.toCont(r.g.rect, x, y)
     return (u - l) / (rr - l) * w, -(v - t) / (b - t) * h
   end
-  local px, py = at(r.px, r.py)
-  for k = r.i, #r.pts do
-    local x, y = at(r.pts[k][1], r.pts[k][2])
+  local list = ns.ahead(r)
+  local px, py = at(list[1][1], list[1][2])
+  for k = 2, #list do
+    local x, y = at(list[k][1], list[k][2])
     paint:line(px, py, x, y, 2.5 * s)
     px, py = x, y
   end
-  for k = r.i, #r.pts do
-    local x, y = at(r.pts[k][1], r.pts[k][2])
-    paint:dot(x, y, (k == #r.pts and 14 or (k == r.i and 11 or 7)) * s)
-  end
+  paint:dot(px, py, 14 * s)
   paint:finish()
   P.why = format("drawn on %d", m)
 end

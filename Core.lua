@@ -94,6 +94,9 @@ SlashCmdList.WAYFINDER = function(msg)
     ns.debug()
   elseif cmd == "arrow" then
     ns.resetArrow()
+  elseif cmd == "cam" then
+    ns.setMode(ns.char.mode == "char" and "camera" or "char")
+    ns.print(format(L["Arrow follows the %s."], ns.char.mode == "char" and L["character"] or L["camera"]))
   else
     ns.plan()
   end

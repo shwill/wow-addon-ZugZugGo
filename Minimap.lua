@@ -56,18 +56,18 @@ local function draw()
     local sx, sy = -(y - py) * scale, (x - px) * scale
     return sx * cs + sy * sn, -sx * sn + sy * cs
   end
+  local list = ns.ahead(r, px, py)
   local ax, ay = 0, 0
-  for k = r.i, #r.pts do
-    local bx, by = at(r.pts[k][1], r.pts[k][2])
+  for k = 2, #list do
+    local bx, by = at(list[k][1], list[k][2])
     local x1, y1, x2, y2
     if square then x1, y1, x2, y2 = clipSquare(ax, ay, bx, by, w / 2 - 2, h / 2 - 2)
     else x1, y1, x2, y2 = clipCircle(ax, ay, bx, by, w / 2 - 2) end
-    if x1 then paint:line(x1, y1, x2, y2, 2) end
-    local inside = square and math.abs(bx) < w / 2 - 4 and math.abs(by) < h / 2 - 4 or (not square and bx * bx + by * by < (w / 2 - 4) ^ 2)
-    if inside then paint:dot(bx, by, k == #r.pts and 10 or 6) end
-    if not x1 and k > r.i then break end
+    if x1 then paint:line(x1, y1, x2, y2, 2) elseif k > 2 then break end
     ax, ay = bx, by
   end
+  local inside = square and math.abs(ax) < w / 2 - 4 and math.abs(ay) < h / 2 - 4 or (not square and ax * ax + ay * ay < (w / 2 - 4) ^ 2)
+  if inside then paint:dot(ax, ay, 9) end
   paint:finish()
 end
 

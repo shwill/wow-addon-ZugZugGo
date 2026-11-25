@@ -2,18 +2,119 @@ local _, ns = ...
 local L = ns.L
 
 local f, tex, dist, info
-local atan2, pi = math.atan2, math.pi
+local atan2, pi, sin, cos, tan, sqrt, abs, rad = math.atan2, math.pi, math.sin, math.cos, math.tan, math.sqrt, math.abs, math.rad
+local EYE = 1.8
+local psi, phi = 0, rad(30)
 
 local function save()
   local p, _, rp, x, y = f:GetPoint()
   ns.db.arrow = { p, rp, x, y }
 end
 
+-- the arrow lies on the ground: turned by psi (clockwise from straight ahead), seen from a camera pitched down by phi
+local function lay(a, b)
+  local k = math.max(sin(b), 0.3)
+  local c, s = cos(a), sin(a)
+  local function uv(sx, sy)
+    local u = c * sx - s * sy / k
+    local v = s * sx + c * sy / k
+    return u + 0.5, 0.5 - v
+  end
+  local ulu, ulv = uv(-0.5, 0.5)
+  local llu, llv = uv(-0.5, -0.5)
+  local uru, urv = uv(0.5, 0.5)
+  local lru, lrv = uv(0.5, -0.5)
+  tex:SetTexCoord(ulu, ulv, llu, llv, uru, urv, lru, lrv)
+end
+
+-- where a ground point (distance d, angle a from the camera's heading) lands on screen, camera pitched down by b
+local function project(d, a, b, zoom, F)
+  local x, y = d * sin(a), d * cos(a) + zoom * cos(b)
+  local h = zoom * sin(b) + EYE
+  local depth = y * cos(b) + h * sin(b)
+  if depth < 0.1 then return end
+  local up = y * sin(b) - h * cos(b)
+  return x / depth * F, up / depth * F
+end
+
+local function solve(d, xs, ys, zoom, F)
+  local a, b = psi, phi
+  local function err(a1, b1)
+    local px, py = project(d, a1, b1, zoom, F)
+    if not px then return end
+    return px - xs, py - ys
+  end
+  for _ = 1, 6 do
+    local ex, ey = err(a, b)
+    if not ex then break end
+    if ex * ex + ey * ey < 1 then break end
+    local h = 0.002
+    local ax, ay = err(a + h, b)
+    local bx, by = err(a, b + h)
+    if not ax or not bx then break end
+    local j11, j21, j12, j22 = (ax - ex) / h, (ay - ey) / h, (bx - ex) / h, (by - ey) / h
+    local det = j11 * j22 - j12 * j21
+    if abs(det) < 1e-6 then break end
+    a = a - (j22 * ex - j12 * ey) / det
+    b = b - (-j21 * ex + j11 * ey) / det
+    b = math.min(math.max(b, rad(-30)), rad(88))
+  end
+  local ex, ey = err(a, b)
+  if ex and ex * ex + ey * ey < 400 then return a, b end
+  local best, ba, bb = math.huge, nil, nil
+  for i = -18, 17 do
+    for j = -6, 17 do
+      local x1, y1 = err(i * pi / 18, j * pi / 36)
+      if x1 then
+        local e = x1 * x1 + y1 * y1
+        if e < best then best, ba, bb = e, i * pi / 18, j * pi / 36 end
+      end
+    end
+  end
+  return ba, bb
+end
+
+local function fromCamera(r, px, py)
+  if not (C_Navigation and C_Navigation.GetFrame) then return end
+  local nav = C_Navigation.GetFrame()
+  if not nav or not C_Navigation.HasValidScreenPosition() then return end
+  local us = UIParent:GetEffectiveScale()
+  local nx, ny = nav:GetCenter()
+  if not nx then return end
+  local ns_ = nav:GetEffectiveScale() / us
+  local wx, wy = WorldFrame:GetCenter()
+  local ws = WorldFrame:GetEffectiveScale() / us
+  local W = WorldFrame:GetWidth() * ws
+  local xs, ys = nx * ns_ - wx * ws, ny * ns_ - wy * ws
+  if C_Navigation.WasClampedToScreen() then
+    psi = atan2(xs, ys)
+    return true
+  end
+  local t = r.pts[r.i]
+  local d = sqrt((t[1] - px) ^ 2 + (t[2] - py) ^ 2)
+  local hfov = rad(tonumber(GetCVar("cameraFov")) or 90)
+  local F = (W / 2) / tan(hfov / 2)
+  local zoom = GetCameraZoom and GetCameraZoom() or 15
+  local a, b = solve(d, xs, ys, zoom, F)
+  if not a then return end
+  psi, phi = a, b
+  return true
+end
+
+local function fromFacing(r, px, py)
+  local face = GetPlayerFacing()
+  if not face or issecretvalue(face) then return end
+  local t = r.pts[r.i]
+  psi = -(atan2(t[2] - py, t[1] - px) - face)
+  phi = pi / 2
+  return true
+end
+
 local function build()
   f = CreateFrame("Frame", "WayfinderArrow", UIParent)
-  f:SetSize(110, 110)
+  f:SetSize(120, 120)
   local a = ns.db.arrow
-  if a then f:SetPoint(a[1], UIParent, a[2], a[3], a[4]) else f:SetPoint("TOP", UIParent, "TOP", 0, -110) end
+  if a then f:SetPoint(a[1], UIParent, a[2], a[3], a[4]) else f:SetPoint("TOP", UIParent, "TOP", 0, -100) end
   f:SetMovable(true)
   f:EnableMouse(true)
   f:RegisterForDrag("LeftButton")
@@ -21,13 +122,13 @@ local function build()
   f:SetScript("OnDragStop", function() f:StopMovingOrSizing() save() end)
   f:SetClampedToScreen(true)
   tex = f:CreateTexture(nil, "ARTWORK")
-  tex:SetTexture(ns.MEDIA .. "arrow")
-  tex:SetSize(64, 64)
+  tex:SetTexture(ns.MEDIA .. "arrow", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+  tex:SetSize(80, 80)
   tex:SetPoint("TOP")
   tex:SetVertexColor(ns.FILL[1], ns.FILL[2], ns.FILL[3])
   dist = f:CreateFontString(nil, "OVERLAY")
   dist:SetFont("Fonts\\FRIZQT__.TTF", 15, "OUTLINE")
-  dist:SetPoint("TOP", tex, "BOTTOM", 0, -2)
+  dist:SetPoint("TOP", tex, "BOTTOM", 0, 2)
   info = f:CreateFontString(nil, "OVERLAY")
   info:SetFont("Fonts\\FRIZQT__.TTF", 11, "OUTLINE")
   info:SetPoint("TOP", dist, "BOTTOM", 0, -2)
@@ -41,15 +142,15 @@ local function build()
     if not r then f:Hide() return end
     local px, py = ns.playerWorld(r.g)
     if not px then return end
-    local t = r.pts[r.i]
-    local face = GetPlayerFacing()
-    if face and not issecretvalue(face) then
-      tex:SetRotation((atan2(t[2] - py, t[1] - px) - face) % (2 * pi))
+    local ok = ns.char.mode ~= "char" and fromCamera(r, px, py) or fromFacing(r, px, py)
+    if ok then
+      lay(psi, phi)
       tex:Show()
     else
       tex:Hide()
     end
-    dist:SetText(ns.yards(math.sqrt((t[1] - px) ^ 2 + (t[2] - py) ^ 2)))
+    local t = r.pts[r.i]
+    dist:SetText(ns.yards(sqrt((t[1] - px) ^ 2 + (t[2] - py) ^ 2)))
     local left = ns.remaining(px, py)
     local speed = IsMounted() and ns.mountSpeed() or 7
     info:SetText(format(L["Waypoint %d/%d"], r.i - 1, #r.pts - 1) .. "  ·  " .. ns.yards(left) .. "  ·  " .. ns.clock(left / speed))
@@ -66,5 +167,9 @@ function ns.resetArrow()
   if not f then build() end
   ns.db.arrow = nil
   f:ClearAllPoints()
-  f:SetPoint("TOP", UIParent, "TOP", 0, -110)
+  f:SetPoint("TOP", UIParent, "TOP", 0, -100)
+end
+
+function ns.arrowInfo()
+  return format("psi %.0f phi %.0f", math.deg(psi), math.deg(phi))
 end
