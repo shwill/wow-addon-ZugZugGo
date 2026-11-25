@@ -2,6 +2,8 @@ local _, ns = ...
 local L = ns.L
 
 local f, tex, dist, info
+local sides, shade = {}, nil
+local DEPTH, SIDES = 10, 7
 local atan2, pi, sin, cos, tan, sqrt, abs, rad = math.atan2, math.pi, math.sin, math.cos, math.tan, math.sqrt, math.abs, math.rad
 local EYE = 1.8
 local psi, phi = 0, rad(30)
@@ -26,6 +28,19 @@ local function lay(a, b)
   local uru, urv = uv(0.5, 0.5)
   local lru, lrv = uv(0.5, -0.5)
   tex:SetTexCoord(ulu, ulv, llu, llv, uru, urv, lru, lrv)
+  shade:SetTexCoord(ulu, ulv, llu, llv, uru, urv, lru, lrv)
+  local drop = DEPTH * cos(b) + 2
+  for i, t in ipairs(sides) do
+    t:SetTexCoord(ulu, ulv, llu, llv, uru, urv, lru, lrv)
+    t:SetPoint("CENTER", tex, "CENTER", 0, -drop * i / SIDES)
+  end
+  shade:SetPoint("CENTER", tex, "CENTER", 4, -drop - 4)
+end
+
+local function show(on)
+  tex:SetShown(on)
+  shade:SetShown(on)
+  for _, t in ipairs(sides) do t:SetShown(on) end
 end
 
 -- where a ground point (distance d, angle a from the camera's heading) lands on screen, camera pitched down by b
@@ -123,10 +138,22 @@ local function build()
   f:SetScript("OnDragStop", function() f:StopMovingOrSizing() save() end)
   f:SetClampedToScreen(true)
   tex = f:CreateTexture(nil, "ARTWORK")
-  tex:SetTexture(ns.MEDIA .. "arrow", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+  tex:SetTexture(ns.MEDIA .. "arrow-top", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
   tex:SetSize(80, 80)
   tex:SetPoint("TOP")
   tex:SetVertexColor(ns.FILL[1], ns.FILL[2], ns.FILL[3])
+  shade = f:CreateTexture(nil, "BACKGROUND")
+  shade:SetTexture(ns.MEDIA .. "arrow-shadow", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+  shade:SetSize(84, 84)
+  shade:SetVertexColor(0, 0, 0, 0.45)
+  for i = SIDES, 1, -1 do
+    local t = f:CreateTexture(nil, "BORDER", nil, SIDES - i - 8 + 1)
+    t:SetTexture(ns.MEDIA .. "arrow-solid", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    t:SetSize(80, 80)
+    local k = i == SIDES and 0.12 or 0.42 - 0.12 * i / SIDES
+    t:SetVertexColor(ns.FILL[1] * k, ns.FILL[2] * k, ns.FILL[3] * k)
+    sides[i] = t
+  end
   dist = f:CreateFontString(nil, "OVERLAY")
   dist:SetFont("Fonts\\FRIZQT__.TTF", 15, "OUTLINE")
   dist:SetPoint("TOP", tex, "BOTTOM", 0, 2)
@@ -151,9 +178,9 @@ local function build()
       local want = ns.char.mode ~= "char" and math.min(math.max(phi, 0), pi / 2) or pi / 2
       tilt = tilt + (want - tilt) * 0.08
       lay(shown, tilt)
-      tex:Show()
+      show(true)
     else
-      tex:Hide()
+      show(false)
     end
     local t = r.pts[r.i]
     dist:SetText(ns.yards(sqrt((t[1] - px) ^ 2 + (t[2] - py) ^ 2)))
