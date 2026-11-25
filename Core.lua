@@ -30,7 +30,7 @@ end
 function ns.playerWorld(g)
   local p = C_Map.GetPlayerMapPosition(g.cont, "player")
   if not p then return end
-  local u, v = p:GetXY()
+  local u, v = p.x, p.y
   if issecretvalue and (issecretvalue(u) or issecretvalue(v)) then return end
   return ns.toWorld(g.rect, u, v)
 end
@@ -38,7 +38,7 @@ end
 function ns.pinWorld(g)
   local p = C_Map.GetUserWaypoint()
   if not p then return end
-  local u, v = p.position:GetXY()
+  local u, v = p.position.x, p.position.y
   if p.uiMapID ~= g.cont then
     local l, r, t, b = C_Map.GetMapRectOnMap(p.uiMapID, g.cont)
     if not l then return end
