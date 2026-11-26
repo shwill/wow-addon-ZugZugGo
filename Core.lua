@@ -99,9 +99,9 @@ ns.on("ADDON_LOADED", function(name)
 end)
 
 C_Timer.NewTicker(2, function()
-  if not ns.char or not IsMounted() then return end
+  if not ns.char or not IsMounted() or UnitOnTaxi("player") then return end
   local _, run = GetUnitSpeed("player")
-  if run and not issecretvalue(run) and run > (ns.char.mountSpeed or 0) and run < 30 then ns.char.mountSpeed = run end
+  if run and not issecretvalue(run) and run > 7.5 and run > (ns.char.mountSpeed or 0) and run < 30 then ns.char.mountSpeed = run end
 end)
 
 function ns.loadAll(auto)

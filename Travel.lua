@@ -110,7 +110,7 @@ end
 local OVERHEAD, FLY_SPEED = 10, 32
 
 function ns.speed()
-  return (ns.char.mountSpeed or 0) > 0 and ns.mountSpeed() or 7
+  return (ns.char.mountSpeed or 0) > 7.5 and ns.mountSpeed() or 7
 end
 
 local function side()
