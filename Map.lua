@@ -55,7 +55,16 @@ function P:RefreshAllData()
       local ax, ay = at(p[1][1], p[1][2], L.g)
       for k = 2, #p do
         local x, y = at(p[k][1], p[k][2], L.g)
-        paint:line(ax, ay, x, y, 2.5 * s)
+        if L.dots then
+          local d = math.sqrt((x - ax) ^ 2 + (y - ay) ^ 2)
+          local step = math.max(10 * s, d / 300)
+          for q = step / 2, d, step do
+            local dx, dy = ax + (x - ax) * q / d, ay + (y - ay) * q / d
+            if dx >= 0 and dx <= w and dy <= 0 and dy >= -h then paint:dot(dx, dy, 4 * s) end
+          end
+        else
+          paint:line(ax, ay, x, y, 2.5 * s)
+        end
         ax, ay = x, y
       end
       if n == #r.legs then ex, ey = ax, ay end

@@ -273,7 +273,17 @@ local function preview(r)
     for n = r.leg + 1, #r.legs do
       if route ~= r then return end
       local leg = r.legs[n]
-      if leg.key ~= "fly" and leg.key ~= "sail" then
+      if leg.key == "fly" or leg.key == "sail" then
+        local ax, ay = ns.legTarget(r.legs[n - 1], r.dest)
+        local _, _, ac = ns.hub(r.legs[n - 1].hub)
+        local bx, by, bc = ns.hub(leg.hub)
+        local g
+        for _, o in pairs(ns.graphs) do if o.cont == ac then g = o break end end
+        if g and ac == bc then
+          r.later[n] = { g = g, pts = { { ax, ay }, { bx, by } }, dots = true }
+          ns.redraw()
+        end
+      else
         local sx, sy = ns.legTarget(r.legs[n - 1], r.dest)
         local tx, ty, tnode = ns.legTarget(leg, r.dest)
         local pts = walk(leg.key, sx, sy, tx, ty, tnode)
