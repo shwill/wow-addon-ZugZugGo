@@ -51,22 +51,34 @@ function ns.setStops(list, noPlan, reached)
   ns.redraw()
 end
 
+local function notice(text, last)
+  ns.print(text)
+  UIErrorsFrame:AddMessage(text, 1, 0.82, 0)
+  PlaySound(last and SOUNDKIT.IG_QUEST_LIST_COMPLETE or SOUNDKIT.UI_MAP_WAYPOINT_SUPER_TRACK_ON)
+end
+
 function ns.arrived(dest)
   local s = ns.stops()
   local done = s[1]
   if not same(done, dest) then
-    ns.print(L["Arrived."])
+    notice(L["Arrived."], true)
     return ns.stop(true)
   end
   local rest = {}
   for k = 2, #s do rest[#rest + 1] = s[k] end
   if rest[1] then
-    ns.print(format(L["Arrived at %s. Next: %s (%d to go)."], ns.stopLabel(done), ns.stopLabel(rest[1]), #rest))
+    notice(format(L["Arrived at %s. Next: %s (%d to go)."], ns.stopLabel(done), ns.stopLabel(rest[1]), #rest))
   else
-    ns.print(L["Arrived."])
+    notice(L["Arrived."], true)
   end
   fire("StopReached", done, #rest)
   ns.setStops(rest, false, done)
+end
+
+local function walkable(s)
+  local k = ns.keyAt(s.map, s[1], s[2], s[3])
+  if not k and ns.loadAll(true) then k = ns.keyAt(s.map, s[1], s[2], s[3]) end
+  return k and ns.near(ns.graph(k), s[1], s[2], 300)[1]
 end
 
 function ns.makeStop(m, u, v, opts)
@@ -156,6 +168,7 @@ function ns.way(msg)
   local title = at + 2 <= #t and table.concat(t, " ", at + 2) or nil
   local s = ns.makeStop(m, x / 100, y / 100, { title = title, from = "/way" })
   if not s then return ns.print(L["That spot is in no zone with a way graph."]) end
+  if not walkable(s) then return ns.print(L["No walkable spot near the pin."]) end
   ns.addStop(s)
   local n = #ns.stops()
   ns.print(format(L["Waypoint %d: %s"], n, ns.stopLabel(s)))
