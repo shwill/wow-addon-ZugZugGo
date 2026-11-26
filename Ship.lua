@@ -115,6 +115,7 @@ local function observe()
       local s = ships()[watch.id]
       ns.db.ships = ns.db.ships or {}
       ns.db.ships[watch.id] = { off = (watch.still - s.stops[watch.i].depart) % s.period, at = watch.still }
+      ns.riding = { id = watch.id, j = watch.i % #s.stops + 1, t = t }
       watch = nil
     end
     return
@@ -154,6 +155,19 @@ end
 C_Timer.NewTicker(1, function()
   if not ns.db then return end
   ensure()
+  local ride = ns.riding
+  if ride then
+    local docked, _, toArrive = ns.shipWait(ride.id, ride.j)
+    if docked or now() - ride.t > ns.shipRide(ride.id, ride.j == 1 and #ships()[ride.id].stops or ride.j - 1, ride.j) + 60 then
+      ns.riding = nil
+    else
+      lines[1]:SetText(ns.shipLabel(ride.id, ride.j) .. ": " .. format(L["you arrive in %s"], ns.clock(toArrive)))
+      lines[1]:Show()
+      lines[2]:Hide()
+      lines[3]:Hide()
+      return frame:Show()
+    end
+  end
   local x, y, c = ns.playerHere()
   local list = {}
   local r = ns.route()

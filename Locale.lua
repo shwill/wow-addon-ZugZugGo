@@ -42,6 +42,7 @@ local de = {
   ["times unknown until you have ridden it once"] = "Zeiten unbekannt, bis du einmal mitgefahren bist",
   ["leaves in %s"] = "legt ab in %s",
   ["arrives in %s"] = "kommt in %s",
+  ["you arrive in %s"] = "Ankunft in %s",
 }
 
 ns.L = setmetatable({}, { __index = function(_, k)
