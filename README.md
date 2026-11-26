@@ -22,7 +22,7 @@ A new map pin (Ctrl-click) replaces the chain. When you die and release your spi
 
 ## How it gets its data
 
-The way graph is computed outside the game from the game's own collision geometry (a Recast navmesh of the zone). Every edge of the graph is a straight line that can be walked, so the arrow never points into a wall. Mounted time uses the fastest ground speed seen while you were mounted.
+The way graph is computed outside the game from the game's own collision geometry (a Recast navmesh of the zone). Every edge of the graph is a straight line that can be walked, so the arrow never points into a wall. For routes into another zone, a small transit net knows where the zones meet and how far it is between those crossings; Wayfinder plans over it and leads you leg by leg, the next zone's part when you get to the border. Mounted time uses the fastest ground speed seen while you were mounted.
 
 Zones with a way graph: **Ashenvale**, **Hillsbrad Foothills**, **Alterac Mountains**, **Zephras Isle** (test).
 
@@ -46,7 +46,7 @@ Zones with a way graph: **Ashenvale**, **Hillsbrad Foothills**, **Alterac Mounta
 
 - Nothing is shown inside dungeons and raids: the game gives addons no position there.
 - Waypoints in a zone without a way graph are not taken. A waypoint in another zone stays in the chain, but the route there is only planned once you are in its zone.
-- Walking only, inside a zone with a way graph. No flight paths, boats or zone changes yet.
+- Walking only, within one continent: across zone borders, but no flight paths, boats or zeppelins yet.
 - Not in the graph: jumping down, swimming in deep water, doors and other moving objects, hostile mobs.
 
 ## For other addons

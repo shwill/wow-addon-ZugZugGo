@@ -12,11 +12,13 @@ Data\Ashenvale.lua
 Data\HillsbradFoothills.lua
 Data\AlteracMountains.lua
 Data\ZephrasIsle.lua
+Data\Transit.lua
 Core.lua
 Graph.lua
 Draw.lua
 Nav.lua
 Way.lua
+Travel.lua
 Map.lua
 Minimap.lua
 Arrow.lua

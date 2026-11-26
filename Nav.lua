@@ -54,16 +54,17 @@ function ns.here()
 end
 
 function ns.pinDest()
+  local wp = C_Map.GetUserWaypoint()
   for _, g in ipairs(conts()) do
     local x, y = ns.pinWorld(g)
-    if x then return { x, y, g.cont } end
+    if x then return { x, y, g.cont, map = wp.uiMapID } end
   end
 end
 
 function ns.pointDest(m, u, v)
   for _, g in ipairs(conts()) do
     local x, y = ns.mapWorld(g, m, u, v)
-    if x then return { x, y, g.cont } end
+    if x then return { x, y, g.cont, map = m } end
   end
 end
 
@@ -72,7 +73,7 @@ local function graphFor(px, py, cont, d)
   for ui, g in pairs(ns.graphs) do
     names[#names + 1] = GetLocale() == "deDE" and g.nameDE or g.name
     if g.cont == cont and px and ns.inBox(g, px, py) then
-      if d and d[3] == cont and ns.inBox(g, d[1], d[2]) then return ui, g end
+      if d and d[3] == cont and ns.inBox(g, d[1], d[2]) then return ui, g, nil, true end
       near = near or { ui, g }
     end
   end
@@ -86,7 +87,7 @@ function ns.remaining(px, py)
   local p = route.pts
   local d = px and d2(px, py, p[route.i][1], p[route.i][2]) or 0
   for k = route.i, #p - 1 do d = d + d2(p[k][1], p[k][2], p[k + 1][1], p[k + 1][2]) end
-  return d
+  return d + (route.after or 0)
 end
 
 local function endTrail(result)
@@ -164,7 +165,7 @@ local function isOwn(wp)
 end
 
 local function tick()
-  if not route or ns.char.origin then return end
+  if not route or route.pending or ns.char.origin then return end
   local px, py = ns.playerWorld(route.g)
   if not px then return end
   route.px, route.py = px, py
@@ -181,6 +182,7 @@ local function tick()
     end
   end
   if i > #p then
+    if route.legs and route.leg < #route.legs then return ns.nextLeg() end
     endTrail("arrived")
     ns.arrived(route.dest)
     return
@@ -199,6 +201,93 @@ end
 
 function ns.route() return route end
 
+local function walk(ui, px, py, dx, dy, tnode)
+  local g = ns.graph(ui)
+  local function pick(rf, rt)
+    local from = ns.near(g, px, py, rf)
+    local to = tnode and { { tnode, 0 } } or ns.near(g, dx, dy, rt)
+    local goal = {}
+    for _, tb in ipairs(to) do
+      local p = ns.part(g, tb[1])
+      if p < 63 and not goal[p] then goal[p] = tb end
+    end
+    local s, t, best
+    for _, fa in ipairs(from) do
+      local tb = goal[ns.part(g, fa[1])]
+      if tb and (not best or fa[2] + tb[2] < best) then s, t, best = fa[1], tb[1], fa[2] + tb[2] end
+    end
+    return s, t, #from > 0, #to > 0
+  end
+  local s, t, hasFrom, hasTo = pick(IsSwimming() and 300 or 80, 120)
+  if not s then s, t, hasFrom, hasTo = pick(300, 300) end
+  if not hasFrom then return nil, L["No walkable spot near you."] end
+  if not hasTo then return nil, L["No walkable spot near the pin."] end
+  if not s then return nil, L["No way found on foot."] end
+  local path = ns.astar(g, s, t)
+  if not path then return nil, L["No way found on foot."] end
+  local pts = { { px, py } }
+  for _, n in ipairs(path) do pts[#pts + 1] = n end
+  pts[#pts + 1] = { dx, dy }
+  pts = simplify(pts, EPS)
+  local total = 0
+  for k = 2, #pts do total = total + d2(pts[k][1], pts[k][2], pts[k - 1][1], pts[k - 1][2]) end
+  return pts, total
+end
+
+local function flatten(pts)
+  local flat = {}
+  for _, q in ipairs(pts) do
+    flat[#flat + 1] = math.floor(q[1] * 10 + 0.5) / 10
+    flat[#flat + 1] = math.floor(q[2] * 10 + 0.5) / 10
+  end
+  return flat
+end
+
+local function begin(r, quiet)
+  r.i, r.flat, r.px, r.py = 2, flatten(r.pts), r.pts[1][1], r.pts[1][2]
+  route = r
+  ns.char.dest = r.dest
+  forget()
+  setBend()
+  startTrail(r)
+  if not quiet then
+    local t = r.total
+    ns.print(format(L["Route: %s, on foot %s, mounted %s."], ns.yards(t), ns.clock(t / 7), ns.clock(t / ns.mountSpeed())))
+  end
+  ns.redraw()
+  ns.showArrow(not ns.char.origin)
+  if not ticker then ticker = C_Timer.NewTicker(0.25, tick) end
+end
+
+local function startMap()
+  local o = ns.char.origin
+  if o then return o.map end
+  return C_Map.GetBestMapForUnit("player")
+end
+
+function ns.nextLeg()
+  local r = route
+  local n = r.leg + 1
+  local leg = r.legs[n]
+  local px, py = ns.playerWorld(ns.graphs[leg.key])
+  if not px then px, py = r.pts[#r.pts][1], r.pts[#r.pts][2] end
+  r.pending = true
+  local mine = gen
+  ns.run(function()
+    local tx, ty, tnode = ns.legTarget(leg, r.dest)
+    local pts = walk(leg.key, px, py, tx, ty, tnode)
+    if mine ~= gen or route ~= r then return end
+    if not pts then return ns.plan(true, r.dest) end
+    r.pending = nil
+    r.ui, r.g, r.pts, r.leg, r.after = leg.key, ns.graphs[leg.key], pts, n, leg.after
+    r.i, r.flat = 2, flatten(pts)
+    if trail then trail.plans[#trail.plans + 1] = r.flat end
+    forget()
+    setBend()
+    ns.redraw()
+  end)
+end
+
 function ns.plan(quiet, dest)
   lastPlan = GetTime()
   if not next(ns.graphs) then return end
@@ -215,67 +304,43 @@ function ns.plan(quiet, dest)
     if not quiet then ns.print(L["Set a pin on the map first (Ctrl-click)."]) end
     return
   end
-  local ui, raw, known = graphFor(px, py, cont, dest)
-  if not ui and ns.loadAll(true) then
-    ui, raw, known = graphFor(px, py, cont, dest)
+  local dx, dy = dest[1], dest[2]
+  local ui, raw, known, both = graphFor(px, py, cont, dest)
+  if not both and ns.loadAll(true) then
+    ui, raw, known, both = graphFor(px, py, cont, dest)
   end
   if not ui then
     ns.print(format(L["No way graph here. Known: %s."], known))
     return
   end
-  local dx, dy = dest[1], dest[2]
-  if dest[3] ~= raw.cont or not ns.inBox(raw, dx, dy) then
+  gen = gen + 1
+  local mine = gen
+  if both then
+    ns.run(function()
+      if mine ~= gen then return end
+      local pts, total = walk(ui, px, py, dx, dy)
+      if mine ~= gen then return end
+      if not pts then return ns.print(total) end
+      begin({ ui = ui, g = raw, pts = pts, dest = dest, total = total }, quiet)
+    end)
+    return
+  end
+  local sk, dk = ns.keyAt(startMap(), px, py, cont), ns.keyAt(dest.map, dx, dy, dest[3])
+  if not sk or not dk or dest[3] ~= cont then
     ns.print(format(L["Pin is outside the way graph of %s."], GetLocale() == "deDE" and raw.nameDE or raw.name))
     return
   end
-  local g = ns.graph(ui)
-  gen = gen + 1
-  local mine = gen
   ns.run(function()
     if mine ~= gen then return end
-    local function pick(rf, rt)
-      local from, to = ns.near(g, px, py, rf), ns.near(g, dx, dy, rt)
-      local goal = {}
-      for _, tb in ipairs(to) do
-        local p = ns.part(g, tb[1])
-        if p < 63 and not goal[p] then goal[p] = tb end
-      end
-      local s, t, best
-      for _, fa in ipairs(from) do
-        local tb = goal[ns.part(g, fa[1])]
-        if tb and (not best or fa[2] + tb[2] < best) then s, t, best = fa[1], tb[1], fa[2] + tb[2] end
-      end
-      return s, t, #from > 0, #to > 0
-    end
-    local s, t, hasFrom, hasTo = pick(IsSwimming() and 300 or 80, 120)
-    if not s then s, t, hasFrom, hasTo = pick(300, 300) end
-    if not hasFrom then ns.print(L["No walkable spot near you."]) return end
-    if not hasTo then ns.print(L["No walkable spot near the pin."]) return end
-    if not s then ns.print(L["No way found on foot."]) return end
-    local path = ns.astar(g, s, t)
-    if not path then ns.print(L["No way found on foot."]) return end
-    local pts = { { px, py } }
-    for _, n in ipairs(path) do pts[#pts + 1] = n end
-    pts[#pts + 1] = { dx, dy }
-    pts = simplify(pts, EPS)
-    local flat, total = {}, 0
-    for k, q in ipairs(pts) do
-      flat[#flat + 1] = math.floor(q[1] * 10 + 0.5) / 10
-      flat[#flat + 1] = math.floor(q[2] * 10 + 0.5) / 10
-      if k > 1 then total = total + d2(q[1], q[2], pts[k - 1][1], pts[k - 1][2]) end
-    end
+    local legs, total = ns.chain(sk, px, py, dk, dx, dy)
     if mine ~= gen then return end
-    route = { ui = ui, g = raw, pts = pts, i = 2, dest = dest, total = total, flat = flat, px = px, py = py }
-    ns.char.dest = dest
-    forget()
-    setBend()
-    startTrail(route)
-    if not quiet then
-      ns.print(format(L["Route: %s, on foot %s, mounted %s."], ns.yards(total), ns.clock(total / 7), ns.clock(total / ns.mountSpeed())))
-    end
-    ns.redraw()
-    ns.showArrow(not ns.char.origin)
-    if not ticker then ticker = C_Timer.NewTicker(0.25, tick) end
+    if not legs then return ns.print(L["No way found on foot."]) end
+    local leg = legs[1]
+    local tx, ty, tnode = ns.legTarget(leg, dest)
+    local pts = walk(leg.key, px, py, tx, ty, tnode)
+    if mine ~= gen then return end
+    if not pts then return ns.print(L["No way found on foot."]) end
+    begin({ ui = leg.key, g = ns.graphs[leg.key], pts = pts, dest = dest, total = total, legs = legs, leg = 1, after = leg.after }, quiet)
   end)
 end
 

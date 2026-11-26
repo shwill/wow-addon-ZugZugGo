@@ -126,6 +126,73 @@ function ns.astar(g, s, t)
   end
 end
 
+function ns.dijkstra(g, starts, want)
+  local O, E = g.O, g.E
+  local X, Y, Z = {}, {}, {}
+  local function at(i)
+    local x = X[i]
+    if not x then
+      x, Y[i], Z[i] = ns.node(g, i)
+      X[i] = x
+    end
+    return x, Y[i], Z[i]
+  end
+  local left = 0
+  for _ in pairs(want) do left = left + 1 end
+  local dist, done, found = {}, {}, {}
+  local hk, hv, hn = {}, {}, 0
+  local function push(k, v)
+    hn = hn + 1
+    hk[hn], hv[hn] = k, v
+    local c = hn
+    while c > 1 do
+      local p = floor(c / 2)
+      if hk[p] <= hk[c] then break end
+      hk[p], hk[c], hv[p], hv[c] = hk[c], hk[p], hv[c], hv[p]
+      c = p
+    end
+  end
+  for s, d in pairs(starts) do
+    if not dist[s] or d < dist[s] then dist[s] = d push(d, s) end
+  end
+  local steps = 0
+  while hn > 0 and left > 0 do
+    local u = hv[1]
+    hk[1], hv[1] = hk[hn], hv[hn]
+    hk[hn], hv[hn] = nil, nil
+    hn = hn - 1
+    local i = 1
+    while true do
+      local l, m = i * 2, i
+      if l <= hn and hk[l] < hk[m] then m = l end
+      if l + 1 <= hn and hk[l + 1] < hk[m] then m = l + 1 end
+      if m == i then break end
+      hk[i], hk[m], hv[i], hv[m] = hk[m], hk[i], hv[m], hv[i]
+      i = m
+    end
+    if not done[u] then
+      done[u] = true
+      if want[u] and not found[u] then found[u] = dist[u] left = left - 1 end
+      local du = dist[u]
+      local ux, uy, uz = at(u)
+      for k = v4(O, u * 4 + 1), v4(O, u * 4 + 5) - 1 do
+        local v = v3(E, k * 3 + 1)
+        if not done[v] then
+          local vx, vy, vz = at(v)
+          local nd = du + sqrt((vx - ux) ^ 2 + (vy - uy) ^ 2 + (vz - uz) ^ 2)
+          if not dist[v] or nd < dist[v] then
+            dist[v] = nd
+            push(nd, v)
+          end
+        end
+      end
+      steps = steps + 1
+      if steps % 1000 == 0 then yield() end
+    end
+  end
+  return found
+end
+
 local jobs = {}
 local runner = CreateFrame("Frame")
 runner:Hide()
