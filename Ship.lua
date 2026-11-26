@@ -13,24 +13,35 @@ function ns.shipPhase(id)
   return (now() - k.off) % s.period
 end
 
+local function arrive(id, i)
+  local s, k = ships()[id], ns.db.ships and ns.db.ships[id]
+  local a = s.stops[i].arrive
+  local seen = k and k.arr and k.arr[i]
+  if not seen then return a end
+  local d = ((seen - k.off) % s.period - a) % s.period
+  if d > s.period / 2 then d = d - s.period end
+  return (a + d) % s.period
+end
+
 function ns.shipWait(id, i, later)
   local s = ships()[id]
   local ph = ns.shipPhase(id)
   if not ph then return nil, s.period / 2 end
   local st = s.stops[i]
+  local a = arrive(id, i)
   ph = (ph + (later or 0)) % s.period
   local docked
-  if st.arrive > st.depart then
-    docked = ph >= st.arrive or ph < st.depart
+  if a > st.depart then
+    docked = ph >= a or ph < st.depart
   else
-    docked = ph >= st.arrive and ph < st.depart
+    docked = ph >= a and ph < st.depart
   end
-  return docked, (st.depart - ph) % s.period, (st.arrive - ph) % s.period
+  return docked, (st.depart - ph) % s.period, (a - ph) % s.period
 end
 
 function ns.shipRide(id, i, j)
   local s = ships()[id]
-  return (s.stops[j].arrive - s.stops[i].depart) % s.period
+  return (arrive(id, j) - s.stops[i].depart) % s.period
 end
 
 function ns.sailCost(id, i, j, later)
@@ -100,10 +111,25 @@ local function observe()
   last = { x, y }
   local own = GetUnitSpeed("player")
   if issecretvalue(own) then return end
+  local ride = ns.riding
+  if ride then
+    if t - ride.t > ride.max then
+      ns.riding = nil
+    elseif own == 0 and moved < 0.05 then
+      local near = stopsNear(x, y, c, 60)[1]
+      if near and near.id == ride.id and near.i == ride.j then
+        local k = ns.db.ships[ride.id]
+        k.arr = k.arr or {}
+        k.arr[ride.j] = t
+        ns.riding = nil
+      end
+    end
+    return
+  end
   if watch then
     if own ~= 0 then
       watch.carried = 0
-    elseif moved < 0.3 then
+    elseif moved < 0.05 then
       watch.still, watch.carried = t, 0
       return
     elseif moved > 0.5 then
@@ -114,8 +140,10 @@ local function observe()
     elseif (watch.carried or 0) >= 6 then
       local s = ships()[watch.id]
       ns.db.ships = ns.db.ships or {}
-      ns.db.ships[watch.id] = { off = (watch.still - s.stops[watch.i].depart) % s.period, at = watch.still }
-      ns.riding = { id = watch.id, j = watch.i % #s.stops + 1, t = t }
+      local old = ns.db.ships[watch.id]
+      ns.db.ships[watch.id] = { off = (watch.still - s.stops[watch.i].depart) % s.period, at = watch.still, arr = old and old.arr }
+      local j = watch.i % #s.stops + 1
+      ns.riding = { id = watch.id, j = j, t = watch.still, max = ns.shipRide(watch.id, watch.i, j) + 120 }
       watch = nil
     end
     return
@@ -158,15 +186,11 @@ C_Timer.NewTicker(1, function()
   local ride = ns.riding
   if ride then
     local docked, _, toArrive = ns.shipWait(ride.id, ride.j)
-    if docked or now() - ride.t > ns.shipRide(ride.id, ride.j == 1 and #ships()[ride.id].stops or ride.j - 1, ride.j) + 60 then
-      ns.riding = nil
-    else
-      lines[1]:SetText(ns.shipLabel(ride.id, ride.j) .. ": " .. format(L["you arrive in %s"], ns.clock(toArrive)))
-      lines[1]:Show()
-      lines[2]:Hide()
-      lines[3]:Hide()
-      return frame:Show()
-    end
+    lines[1]:SetText(ns.shipLabel(ride.id, ride.j) .. ": " .. format(L["you arrive in %s"], ns.clock(docked and 0 or toArrive)))
+    lines[1]:Show()
+    lines[2]:Hide()
+    lines[3]:Hide()
+    return frame:Show()
   end
   local x, y, c = ns.playerHere()
   local list = {}
