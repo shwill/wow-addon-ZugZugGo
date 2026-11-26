@@ -300,7 +300,7 @@ function ns.setOrigin(on)
     ns.stop(true)
     ns.char.origin = d
     ns.redraw()
-    ns.print(L["Test start set at the pin. Set another pin as the destination; /wf from off goes back to your position."])
+    ns.print(L["Test start set at the pin. Set another pin as the destination; /wayf from off goes back to your position."])
   else
     ns.char.origin = nil
     ns.stop(true)

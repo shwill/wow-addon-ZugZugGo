@@ -117,7 +117,7 @@ function ns.loadAll(auto)
   return true
 end
 
-SLASH_WAYFINDER1 = "/wf"
+SLASH_WAYFINDER1 = "/wayf"
 SLASH_WAYFINDER2 = "/wayfinder"
 SlashCmdList.WAYFINDER = function(msg)
   local cmd, arg = (msg or ""):lower():match("^%s*(%S*)%s*(%S*)")

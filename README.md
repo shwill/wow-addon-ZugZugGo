@@ -18,7 +18,7 @@ Wayfinder Arrived at Quest giver. Next: The cave (1 to go).
 
 A new map pin (Ctrl-click) replaces the chain. When you die and release your spirit, the way back to your corpse comes first; after you are back to life the chain goes on.
 
-`/way` is only there when TomTom is not installed (TomTom has its own `/way`). `/wf way ...` works always.
+`/way` is only there when TomTom is not installed (TomTom has its own `/way`). `/wayf way ...` works always.
 
 ## How it gets its data
 
@@ -30,17 +30,17 @@ Zones with a way graph: **Ashenvale**, **Hillsbrad Foothills**, **Alterac Mounta
 
 | Command | What it does |
 |---|---|
-| `/wf` | plan the route to the map pin (also happens on its own when you set a pin) |
+| `/wayf` | plan the route to the map pin (also happens on its own when you set a pin) |
 | `/way [zone] x y [title]` | add a waypoint at the end of the chain (zone by name or `#mapID`, coordinates 0 to 100); only without TomTom |
 | `/way list` / `/way next` / `/way clear` | show the chain, skip the current waypoint, drop all |
-| `/wf way ...` | the same as `/way`, also with TomTom installed |
-| `/wf stop` | stop the route (or Ctrl-right-click the arrow; Cmd-right-click works too on a Mac) |
-| `/wf log` | trail logging on or off (default on: planned route and the way you walked are kept in the saved variables, for finding errors in the graph) |
-| `/wf cam` | arrow follows the camera (default) or your character |
-| `/wf from` | test start: route from the current pin instead of from you; set a second pin as the destination (`/wf from off` ends it) |
-| `/wf all` | load the way graphs of every zone (addon Wayfinder_AllZones, about 34 MB); happens on its own when you are outside the built-in zones |
-| `/wf arrow` | put the arrow back to its place at the top (drag it to move it) |
-| `/wf debug` | positions, nearest graph node, route state |
+| `/wayf way ...` | the same as `/way`, also with TomTom installed |
+| `/wayf stop` | stop the route (or Ctrl-right-click the arrow; Cmd-right-click works too on a Mac) |
+| `/wayf log` | trail logging on or off (default on: planned route and the way you walked are kept in the saved variables, for finding errors in the graph) |
+| `/wayf cam` | arrow follows the camera (default) or your character |
+| `/wayf from` | test start: route from the current pin instead of from you; set a second pin as the destination (`/wayf from off` ends it) |
+| `/wayf all` | load the way graphs of every zone (addon Wayfinder_AllZones, about 34 MB); happens on its own when you are outside the built-in zones |
+| `/wayf arrow` | put the arrow back to its place at the top (drag it to move it) |
+| `/wayf debug` | positions, nearest graph node, route state |
 
 ## Caveats
 
