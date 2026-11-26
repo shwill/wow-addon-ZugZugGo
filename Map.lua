@@ -37,8 +37,8 @@ function P:RefreshAllData()
   layer:SetFrameLevel((lm and lm:GetValidFrameLevel("PIN_FRAME_LEVEL_MAP_EXPLORATION") or 2002) + 10)
   local w, h = canvas:GetSize()
   local s = 1 / map:GetCanvasScale()
-  local function at(x, y)
-    local u, v = ns.toCont(r.g.rect, x, y)
+  local function at(x, y, g)
+    local u, v = ns.toCont((g or r.g).rect, x, y)
     return (u - l) / (rr - l) * w, -(v - t) / (b - t) * h
   end
   local list = ns.ahead(r)
@@ -48,7 +48,20 @@ function P:RefreshAllData()
     paint:line(px, py, x, y, 2.5 * s)
     px, py = x, y
   end
-  if r.i <= #r.pts then paint:dot(px, py, 14 * s) end
+  local ex, ey = r.i <= #r.pts and px, py
+  for n, L in pairs(r.later or {}) do
+    if n > r.leg and L.g.cont == cont then
+      local p = L.pts
+      local ax, ay = at(p[1][1], p[1][2], L.g)
+      for k = 2, #p do
+        local x, y = at(p[k][1], p[k][2], L.g)
+        paint:line(ax, ay, x, y, 2.5 * s)
+        ax, ay = x, y
+      end
+      if n == #r.legs then ex, ey = ax, ay end
+    end
+  end
+  if ex then paint:dot(ex, ey, 14 * s) end
   local st = ns.stops()
   for k = 2, #st do
     if st[k][3] == cont then

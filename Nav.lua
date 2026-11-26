@@ -266,6 +266,27 @@ local function flatten(pts)
   return flat
 end
 
+local function preview(r)
+  if not r.legs then return end
+  r.later = {}
+  ns.run(function()
+    for n = r.leg + 1, #r.legs do
+      if route ~= r then return end
+      local leg = r.legs[n]
+      if leg.key ~= "fly" and leg.key ~= "sail" then
+        local sx, sy = ns.legTarget(r.legs[n - 1], r.dest)
+        local tx, ty, tnode = ns.legTarget(leg, r.dest)
+        local pts = walk(leg.key, sx, sy, tx, ty, tnode)
+        if route ~= r then return end
+        if pts then
+          r.later[n] = { g = ns.graphs[leg.key], pts = pts }
+          ns.redraw()
+        end
+      end
+    end
+  end)
+end
+
 local function begin(r, quiet)
   r.i, r.flat, r.px, r.py = 2, flatten(r.pts), r.pts[1][1], r.pts[1][2]
   route = r
@@ -283,6 +304,7 @@ local function begin(r, quiet)
     end
   end
   ns.redraw()
+  preview(r)
   ns.showArrow(not ns.char.origin)
   if not ticker then ticker = C_Timer.NewTicker(0.25, tick) end
 end
