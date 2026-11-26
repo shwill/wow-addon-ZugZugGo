@@ -277,6 +277,58 @@ ns.on("TAXIMAP_OPENED", function()
   end
 end)
 
+local function flyTo()
+  local r = ns.route()
+  if not r then return end
+  if r.flying then return r.flying.to end
+  local nx = r.legs and r.legs[r.leg + 1]
+  return nx and nx.key == "fly" and nx.taxi
+end
+
+local mark
+local function markAt(btn)
+  if not mark then
+    mark = CreateFrame("Frame")
+    local t = mark:CreateTexture(nil, "OVERLAY")
+    t:SetAllPoints()
+    t:SetAtlas("UI-QuestPoi-OuterGlow")
+    t:SetBlendMode("ADD")
+    t:SetVertexColor(1, 0.85, 0.1)
+    local a = mark:CreateAnimationGroup()
+    a:SetLooping("BOUNCE")
+    local f = a:CreateAnimation("Alpha")
+    f:SetFromAlpha(1)
+    f:SetToAlpha(0.3)
+    f:SetDuration(0.6)
+    a:Play()
+  end
+  mark:SetParent(btn)
+  mark:ClearAllPoints()
+  mark:SetPoint("CENTER")
+  mark:SetSize(btn:GetWidth() * 2.2, btn:GetHeight() * 2.2)
+  mark:SetFrameLevel(btn:GetFrameLevel() + 5)
+  mark:Show()
+end
+
+local function markTaxi()
+  if mark then mark:Hide() end
+  local id = flyTo()
+  if not id then return end
+  if FlightMapFrame and FlightMapFrame:IsShown() then
+    for pin in FlightMapFrame:EnumeratePinsByTemplate("FlightMap_FlightPointPinTemplate") do
+      if pin.taxiNodeData and pin.taxiNodeData.nodeID == id then return markAt(pin) end
+    end
+  elseif TaxiFrame and TaxiFrame:IsShown() then
+    for _, n in ipairs(C_TaxiMap.GetAllTaxiNodes(GetTaxiMapID()) or {}) do
+      local b = n.nodeID == id and _G["TaxiButton" .. n.slotIndex]
+      if b then return markAt(b) end
+    end
+  end
+end
+
+ns.on("TAXIMAP_OPENED", function() C_Timer.After(0.1, markTaxi) end)
+ns.on("TAXIMAP_CLOSED", function() if mark then mark:Hide() end end)
+
 function ns.legTarget(leg, dest)
   if not leg.hub then return dest[1], dest[2] end
   local h = hubs[leg.hub]

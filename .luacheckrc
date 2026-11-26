@@ -7,6 +7,6 @@ globals = { "WayfinderGraphs", "WayfinderTransit", "WayfinderDB", "WayfinderChar
 read_globals = {
   "CreateFrame", "C_Timer", "C_Map", "CreateVector2D", "CreateFromMixins", "MapCanvasDataProviderMixin", "WorldMapFrame",
   "GetUnitSpeed", "IsMounted", "GetLocale", "GetTime", "issecretvalue", "format", "print", "unpack", "time",
-  "debugprofilestop", "geterrorhandler", "IsSwimming", "C_Navigation", "C_SuperTrack", "UiMapPoint", "WorldFrame", "GetCameraZoom", "IsInInstance", "IsControlKeyDown", "IsMetaKeyDown", "GameTooltip", "C_AddOns", "GetPlayerFacing", "GetCVar", "GetServerTime", "GetUnitSpeed", "PlaySound", "SOUNDKIT", "UIErrorsFrame", "UnitOnTaxi", "UnitFactionGroup", "GetTaxiMapID", "C_TaxiMap", "Enum", "UnitIsGhost", "C_DeathInfo", "UnitName", "GetMinimapShape", "Minimap", "C_Minimap", "UIParent",
+  "debugprofilestop", "geterrorhandler", "IsSwimming", "C_Navigation", "C_SuperTrack", "UiMapPoint", "WorldFrame", "GetCameraZoom", "IsInInstance", "IsControlKeyDown", "IsMetaKeyDown", "GameTooltip", "C_AddOns", "GetPlayerFacing", "GetCVar", "GetServerTime", "GetUnitSpeed", "PlaySound", "SOUNDKIT", "UIErrorsFrame", "UnitOnTaxi", "UnitFactionGroup", "GetTaxiMapID", "C_TaxiMap", "Enum", "UnitIsGhost", "C_DeathInfo", "UnitName", "GetMinimapShape", "Minimap", "C_Minimap", "UIParent", "FlightMapFrame", "TaxiFrame",
 }
 files["Data/*.lua"] = { max_line_length = false }
