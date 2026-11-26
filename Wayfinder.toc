@@ -19,6 +19,7 @@ Draw.lua
 Nav.lua
 Way.lua
 Travel.lua
+Ship.lua
 Map.lua
 Minimap.lua
 Arrow.lua

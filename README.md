@@ -4,7 +4,7 @@ Set a pin on the world map (Ctrl-click) and Wayfinder plans the walk there along
 
 ```
 Wayfinder Route: 1843 yd, on foot 4:23, mounted 2:44.
-Wayfinder Route: 2504 yd on foot and 1 flight(s), about 9:00.
+Wayfinder Route: 2504 yd on foot, 1 flight(s), 0 ship(s) or zeppelin(s), about 9:00.
 Wayfinder Take the flight to Freewind Post, Thousand Needles.
 ```
 
@@ -24,7 +24,7 @@ A new map pin (Ctrl-click) replaces the chain. When you die and release your spi
 
 ## How it gets its data
 
-The way graph is computed outside the game from the game's own collision geometry (a Recast navmesh of the zone). Every edge of the graph is a straight line that can be walked, so the arrow never points into a wall. For routes into another zone, a small transit net knows where the zones meet and how far it is between those crossings; Wayfinder plans over it and leads you leg by leg, the next zone's part when you get to the border. Where flying is faster, a leg leads to the flight master and Wayfinder tells you where to fly; after the landing the walk goes on from there. Mounted time uses the fastest ground speed seen while you were mounted.
+The way graph is computed outside the game from the game's own collision geometry (a Recast navmesh of the zone). Every edge of the graph is a straight line that can be walked, so the arrow never points into a wall. For routes into another zone, a small transit net knows where the zones meet and how far it is between those crossings; Wayfinder plans over it and leads you leg by leg, the next zone's part when you get to the border. Where flying is faster, a leg leads to the flight master and Wayfinder tells you where to fly; after the landing the walk goes on from there. Ships and zeppelins work the same way, and at a dock a small timer shows when each one arrives and leaves. Mounted time uses the fastest ground speed seen while you were mounted.
 
 Zones with a way graph: **Ashenvale**, **Hillsbrad Foothills**, **Alterac Mountains**, **Zephras Isle** (test).
 
@@ -48,7 +48,8 @@ Zones with a way graph: **Ashenvale**, **Hillsbrad Foothills**, **Alterac Mounta
 
 - Nothing is shown inside dungeons and raids: the game gives addons no position there.
 - Waypoints in a zone without a way graph are not taken. A waypoint in another zone stays in the chain, but the route there is only planned once you are in its zone.
-- Within one continent: on foot across zone borders, and by flight path where that is faster. Boats and zeppelins are not used yet.
+- On foot across zone borders, by flight path, ship and zeppelin where that is faster, also to another continent (Zephras Isle included). The Deeprun Tram and portals are not used.
+- Dock timer: the round trips are known, but not where in its round a ship is. Wayfinder learns that the first time you ride it (it sees you leave the dock with it) and keeps it; until then the timer says so and the plan counts half a round trip of waiting. Times for the Riverglades and Zephras Isle lines may be up to about 25 s off.
 - Flight paths count only after you have opened the flight map at a flight master once (that is when the game tells addons which ones you know). Flight times start as estimates; every flight you take is timed and the measured time is used from then on.
 - Not in the graph: jumping down, swimming in deep water, doors and other moving objects, hostile mobs.
 

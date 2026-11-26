@@ -14,13 +14,13 @@ local function dec(s, p, n)
   return v
 end
 
-local hubs, on, adj
+local hubs, on, adj, sail, hubCont
 
 local function load()
   if hubs then return true end
   local T = WayfinderTransit
   if not T then return false end
-  hubs, on, adj = {}, {}, {}
+  hubs, on, adj, sail, hubCont = {}, {}, {}, {}, {}
   local H, o = T.H, T.origin
   for i = 0, T.n - 1 do
     local p = i * 7 + 1
@@ -28,8 +28,21 @@ local function load()
   end
   for k, s in pairs(T.at) do
     local t = {}
-    for p = 1, #s, 5 do t[dec(s, p, 2)] = dec(s, p + 2, 3) end
+    local c = ns.contOf(tonumber(tostring(k):match("^%d+")))
+    for p = 1, #s, 5 do
+      local h = dec(s, p, 2)
+      t[h] = dec(s, p + 2, 3)
+      hubCont[h] = hubCont[h] or c
+    end
     on[k] = t
+  end
+  for id, sh in pairs(T.S or {}) do
+    local n = #sh.stops
+    for i, st in ipairs(sh.stops) do
+      local j = i % n + 1
+      sail[st.hub] = sail[st.hub] or {}
+      table.insert(sail[st.hub], { sh.stops[j].hub, id, i, j })
+    end
   end
   for k, s in pairs(T.W) do
     for p = 1, #s, 7 do
@@ -41,6 +54,12 @@ local function load()
     end
   end
   return true
+end
+
+function ns.hub(h)
+  if not load() then return end
+  local p = hubs[h]
+  return p[1], p[2], hubCont[h]
 end
 
 local function within(g, x, y)
@@ -138,7 +157,7 @@ function ns.chain(sk, px, py, dk, dx, dy)
   for _, n in pairs(hd) do want[n] = true end
   local dD = ns.dijkstra(gd, { [t] = t0 }, want)
   local air = ns.canFly() and flights() or {}
-  local dist, yd, prev, via, taxi, done, last = {}, {}, {}, {}, {}, {}, {}
+  local dist, yd, prev, via, taxi, ship, done, last = {}, {}, {}, {}, {}, {}, {}, {}
   for h, n in pairs(hs) do if dS[n] then dist[h], yd[h] = dS[n] / v, dS[n] end end
   for h, n in pairs(hd) do if dD[n] then last[h] = dD[n] end end
   local best, bestH = math.huge, nil
@@ -154,15 +173,21 @@ function ns.chain(sk, px, py, dk, dx, dy)
     for _, e in ipairs(adj[u] or {}) do
       local w, nd = e[1], du + e[2] / v
       if not done[w] and (not dist[w] or nd < dist[w]) then
-        dist[w], yd[w], prev[w], via[w], taxi[w] = nd, yd[u] + e[2], u, e[3], nil
+        dist[w], yd[w], prev[w], via[w], taxi[w], ship[w] = nd, yd[u] + e[2], u, e[3], nil, nil
       end
     end
     for _, e in ipairs(air[u] or {}) do
       if usable(e[3]) and usable(e[4]) then
         local w, nd = e[1], du + ns.flightTime(e[3], e[4], e[2])
         if not done[w] and (not dist[w] or nd < dist[w]) then
-          dist[w], yd[w], prev[w], via[w], taxi[w] = nd, yd[u], u, "fly", e[4]
+          dist[w], yd[w], prev[w], via[w], taxi[w], ship[w] = nd, yd[u], u, "fly", e[4], nil
         end
+      end
+    end
+    for _, e in ipairs(sail[u] or {}) do
+      local w, nd = e[1], du + ns.sailCost(e[2], e[3], e[4], du)
+      if not done[w] and (not dist[w] or nd < dist[w]) then
+        dist[w], yd[w], prev[w], via[w], taxi[w], ship[w] = nd, yd[u], u, "sail", nil, { e[2], e[3], e[4] }
       end
     end
     steps = steps + 1
@@ -179,11 +204,12 @@ function ns.chain(sk, px, py, dk, dx, dy)
   for i = 2, #seq do
     local w = seq[i]
     local k, L = via[w], legs[#legs]
-    if L.key == k then
+    if L.key == k and (k ~= "sail" or L.ship[1] == ship[w][1]) then
       L.hub, L.at, L.yd, L.taxi = w, dist[w], yd[w], taxi[w]
+      if k == "sail" then L.ship[3] = ship[w][3] end
     else
-      legs[#legs + 1] = { key = k, hub = w, at = dist[w], yd = yd[w], taxi = taxi[w] }
-      if k == "fly" then legs.fly = (legs.fly or 0) + 1 end
+      legs[#legs + 1] = { key = k, hub = w, at = dist[w], yd = yd[w], taxi = taxi[w], ship = ship[w] and { ship[w][1], ship[w][2], ship[w][3] } }
+      if k == "fly" or k == "sail" then legs[k] = (legs[k] or 0) + 1 end
     end
   end
   if legs[#legs].key == dk then

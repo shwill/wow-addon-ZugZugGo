@@ -33,8 +33,15 @@ local de = {
   ["That spot is in no zone with a way graph."] = "Dieser Punkt liegt in keiner Zone mit Wegenetz.",
   ["Waypoint %d: %s"] = "Wegpunkt %d: %s",
   ["Your corpse"] = "Deine Leiche",
-  ["Route: %s on foot and %d flight(s), about %s."] = "Route: %s zu Fuß und %d Flug/Flüge, etwa %s.",
   ["Take the flight to %s."] = "Nimm den Flug nach %s.",
+  ["Route: %s on foot, %d flight(s), %d ship(s) or zeppelin(s), about %s."] = "Route: %s zu Fuß, %d Flug/Flüge, %d Schiff(e) oder Zeppelin(e), etwa %s.",
+  ["Zeppelin to %s"] = "Zeppelin nach %s",
+  ["Ship to %s"] = "Schiff nach %s",
+  ["Take the %s."] = "Nimm: %s.",
+  ["Take the %s, it leaves in %s."] = "Nimm: %s, Abfahrt in %s.",
+  ["times unknown until you have ridden it once"] = "Zeiten unbekannt, bis du einmal mitgefahren bist",
+  ["leaves in %s"] = "legt ab in %s",
+  ["arrives in %s"] = "kommt in %s",
 }
 
 ns.L = setmetatable({}, { __index = function(_, k)

@@ -166,6 +166,21 @@ end
 
 local function tick()
   if not route or route.pending or ns.char.origin then return end
+  if route.sailing then
+    local sv = route.sailing
+    local x, y, c = ns.playerHere()
+    if not x then return end
+    if c == sv.tc and d2(x, y, sv.tx, sv.ty) < 80 then
+      local d = route.dest
+      ns.stop(true, true)
+      return ns.plan(false, d)
+    end
+    if not (c == sv.c and d2(x, y, sv.x, sv.y) < 150) and ns.offCourse(sv.id, x, y, c) > 60 and GetTime() - lastPlan > 5 then
+      ns.print(L["Off the route, planning again."])
+      ns.plan(true, route.dest)
+    end
+    return
+  end
   local px, py = ns.playerWorld(route.g)
   if not px then return end
   if route.flying then
@@ -260,8 +275,9 @@ local function begin(r, quiet)
   startTrail(r)
   if not quiet then
     local t = r.total
-    if r.legs and r.legs.fly then
-      ns.print(format(L["Route: %s on foot and %d flight(s), about %s."], ns.yards(r.walkYd), r.legs.fly, ns.clock(r.sec)))
+    if r.legs and (r.legs.fly or r.legs.sail) then
+      ns.print(format(L["Route: %s on foot, %d flight(s), %d ship(s) or zeppelin(s), about %s."], ns.yards(r.walkYd), r.legs.fly or 0, r.legs.sail or 0,
+        ns.clock(r.sec)))
     else
       ns.print(format(L["Route: %s, on foot %s, mounted %s."], ns.yards(t), ns.clock(t / 7), ns.clock(t / ns.mountSpeed())))
     end
@@ -285,6 +301,22 @@ function ns.nextLeg()
     local last = r.pts[#r.pts]
     r.flying, r.leg, r.after, r.afterSec = { x = last[1], y = last[2], to = leg.taxi }, n, leg.after, leg.afterSec
     ns.print(format(L["Take the flight to %s."], ns.taxiName(leg.taxi)))
+    ns.showArrow(false)
+    return
+  end
+  if leg.key == "sail" then
+    local id, i, j = leg.ship[1], leg.ship[2], leg.ship[3]
+    local S = WayfinderTransit.S[id]
+    local x, y, c = ns.hub(S.stops[i].hub)
+    local tx, ty, tc = ns.hub(S.stops[j].hub)
+    r.sailing, r.leg, r.after, r.afterSec = { id = id, i = i, j = j, x = x, y = y, c = c, tx = tx, ty = ty, tc = tc }, n, leg.after, leg.afterSec
+    local known, wait = ns.shipWait(id, i)
+    local label = ns.shipLabel(id, j)
+    if known == nil then
+      ns.print(format(L["Take the %s."], label))
+    else
+      ns.print(format(L["Take the %s, it leaves in %s."], label, ns.clock(wait)))
+    end
     ns.showArrow(false)
     return
   end
@@ -356,10 +388,10 @@ function ns.plan(quiet, dest)
       local pts, total = walk(ui, px, py, dx, dy)
       if mine ~= gen then return end
       if not pts then return ns.print(total) end
-      if ns.canFly() and total > 1500 then
+      if total > 1500 then
         local legs, sec, yd = ns.chain(ui, px, py, ui, dx, dy)
         if mine ~= gen then return end
-        if legs and legs.fly and sec < total / ns.speed() - 30 then
+        if legs and (legs.fly or legs.sail) and sec < total / ns.speed() - 30 then
           local leg = legs[1]
           local tx, ty, tnode = ns.legTarget(leg, dest)
           local first = walk(leg.key, px, py, tx, ty, tnode)
@@ -375,7 +407,7 @@ function ns.plan(quiet, dest)
     return
   end
   local sk, dk = ns.keyAt(startMap(), px, py, cont), ns.keyAt(dest.map, dx, dy, dest[3])
-  if not sk or not dk or dest[3] ~= cont then
+  if not sk or not dk then
     ns.print(format(L["Pin is outside the way graph of %s."], GetLocale() == "deDE" and raw.nameDE or raw.name))
     return
   end
