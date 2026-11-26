@@ -505,10 +505,17 @@ function ns.debug()
   ns.print("continent", tostring(cont), "player world", px and format("%.1f %.1f", px, py) or "-", "pin world", dx and format("%.1f %.1f", dx, dy) or "-",
     "facing", tostring(GetPlayerFacing()))
   for ui, raw in pairs(ns.graphs) do
-    local g = ns.graph(ui)
-    local n = px and raw.cont == cont and ns.inBox(raw, px, py) and ns.near(g, px, py, 80)[1]
-    ns.print(ui, "nodes", g.n, "nearest", n and format("%d (%.1f yd, part %d)", n[1], n[2], ns.part(g, n[1])) or "-")
+    if px and raw.cont == cont and ns.inBox(raw, px, py) then
+      local g = ns.graph(ui)
+      local n = ns.near(g, px, py, 80)[1]
+      ns.print(ui, "nodes", g.n, "nearest", n and format("%d (%.1f yd, part %d)", n[1], n[2], ns.part(g, n[1])) or "-")
+    end
   end
+  local sm = startMap()
+  local si = sm and C_Map.GetMapInfo(sm)
+  local dest = ns.stops()[1] or d
+  ns.print("start map", tostring(sm), si and si.mapType or "-", si and si.parentMapID or "-", "key", tostring(px and ns.keyAt(sm, px, py, cont)),
+    "dest map", tostring(dest and dest.map), "key", tostring(dest and ns.keyAt(dest.map, dest[1], dest[2], dest[3])))
   if route then ns.print("route", route.i, "/", #route.pts, ns.yards(ns.remaining(px, py))) end
   ns.print("map", ns.mapInfo(), "mode", ns.char.mode or "camera", "arrow", ns.arrowInfo(), "nav", tostring(C_Navigation.HasValidScreenPosition()),
     "clamped", tostring(C_Navigation.WasClampedToScreen()), "zoom", tostring(GetCameraZoom()), "fov", tostring(GetCVar("cameraFov")))
