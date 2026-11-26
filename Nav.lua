@@ -271,7 +271,7 @@ function ns.plan(quiet, dest)
     setBend()
     startTrail(route)
     if not quiet then
-      ns.print(format(L["Route: %s, %d waypoints, on foot %s, mounted %s."], ns.yards(total), #pts - 1, ns.clock(total / 7), ns.clock(total / ns.mountSpeed())))
+      ns.print(format(L["Route: %s, on foot %s, mounted %s."], ns.yards(total), ns.clock(total / 7), ns.clock(total / ns.mountSpeed())))
     end
     ns.redraw()
     ns.showArrow(not ns.char.origin)

@@ -3,7 +3,7 @@
 Set a pin on the world map (Ctrl-click) and Wayfinder plans the walk there along paths you can really take: around cliffs, up the switchback to the cave, over the bridge instead of through the river. The route is drawn on the world map and the minimap, and an arrow on the screen points to the next bend, turned by the camera. The next bend is set as the game's map waypoint, so the game's own marker stands on it in the world; your destination is kept by Wayfinder.
 
 ```
-Wayfinder Route: 1843 yd, 14 waypoints, on foot 4:23, mounted 2:44.
+Wayfinder Route: 1843 yd, on foot 4:23, mounted 2:44.
 ```
 
 ## Waypoints one after another

@@ -1,7 +1,7 @@
 local _, ns = ...
 
 local de = {
-  ["Route: %s, %d waypoints, on foot %s, mounted %s."] = "Route: %s, %d Wegpunkte, zu Fuß %s, beritten %s.",
+  ["Route: %s, on foot %s, mounted %s."] = "Route: %s, zu Fuß %s, beritten %s.",
   ["No way graph here. Known: %s."] = "Hier gibt es kein Wegenetz. Vorhanden: %s.",
   ["Pin is outside the way graph of %s."] = "Der Pin liegt außerhalb des Wegenetzes von %s.",
   ["No walkable spot near you."] = "Kein begehbarer Punkt in deiner Nähe.",
@@ -12,7 +12,6 @@ local de = {
   ["Route stopped."] = "Route gestoppt.",
   ["Off the route, planning again."] = "Vom Weg abgekommen, plane neu.",
   ["Set a pin on the map first (Ctrl-click)."] = "Setz zuerst einen Pin auf der Karte (Strg-Klick).",
-  ["Waypoint %d/%d"] = "Wegpunkt %d/%d",
   ["Trail logging %s."] = "Spuraufzeichnung %s.",
   ["on"] = "an",
   ["Test start set at the pin. Set another pin as the destination; /wayf from off goes back to your position."] = "Teststart auf den Pin gesetzt. Setz jetzt einen zweiten Pin als Ziel; /wayf from off nimmt wieder deine Position.",
