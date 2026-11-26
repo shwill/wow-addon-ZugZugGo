@@ -94,9 +94,16 @@ end
 
 local function start(g, x, y)
   for _, r in ipairs({ 80, 300 }) do
+    local out, seen, first = {}, {}, nil
     for _, c in ipairs(ns.near(g, x, y, r)) do
-      if ns.part(g, c[1]) < 63 then return c[1], c[2] end
+      local p = ns.part(g, c[1])
+      if p < 63 and not seen[p] then
+        first = first or c[2]
+        if c[2] > first + 25 then break end
+        seen[p], out[c[1]] = true, c[2]
+      end
     end
+    if first then return out end
   end
 end
 
@@ -146,16 +153,16 @@ function ns.chain(sk, px, py, dk, dx, dy)
   local hs, hd = on[sk], on[dk]
   local gs, gd = ns.graph(sk), ns.graph(dk)
   if not hs or not hd or not gs or not gd then return end
-  local s, s0 = start(gs, px, py)
-  local t, t0 = start(gd, dx, dy)
+  local s = start(gs, px, py)
+  local t = start(gd, dx, dy)
   if not s or not t then return end
   local v = ns.speed()
   local want = {}
   for _, n in pairs(hs) do want[n] = true end
-  local dS = ns.dijkstra(gs, { [s] = s0 }, want)
+  local dS = ns.dijkstra(gs, s, want)
   want = {}
   for _, n in pairs(hd) do want[n] = true end
-  local dD = ns.dijkstra(gd, { [t] = t0 }, want)
+  local dD = ns.dijkstra(gd, t, want)
   local air = ns.canFly() and flights() or {}
   local dist, yd, prev, via, taxi, ship, done, last = {}, {}, {}, {}, {}, {}, {}, {}
   for h, n in pairs(hs) do if dS[n] then dist[h], yd[h] = dS[n] / v, dS[n] end end
