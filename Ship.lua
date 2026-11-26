@@ -98,13 +98,20 @@ local function observe()
   local t = now()
   local moved = last and sqrt((x - last[1]) ^ 2 + (y - last[2]) ^ 2) or 99
   last = { x, y }
+  local own = GetUnitSpeed("player")
+  if issecretvalue(own) then return end
   if watch then
-    local d = sqrt((x - watch.x) ^ 2 + (y - watch.y) ^ 2)
-    if d < 45 then
-      if moved < 0.4 then watch.still = t end
-    elseif ns.offCourse(watch.id, x, y, c) > 35 or IsSwimming() or t - watch.still > 150 then
+    if own ~= 0 then
+      watch.carried = 0
+    elseif moved < 0.3 then
+      watch.still, watch.carried = t, 0
+      return
+    elseif moved > 0.5 then
+      watch.carried = (watch.carried or 0) + 1
+    end
+    if t - watch.still > 120 or ns.offCourse(watch.id, x, y, c) > 40 then
       watch = nil
-    elseif d > 150 then
+    elseif (watch.carried or 0) >= 6 then
       local s = ships()[watch.id]
       ns.db.ships = ns.db.ships or {}
       ns.db.ships[watch.id] = { off = (watch.still - s.stops[watch.i].depart) % s.period, at = watch.still }
@@ -112,8 +119,9 @@ local function observe()
     end
     return
   end
+  if own ~= 0 or moved >= 0.3 then return end
   local near = stopsNear(x, y, c, 45)[1]
-  if near and moved < 0.4 then watch = { id = near.id, i = near.i, x = near.x, y = near.y, still = t } end
+  if near then watch = { id = near.id, i = near.i, still = t } end
 end
 C_Timer.NewTicker(0.5, observe)
 
