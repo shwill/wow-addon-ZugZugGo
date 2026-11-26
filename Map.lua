@@ -49,6 +49,13 @@ function P:RefreshAllData()
     px, py = x, y
   end
   if r.i <= #r.pts then paint:dot(px, py, 14 * s) end
+  local st = ns.stops()
+  for k = 2, #st do
+    if st[k][3] == cont then
+      local x, y = at(st[k][1], st[k][2])
+      paint:dot(x, y, 10 * s)
+    end
+  end
   if ns.char.origin then
     local ox, oy = at(list[1][1], list[1][2])
     paint:dot(ox, oy, 12 * s)

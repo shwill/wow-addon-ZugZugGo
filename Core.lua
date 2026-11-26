@@ -54,17 +54,20 @@ function ns.playerWorld(g)
   return ns.toWorld(g.rect, u, v)
 end
 
-function ns.pinWorld(g)
-  local p = C_Map.GetUserWaypoint()
-  if not p then return end
-  if ns.contOf(p.uiMapID) ~= g.cont then return end
-  local u, v = p.position.x, p.position.y
-  if p.uiMapID ~= g.cont then
-    local l, r, t, b = C_Map.GetMapRectOnMap(p.uiMapID, g.cont)
+function ns.mapWorld(g, m, u, v)
+  if ns.contOf(m) ~= g.cont then return end
+  if m ~= g.cont then
+    local l, r, t, b = C_Map.GetMapRectOnMap(m, g.cont)
     if not l or r <= l or b <= t then return end
     u, v = l + u * (r - l), t + v * (b - t)
   end
   return ns.toWorld(g.rect, u, v)
+end
+
+function ns.pinWorld(g)
+  local p = C_Map.GetUserWaypoint()
+  if not p then return end
+  return ns.mapWorld(g, p.uiMapID, p.position.x, p.position.y)
 end
 
 function ns.inBox(g, x, y)
@@ -131,6 +134,8 @@ SlashCmdList.WAYFINDER = function(msg)
     ns.loadAll()
   elseif cmd == "arrow" then
     ns.resetArrow()
+  elseif cmd == "way" then
+    ns.way((msg or ""):match("^%s*%S+%s*(.*)$"))
   elseif cmd == "cam" then
     ns.setMode(ns.char.mode == "char" and "camera" or "char")
     ns.print(format(L["Arrow follows the %s."], ns.char.mode == "char" and L["character"] or L["camera"]))

@@ -6,6 +6,20 @@ Set a pin on the world map (Ctrl-click) and Wayfinder plans the walk there along
 Wayfinder Route: 1843 yd, 14 waypoints, on foot 4:23, mounted 2:44.
 ```
 
+## Waypoints one after another
+
+`/way` sets waypoints by coordinates, as players know it from quest guides. Several waypoints make a chain: Wayfinder walks you to the first, then on to the next.
+
+```
+/way 45.2 61.0 Quest giver
+/way 47.9 58.3 The cave
+Wayfinder Arrived at Quest giver. Next: The cave (1 to go).
+```
+
+A new map pin (Ctrl-click) replaces the chain. When you die and release your spirit, the way back to your corpse comes first; after you are back to life the chain goes on.
+
+`/way` is only there when TomTom is not installed (TomTom has its own `/way`). `/wf way ...` works always.
+
 ## How it gets its data
 
 The way graph is computed outside the game from the game's own collision geometry (a Recast navmesh of the zone). Every edge of the graph is a straight line that can be walked, so the arrow never points into a wall. Mounted time uses the fastest ground speed seen while you were mounted.
@@ -17,6 +31,9 @@ Zones with a way graph: **Ashenvale**, **Hillsbrad Foothills**, **Alterac Mounta
 | Command | What it does |
 |---|---|
 | `/wf` | plan the route to the map pin (also happens on its own when you set a pin) |
+| `/way [zone] x y [title]` | add a waypoint at the end of the chain (zone by name or `#mapID`, coordinates 0 to 100); only without TomTom |
+| `/way list` / `/way next` / `/way clear` | show the chain, skip the current waypoint, drop all |
+| `/wf way ...` | the same as `/way`, also with TomTom installed |
 | `/wf stop` | stop the route (or Ctrl-right-click the arrow; Cmd-right-click works too on a Mac) |
 | `/wf log` | trail logging on or off (default on: planned route and the way you walked are kept in the saved variables, for finding errors in the graph) |
 | `/wf cam` | arrow follows the camera (default) or your character |
@@ -28,8 +45,24 @@ Zones with a way graph: **Ashenvale**, **Hillsbrad Foothills**, **Alterac Mounta
 ## Caveats
 
 - Nothing is shown inside dungeons and raids: the game gives addons no position there.
+- Waypoints in a zone without a way graph are not taken. A waypoint in another zone stays in the chain, but the route there is only planned once you are in its zone.
 - Walking only, inside a zone with a way graph. No flight paths, boats or zone changes yet.
 - Not in the graph: jumping down, swimming in deep water, doors and other moving objects, hostile mobs.
+
+## For other addons
+
+Wayfinder has a global table `Wayfinder`. Coordinates are 0 to 1 on a uiMapID.
+
+| Call | What it does |
+|---|---|
+| `Wayfinder:AddStop(map, x, y, { title = "..", from = "MyAddon" })` | add a waypoint at the end of the chain; returns it, or `nil` outside the zones with a way graph |
+| `Wayfinder:SetStops({ { map, x, y, title = ".." }, ... })` | replace the chain |
+| `Wayfinder:RemoveStop(stop)`, `Wayfinder:ClearStops()` | remove one, remove all |
+| `Wayfinder:GetStops()` | the chain, current waypoint first (fields `map`, `u`, `v`, `title`, `from`) |
+| `Wayfinder:GetDistance()` | yards left on the current route |
+| `Wayfinder.RegisterCallback(owner, event, fn)` | events `StopAdded`, `StopRemoved` (stop, reached), `StopReached` (stop, left), `TargetChanged` (stop or nil) |
+
+Without TomTom, Wayfinder also offers the common part of TomTom's API under `TomTom`, so addons that set TomTom waypoints lead you through Wayfinder: `AddWaypoint`, `SetCustomWaypoint`, `AddWaypointToCurrentZone`, `RemoveWaypoint`, `ClearWaypoint`, `IsValidWaypoint`, `WaypointExists`, `SetCrazyArrow`, `ClearCrazyArrowPoint`, `GetDistanceToWaypoint`, `GetCurrentPlayerPosition` and the callbacks `WaypointAdded`, `WaypointRemoved`, `ArrowTargetChanged`. `TomTom.Wayfinder` is `true` there. TomTom's arrow controls (`HijackCrazyArrow` and the like) and its settings are not emulated.
 
 ## Install
 

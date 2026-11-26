@@ -16,6 +16,7 @@ Core.lua
 Graph.lua
 Draw.lua
 Nav.lua
+Way.lua
 Map.lua
 Minimap.lua
 Arrow.lua

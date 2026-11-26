@@ -60,6 +60,13 @@ function ns.pinDest()
   end
 end
 
+function ns.pointDest(m, u, v)
+  for _, g in ipairs(conts()) do
+    local x, y = ns.mapWorld(g, m, u, v)
+    if x then return { x, y, g.cont } end
+  end
+end
+
 local function graphFor(px, py, cont, d)
   local names, near = {}, nil
   for ui, g in pairs(ns.graphs) do
@@ -174,9 +181,8 @@ local function tick()
     end
   end
   if i > #p then
-    ns.print(L["Arrived."])
     endTrail("arrived")
-    ns.stop(true)
+    ns.arrived(route.dest)
     return
   end
   route.i = i
@@ -187,7 +193,7 @@ local function tick()
   ns.redraw()
   if not IsSwimming() and segDist(px, py, p[i - 1][1], p[i - 1][2], p[i][1], p[i][2]) > OFF and GetTime() - lastPlan > 5 then
     ns.print(L["Off the route, planning again."])
-    ns.plan(true)
+    ns.plan(true, route.dest)
   end
 end
 
@@ -198,11 +204,12 @@ function ns.plan(quiet, dest)
   if not next(ns.graphs) then return end
   local px, py, cont = ns.here()
   if not dest then
-    if route and isOwn(C_Map.GetUserWaypoint()) then
-      dest = route.dest
-    else
+    local wp = C_Map.GetUserWaypoint()
+    if wp and not isOwn(wp) then
       dest = ns.pinDest()
+      if dest then ns.setStops({ dest }, true) end
     end
+    dest = dest or ns.stops()[1] or route and route.dest
   end
   if not dest then
     if not quiet then ns.print(L["Set a pin on the map first (Ctrl-click)."]) end
@@ -272,11 +279,12 @@ function ns.plan(quiet, dest)
   end)
 end
 
-function ns.stop(silent)
+function ns.stop(silent, keep)
   if not silent then
     endTrail("stopped")
     ns.print(L["Route stopped."])
   end
+  if not keep then ns.setStops({}, true) end
   route = nil
   ns.char.dest = nil
   clearBend()
@@ -329,7 +337,7 @@ ns.on("USER_WAYPOINT_UPDATED", function()
     if isOwn(wp) then return end
     forget()
     local d = ns.pinDest()
-    if d then ns.plan(false, d) end
+    if d then ns.setStops({ d }) end
   elseif route then
     if own then
       local p = route.pts[route.i]
@@ -343,7 +351,7 @@ end)
 
 ns.on("PLAYER_ENTERING_WORLD", function()
   if route then return end
-  local d = ns.char.dest
+  local d = ns.stops()[1] or ns.char.dest
   if d and not d[3] then
     ns.char.dest, d = nil, nil
   end

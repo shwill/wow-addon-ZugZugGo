@@ -24,6 +24,16 @@ local de = {
   ["character"] = "Figur",
   ["camera"] = "Kamera",
   ["off"] = "aus",
+  ["Arrived at %s. Next: %s (%d to go)."] = "Angekommen bei %s. Weiter zu %s (noch %d).",
+  ["Waypoint"] = "Wegpunkt",
+  ["No waypoints."] = "Keine Wegpunkte.",
+  ["Usage: /way [zone] x y [title], /way list, /way next, /way clear"] = "Aufruf: /way [Zone] x y [Titel], /way list, /way next, /way clear",
+  ["Unknown zone: %s"] = "Unbekannte Zone: %s",
+  ["Your position is not known here."] = "Deine Position ist hier nicht bekannt.",
+  ["Coordinates go from 0 to 100."] = "Koordinaten gehen von 0 bis 100.",
+  ["That spot is in no zone with a way graph."] = "Dieser Punkt liegt in keiner Zone mit Wegenetz.",
+  ["Waypoint %d: %s"] = "Wegpunkt %d: %s",
+  ["Your corpse"] = "Deine Leiche",
 }
 
 ns.L = setmetatable({}, { __index = function(_, k)

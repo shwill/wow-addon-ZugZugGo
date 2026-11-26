@@ -198,7 +198,9 @@ local function build()
     dist:SetText(ns.yards(sqrt((t[1] - px) ^ 2 + (t[2] - py) ^ 2)))
     local left = ns.remaining(px, py)
     local speed = IsMounted() and ns.mountSpeed() or 7
-    info:SetText(format(L["Waypoint %d/%d"], r.i - 1, #r.pts - 1) .. "  ·  " .. ns.yards(left) .. "  ·  " .. ns.clock(left / speed))
+    local st = ns.stops()
+    local head = st[1] and (st[1].title or #st > 1) and ns.stopLabel(st[1]) .. (#st > 1 and format(" (+%d)", #st - 1) or "") .. "  ·  " or ""
+    info:SetText(head .. format(L["Waypoint %d/%d"], r.i - 1, #r.pts - 1) .. "  ·  " .. ns.yards(left) .. "  ·  " .. ns.clock(left / speed))
   end)
   f:Hide()
 end
