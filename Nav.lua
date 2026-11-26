@@ -373,12 +373,17 @@ function ns.plan(quiet, dest)
   end
   local dx, dy = dest[1], dest[2]
   local ui, raw, known, both = graphFor(px, py, cont, dest)
-  if not both and ns.loadAll(true) then
+  local sk, dk = ns.keyAt(startMap(), px, py, cont), ns.keyAt(dest.map, dx, dy, dest[3])
+  if (not both or not dk) and ns.loadAll(true) then
     ui, raw, known, both = graphFor(px, py, cont, dest)
+    sk, dk = ns.keyAt(startMap(), px, py, cont), ns.keyAt(dest.map, dx, dy, dest[3])
   end
   if not ui then
     ns.print(format(L["No way graph here. Known: %s."], known))
     return
+  end
+  if both and sk and dk then
+    if sk ~= dk then both = false else ui, raw = sk, ns.graphs[sk] end
   end
   gen = gen + 1
   local mine = gen
@@ -406,7 +411,6 @@ function ns.plan(quiet, dest)
     end)
     return
   end
-  local sk, dk = ns.keyAt(startMap(), px, py, cont), ns.keyAt(dest.map, dx, dy, dest[3])
   if not sk or not dk then
     ns.print(format(L["Pin is outside the way graph of %s."], GetLocale() == "deDE" and raw.nameDE or raw.name))
     return
