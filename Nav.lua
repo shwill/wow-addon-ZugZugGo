@@ -266,6 +266,11 @@ local function flatten(pts)
   return flat
 end
 
+local function legEnd(leg, dest)
+  if leg.key == "fly" or leg.key == "sail" then return ns.hub(leg.hub) end
+  return ns.legTarget(leg, dest)
+end
+
 local function preview(r)
   if not r.legs then return end
   r.later = {}
@@ -274,8 +279,7 @@ local function preview(r)
       if route ~= r then return end
       local leg = r.legs[n]
       if leg.key == "fly" or leg.key == "sail" then
-        local ax, ay = ns.legTarget(r.legs[n - 1], r.dest)
-        local _, _, ac = ns.hub(r.legs[n - 1].hub)
+        local ax, ay, ac = ns.hub(r.legs[n - 1].hub)
         local bx, by, bc = ns.hub(leg.hub)
         local g
         for _, o in pairs(ns.graphs) do if o.cont == ac then g = o break end end
@@ -284,7 +288,7 @@ local function preview(r)
           ns.redraw()
         end
       else
-        local sx, sy = ns.legTarget(r.legs[n - 1], r.dest)
+        local sx, sy = legEnd(r.legs[n - 1], r.dest)
         local tx, ty, tnode = ns.legTarget(leg, r.dest)
         local pts = walk(leg.key, sx, sy, tx, ty, tnode)
         if route ~= r then return end
