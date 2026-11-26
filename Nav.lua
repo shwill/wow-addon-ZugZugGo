@@ -168,6 +168,14 @@ local function tick()
   if not route or route.pending or ns.char.origin then return end
   local px, py = ns.playerWorld(route.g)
   if not px then return end
+  if route.flying then
+    local f = route.flying
+    if not UnitOnTaxi("player") and d2(px, py, f.x, f.y) > 150 and GetTime() - lastPlan > 5 then
+      ns.print(L["Off the route, planning again."])
+      ns.plan(true, route.dest)
+    end
+    return
+  end
   route.px, route.py = px, py
   logStep(px, py)
   local p, i = route.pts, route.i
@@ -252,7 +260,11 @@ local function begin(r, quiet)
   startTrail(r)
   if not quiet then
     local t = r.total
-    ns.print(format(L["Route: %s, on foot %s, mounted %s."], ns.yards(t), ns.clock(t / 7), ns.clock(t / ns.mountSpeed())))
+    if r.legs and r.legs.fly then
+      ns.print(format(L["Route: %s on foot and %d flight(s), about %s."], ns.yards(r.walkYd), r.legs.fly, ns.clock(r.sec)))
+    else
+      ns.print(format(L["Route: %s, on foot %s, mounted %s."], ns.yards(t), ns.clock(t / 7), ns.clock(t / ns.mountSpeed())))
+    end
   end
   ns.redraw()
   ns.showArrow(not ns.char.origin)
@@ -269,6 +281,13 @@ function ns.nextLeg()
   local r = route
   local n = r.leg + 1
   local leg = r.legs[n]
+  if leg.key == "fly" then
+    local last = r.pts[#r.pts]
+    r.flying, r.leg, r.after, r.afterSec = { x = last[1], y = last[2], to = leg.taxi }, n, leg.after, leg.afterSec
+    ns.print(format(L["Take the flight to %s."], ns.taxiName(leg.taxi)))
+    ns.showArrow(false)
+    return
+  end
   local px, py = ns.playerWorld(ns.graphs[leg.key])
   if not px then px, py = r.pts[#r.pts][1], r.pts[#r.pts][2] end
   r.pending = true
@@ -278,14 +297,30 @@ function ns.nextLeg()
     local pts = walk(leg.key, px, py, tx, ty, tnode)
     if mine ~= gen or route ~= r then return end
     if not pts then return ns.plan(true, r.dest) end
-    r.pending = nil
-    r.ui, r.g, r.pts, r.leg, r.after = leg.key, ns.graphs[leg.key], pts, n, leg.after
+    r.pending, r.flying = nil, nil
+    r.ui, r.g, r.pts, r.leg, r.after, r.afterSec = leg.key, ns.graphs[leg.key], pts, n, leg.after, leg.afterSec
     r.i, r.flat = 2, flatten(pts)
     if trail then trail.plans[#trail.plans + 1] = r.flat end
     forget()
     setBend()
     ns.redraw()
+    ns.showArrow(not ns.char.origin)
   end)
+end
+
+function ns.landed()
+  if route and route.flying then
+    local d = route.dest
+    ns.stop(true, true)
+    ns.plan(false, d)
+  end
+end
+
+function ns.playerHere()
+  for _, g in ipairs(conts()) do
+    local x, y = ns.playerWorld(g)
+    if x then return x, y, g.cont end
+  end
 end
 
 function ns.plan(quiet, dest)
@@ -321,6 +356,20 @@ function ns.plan(quiet, dest)
       local pts, total = walk(ui, px, py, dx, dy)
       if mine ~= gen then return end
       if not pts then return ns.print(total) end
+      if ns.canFly() and total > 1500 then
+        local legs, sec, yd = ns.chain(ui, px, py, ui, dx, dy)
+        if mine ~= gen then return end
+        if legs and legs.fly and sec < total / ns.speed() - 30 then
+          local leg = legs[1]
+          local tx, ty, tnode = ns.legTarget(leg, dest)
+          local first = walk(leg.key, px, py, tx, ty, tnode)
+          if mine ~= gen then return end
+          if first then
+            return begin({ ui = leg.key, g = ns.graphs[leg.key], pts = first, dest = dest, total = yd, walkYd = yd, sec = sec, legs = legs,
+              leg = 1, after = leg.after, afterSec = leg.afterSec }, quiet)
+          end
+        end
+      end
       begin({ ui = ui, g = raw, pts = pts, dest = dest, total = total }, quiet)
     end)
     return
@@ -332,7 +381,7 @@ function ns.plan(quiet, dest)
   end
   ns.run(function()
     if mine ~= gen then return end
-    local legs, total = ns.chain(sk, px, py, dk, dx, dy)
+    local legs, sec, yd = ns.chain(sk, px, py, dk, dx, dy)
     if mine ~= gen then return end
     if not legs then return ns.print(L["No way found on foot."]) end
     local leg = legs[1]
@@ -340,7 +389,8 @@ function ns.plan(quiet, dest)
     local pts = walk(leg.key, px, py, tx, ty, tnode)
     if mine ~= gen then return end
     if not pts then return ns.print(L["No way found on foot."]) end
-    begin({ ui = leg.key, g = ns.graphs[leg.key], pts = pts, dest = dest, total = total, legs = legs, leg = 1, after = leg.after }, quiet)
+    begin({ ui = leg.key, g = ns.graphs[leg.key], pts = pts, dest = dest, total = yd, walkYd = yd, sec = sec, legs = legs, leg = 1,
+      after = leg.after, afterSec = leg.afterSec }, quiet)
   end)
 end
 

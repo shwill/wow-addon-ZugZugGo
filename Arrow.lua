@@ -199,7 +199,7 @@ local function build()
     local speed = IsMounted() and ns.mountSpeed() or 7
     local st = ns.stops()
     local head = st[1] and (st[1].title or #st > 1) and ns.stopLabel(st[1]) .. (#st > 1 and format(" (+%d)", #st - 1) or "") .. "  ·  " or ""
-    info:SetText(head .. ns.clock(left / speed))
+    info:SetText(head .. ns.clock(left / speed + (r.afterSec or 0)))
   end)
   f:Hide()
 end

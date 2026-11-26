@@ -81,6 +81,47 @@ local function start(g, x, y)
   end
 end
 
+local OVERHEAD, FLY_SPEED = 10, 32
+
+function ns.speed()
+  return (ns.char.mountSpeed or 0) > 0 and ns.mountSpeed() or 7
+end
+
+local function side()
+  local f = UnitFactionGroup("player")
+  return f == "Alliance" and "alliance" or f == "Horde" and "horde" or nil
+end
+
+local fly
+local function flights()
+  if fly then return fly end
+  fly = {}
+  local T, F = WayfinderTransit, WayfinderTransit.F
+  for i = 1, #F, 3 do
+    local a, b = T.taxi[F[i]], T.taxi[F[i + 1]]
+    if a and b then
+      fly[a.hub] = fly[a.hub] or {}
+      table.insert(fly[a.hub], { b.hub, F[i + 2], F[i], F[i + 1] })
+    end
+  end
+  return fly
+end
+
+function ns.flightTime(from, to, yards)
+  local t = ns.db.flights and ns.db.flights[from .. ":" .. to]
+  return t or yards / FLY_SPEED + OVERHEAD
+end
+
+local function usable(id)
+  local t = WayfinderTransit.taxi[id]
+  local f = side()
+  return t and ns.char.taxi and ns.char.taxi[id] and f and t[f]
+end
+
+function ns.canFly()
+  return ns.char.taxi and next(ns.char.taxi) ~= nil
+end
+
 function ns.chain(sk, px, py, dk, dx, dy)
   if not load() then return end
   local hs, hd = on[sk], on[dk]
@@ -89,14 +130,16 @@ function ns.chain(sk, px, py, dk, dx, dy)
   local s, s0 = start(gs, px, py)
   local t, t0 = start(gd, dx, dy)
   if not s or not t then return end
+  local v = ns.speed()
   local want = {}
   for _, n in pairs(hs) do want[n] = true end
   local dS = ns.dijkstra(gs, { [s] = s0 }, want)
   want = {}
   for _, n in pairs(hd) do want[n] = true end
   local dD = ns.dijkstra(gd, { [t] = t0 }, want)
-  local dist, prev, via, done, last = {}, {}, {}, {}, {}
-  for h, n in pairs(hs) do if dS[n] then dist[h] = dS[n] end end
+  local air = ns.canFly() and flights() or {}
+  local dist, yd, prev, via, taxi, done, last = {}, {}, {}, {}, {}, {}, {}
+  for h, n in pairs(hs) do if dS[n] then dist[h], yd[h] = dS[n] / v, dS[n] end end
   for h, n in pairs(hd) do if dD[n] then last[h] = dD[n] end end
   local best, bestH = math.huge, nil
   local steps = 0
@@ -107,37 +150,106 @@ function ns.chain(sk, px, py, dk, dx, dy)
     end
     if not u or du >= best then break end
     done[u] = true
-    if last[u] and du + last[u] < best then best, bestH = du + last[u], u end
+    if last[u] and du + last[u] / v < best then best, bestH = du + last[u] / v, u end
     for _, e in ipairs(adj[u] or {}) do
-      local v, nd = e[1], du + e[2]
-      if not done[v] and (not dist[v] or nd < dist[v]) then dist[v], prev[v], via[v] = nd, u, e[3] end
+      local w, nd = e[1], du + e[2] / v
+      if not done[w] and (not dist[w] or nd < dist[w]) then
+        dist[w], yd[w], prev[w], via[w], taxi[w] = nd, yd[u] + e[2], u, e[3], nil
+      end
+    end
+    for _, e in ipairs(air[u] or {}) do
+      if usable(e[3]) and usable(e[4]) then
+        local w, nd = e[1], du + ns.flightTime(e[3], e[4], e[2])
+        if not done[w] and (not dist[w] or nd < dist[w]) then
+          dist[w], yd[w], prev[w], via[w], taxi[w] = nd, yd[u], u, "fly", e[4]
+        end
+      end
     end
     steps = steps + 1
     if steps % 50 == 0 then yield() end
   end
   if not bestH then return end
+  local bestYd = yd[bestH] + last[bestH]
   local seq, h = {}, bestH
   while h do
     table.insert(seq, 1, h)
     h = prev[h]
   end
-  local legs = { { key = sk, hub = seq[1], at = dist[seq[1]] } }
+  local legs = { { key = sk, hub = seq[1], at = dist[seq[1]], yd = yd[seq[1]] } }
   for i = 2, #seq do
-    local k, L = via[seq[i]], legs[#legs]
+    local w = seq[i]
+    local k, L = via[w], legs[#legs]
     if L.key == k then
-      L.hub, L.at = seq[i], dist[seq[i]]
+      L.hub, L.at, L.yd, L.taxi = w, dist[w], yd[w], taxi[w]
     else
-      legs[#legs + 1] = { key = k, hub = seq[i], at = dist[seq[i]] }
+      legs[#legs + 1] = { key = k, hub = w, at = dist[w], yd = yd[w], taxi = taxi[w] }
+      if k == "fly" then legs.fly = (legs.fly or 0) + 1 end
     end
   end
   if legs[#legs].key == dk then
-    legs[#legs].hub, legs[#legs].at = nil, best
+    legs[#legs].hub, legs[#legs].at, legs[#legs].yd = nil, best, bestYd
   else
-    legs[#legs + 1] = { key = dk, at = best }
+    legs[#legs + 1] = { key = dk, at = best, yd = bestYd }
   end
-  for _, L in ipairs(legs) do L.after = best - L.at end
-  return legs, best
+  for _, L in ipairs(legs) do
+    L.after = bestYd - L.yd
+    L.afterSec = (best - L.at) - L.after / v
+  end
+  return legs, best, bestYd
 end
+
+function ns.taxiName(id)
+  local t = WayfinderTransit and WayfinderTransit.taxi[id]
+  if not t then return "?" end
+  return GetLocale() == "deDE" and t.nameDE or t.name
+end
+
+local mapCont
+local function nearestTaxi(x, y, cont)
+  if not mapCont then
+    mapCont = {}
+    for _, g in pairs(ns.graphs) do mapCont[g.map] = g.cont end
+  end
+  if not load() then return end
+  local best, bd
+  for id, t in pairs(WayfinderTransit.taxi) do
+    if mapCont[t.map] == cont then
+      local h = hubs[t.hub]
+      local d = (h[1] - x) ^ 2 + (h[2] - y) ^ 2
+      if not bd or d < bd then best, bd = id, d end
+    end
+  end
+  if bd and bd < 100 * 100 then return best end
+end
+
+local flight
+C_Timer.NewTicker(0.5, function()
+  if not ns.db then return end
+  local up = UnitOnTaxi("player")
+  if up and not flight then
+    local x, y, c = ns.playerHere()
+    flight = { t = GetTime(), from = ns.lastTaxi or (x and nearestTaxi(x, y, c)) }
+  elseif not up and flight then
+    local x, y, c = ns.playerHere()
+    local to = x and nearestTaxi(x, y, c)
+    if flight.from and to and to ~= flight.from then
+      ns.db.flights = ns.db.flights or {}
+      ns.db.flights[flight.from .. ":" .. to] = math.floor(GetTime() - flight.t + 0.5)
+    end
+    flight, ns.lastTaxi = nil, nil
+    if ns.landed then ns.landed() end
+  end
+end)
+
+ns.on("TAXIMAP_OPENED", function()
+  local m = GetTaxiMapID and GetTaxiMapID()
+  local list = m and C_TaxiMap.GetAllTaxiNodes(m) or {}
+  ns.char.taxi = ns.char.taxi or {}
+  for _, n in ipairs(list) do
+    if n.state == Enum.FlightPathState.Current or n.state == Enum.FlightPathState.Reachable then ns.char.taxi[n.nodeID] = true end
+    if n.state == Enum.FlightPathState.Current then ns.lastTaxi = n.nodeID end
+  end
+end)
 
 function ns.legTarget(leg, dest)
   if not leg.hub then return dest[1], dest[2] end
