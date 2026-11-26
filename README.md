@@ -10,7 +10,7 @@ Wayfinder Route: 1843 yd, 14 waypoints, on foot 4:23, mounted 2:44.
 
 The way graph is computed outside the game from the game's own collision geometry (a Recast navmesh of the zone). Every edge of the graph is a straight line that can be walked, so the arrow never points into a wall. Mounted time uses the fastest ground speed seen while you were mounted.
 
-Zones with a way graph: **Ashenvale**, **Hillsbrad Foothills**, **Alterac Mountains** (test).
+Zones with a way graph: **Ashenvale**, **Hillsbrad Foothills**, **Alterac Mountains**, **Zephras Isle** (test).
 
 ## Commands
 

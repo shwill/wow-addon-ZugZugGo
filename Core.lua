@@ -36,10 +36,11 @@ function ns.contOf(m)
   if contCache[m] ~= nil then return contCache[m] or nil end
   local id, info = m, C_Map.GetMapInfo(m)
   while info and info.mapType and info.mapType > 2 and info.parentMapID and info.parentMapID > 0 do
-    id = info.parentMapID
-    info = C_Map.GetMapInfo(id)
+    local up = C_Map.GetMapInfo(info.parentMapID)
+    if not up or not up.mapType or up.mapType < 2 then break end
+    id, info = info.parentMapID, up
   end
-  local c = info and info.mapType == 2 and id or false
+  local c = info and info.mapType and info.mapType >= 2 and id or false
   contCache[m] = c
   return c or nil
 end

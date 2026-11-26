@@ -11,6 +11,7 @@ Locale.lua
 Data\Ashenvale.lua
 Data\HillsbradFoothills.lua
 Data\AlteracMountains.lua
+Data\ZephrasIsle.lua
 Core.lua
 Graph.lua
 Draw.lua
