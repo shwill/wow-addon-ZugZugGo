@@ -224,10 +224,10 @@ end
 
 function ns.route() return route end
 
-local function walk(ui, px, py, dx, dy, tnode)
+local function walk(ui, px, py, dx, dy, tnode, snode)
   local g = ns.graph(ui)
   local function pick(rf, rt)
-    local from = ns.near(g, px, py, rf)
+    local from = snode and { { snode, 0 } } or ns.near(g, px, py, rf)
     local to = tnode and { { tnode, 0 } } or ns.near(g, dx, dy, rt)
     local goal = {}
     for _, tb in ipairs(to) do
@@ -290,7 +290,7 @@ local function preview(r)
       else
         local sx, sy = legEnd(r.legs[n - 1], r.dest)
         local tx, ty, tnode = ns.legTarget(leg, r.dest)
-        local pts = walk(leg.key, sx, sy, tx, ty, tnode)
+        local pts = walk(leg.key, sx, sy, tx, ty, tnode, ns.hubNode(leg.key, r.legs[n - 1].hub))
         if route ~= r then return end
         if pts then
           r.later[n] = { g = ns.graphs[leg.key], pts = pts }
@@ -358,11 +358,14 @@ function ns.nextLeg()
   end
   local px, py = ns.playerWorld(ns.graphs[leg.key])
   if not px then px, py = r.pts[#r.pts][1], r.pts[#r.pts][2] end
+  local h = r.legs[r.leg].hub
+  local hx, hy = ns.hub(h or 0)
+  local from = h and d2(px, py, hx, hy) < 60 and ns.hubNode(leg.key, h) or nil
   r.pending = true
   local mine = gen
   ns.run(function()
     local tx, ty, tnode = ns.legTarget(leg, r.dest)
-    local pts = walk(leg.key, px, py, tx, ty, tnode)
+    local pts = walk(leg.key, px, py, tx, ty, tnode, from)
     if mine ~= gen or route ~= r then return end
     if not pts then return ns.plan(true, r.dest) end
     r.pending, r.flying = nil, nil

@@ -336,6 +336,10 @@ end
 ns.on("TAXIMAP_OPENED", function() C_Timer.After(0.1, markTaxi) end)
 ns.on("TAXIMAP_CLOSED", function() if mark then mark:Hide() end end)
 
+function ns.hubNode(k, h)
+  return h and load() and on[k] and on[k][h] or nil
+end
+
 function ns.legTarget(leg, dest)
   if not leg.hub then return dest[1], dest[2] end
   local h = hubs[leg.hub]
