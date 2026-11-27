@@ -25,7 +25,15 @@ function ns.graph(ui)
   if g then return g end
   local raw = ns.graphs[ui]
   if not raw then return end
-  g = { raw = raw, n = raw.n, N = raw.N, O = raw.O, E = raw.E, o = raw.origin }
+  g = { raw = raw, n = raw.n, N = raw.N, O = raw.O, E = raw.E, o = raw.origin, x = {} }
+  local L = WayfinderTransit and WayfinderTransit.L and WayfinderTransit.L[ui]
+  for p = 1, L and #L or 0, 8 do
+    local a, b, w = v3(L, p), v3(L, p + 3), B[byte(L, p + 6)] * 64 + B[byte(L, p + 7)]
+    g.x[a] = g.x[a] or {}
+    g.x[b] = g.x[b] or {}
+    table.insert(g.x[a], { b, w })
+    table.insert(g.x[b], { a, w })
+  end
   G[ui] = g
   return g
 end
@@ -72,6 +80,22 @@ function ns.astar(g, s, t)
   local tx, ty = at(t)
   local dist, prev, done = { [s] = 0 }, {}, {}
   local hk, hv, hn = { 0 }, { s }, 1
+  local function relax(u, v, nd)
+    local old = dist[v]
+    if not old or nd < old then
+      local vx, vy = at(v)
+      dist[v], prev[v] = nd, u
+      hn = hn + 1
+      hk[hn], hv[hn] = nd + sqrt((vx - tx) ^ 2 + (vy - ty) ^ 2), v
+      local c = hn
+      while c > 1 do
+        local p = floor(c / 2)
+        if hk[p] <= hk[c] then break end
+        hk[p], hk[c], hv[p], hv[c] = hk[c], hk[p], hv[c], hv[p]
+        c = p
+      end
+    end
+  end
   local steps = 0
   while hn > 0 do
     local u = hv[1]
@@ -104,21 +128,11 @@ function ns.astar(g, s, t)
         local v = v3(E, k * 3 + 1)
         if not done[v] then
           local vx, vy, vz = at(v)
-          local nd = du + sqrt((vx - ux) ^ 2 + (vy - uy) ^ 2 + (vz - uz) ^ 2)
-          local old = dist[v]
-          if not old or nd < old then
-            dist[v], prev[v] = nd, u
-            hn = hn + 1
-            hk[hn], hv[hn] = nd + sqrt((vx - tx) ^ 2 + (vy - ty) ^ 2), v
-            local c = hn
-            while c > 1 do
-              local p = floor(c / 2)
-              if hk[p] <= hk[c] then break end
-              hk[p], hk[c], hv[p], hv[c] = hk[c], hk[p], hv[c], hv[p]
-              c = p
-            end
-          end
+          relax(u, v, du + sqrt((vx - ux) ^ 2 + (vy - uy) ^ 2 + (vz - uz) ^ 2))
         end
+      end
+      for _, e in ipairs(g.x[u] or {}) do
+        if not done[e[1]] then relax(u, e[1], du + e[2]) end
       end
       steps = steps + 1
       if steps % 1000 == 0 then yield() end
@@ -184,6 +198,13 @@ function ns.dijkstra(g, starts, want)
             dist[v] = nd
             push(nd, v)
           end
+        end
+      end
+      for _, e in ipairs(g.x[u] or {}) do
+        local v, nd = e[1], du + e[2]
+        if not done[v] and (not dist[v] or nd < dist[v]) then
+          dist[v] = nd
+          push(nd, v)
         end
       end
       steps = steps + 1
