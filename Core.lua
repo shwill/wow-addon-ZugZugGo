@@ -134,6 +134,8 @@ SlashCmdList.WAYFINDER = function(msg)
     ns.loadAll()
   elseif cmd == "arrow" then
     ns.resetArrow()
+  elseif cmd == "ui" then
+    ns.toggleUI()
   elseif cmd == "way" then
     ns.way((msg or ""):match("^%s*%S+%s*(.*)$"))
   elseif cmd == "cam" then

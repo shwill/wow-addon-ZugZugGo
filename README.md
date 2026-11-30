@@ -20,6 +20,8 @@ Wayfinder Arrived at Quest giver. Next: The cave (1 to go).
 
 A new map pin (Ctrl-click) replaces the chain. When you die and release your spirit, the way back to your corpse comes first; after you are back to life the chain goes on.
 
+For a whole list, `/wayf ui` opens a small window: paste any number of `/way` lines from a guide (with or without the `/way` in front), then **Append** adds them to the chain and **Replace chain** drops the old chain first. Lines that do not fit (unknown zone, no walkable ground there) stay in the box and are named with their line number. Below is the chain, the current waypoint in yellow; the x at the end of a line removes that waypoint, **Delete all** empties the chain.
+
 `/way` is only there when TomTom is not installed (TomTom has its own `/way`). `/wayf way ...` works always.
 
 ## How it gets its data
@@ -35,6 +37,7 @@ Zones with a way graph: **Ashenvale**, **Hillsbrad Foothills**, **Alterac Mounta
 | `/wayf` | plan the route to the map pin (also happens on its own when you set a pin) |
 | `/way [zone] x y [title]` | add a waypoint at the end of the chain (zone by name or `#mapID`, coordinates 0 to 100); only without TomTom |
 | `/way list` / `/way next` / `/way clear` | show the chain, skip the current waypoint, drop all |
+| `/wayf ui` | window for the waypoint chain: paste many `/way` lines at once, see the chain, remove waypoints |
 | `/wayf way ...` | the same as `/way`, also with TomTom installed |
 | `/wayf stop` | stop the route (or Ctrl-right-click the arrow; Cmd-right-click works too on a Mac) |
 | `/wayf log` | trail logging on or off (default on: planned route and the way you walked are kept in the saved variables, for finding errors in the graph) |

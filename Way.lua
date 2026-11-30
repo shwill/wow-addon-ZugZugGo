@@ -49,6 +49,7 @@ function ns.setStops(list, noPlan, reached)
     end
   end
   ns.redraw()
+  if ns.refreshUI then ns.refreshUI() end
 end
 
 local function notice(text, last)
@@ -137,11 +138,37 @@ local function showList()
   end
 end
 
-function ns.way(msg)
-  msg = (msg or ""):gsub("(%d),(%d)", "%1.%2"):gsub(",", " ")
+local function parse(msg)
+  msg = msg:gsub("(%d),(%d)", "%1.%2"):gsub(",", " ")
   local t = {}
   for w in msg:gmatch("%S+") do t[#t + 1] = w end
-  local c = t[1] and t[1]:lower()
+  local at
+  for k = 1, #t - 1 do
+    if tonumber(t[k]) and tonumber(t[k + 1]) then at = k break end
+  end
+  if not at then return nil, L["No coordinates."] end
+  local m
+  if at > 1 then
+    local name = table.concat(t, " ", 1, at - 1)
+    m = findZone(name)
+    if not m then return nil, format(L["Unknown zone: %s"], name) end
+  else
+    m = C_Map.GetBestMapForUnit("player")
+    if not m then return nil, L["Your position is not known here."] end
+  end
+  local x, y = tonumber(t[at]), tonumber(t[at + 1])
+  if x < 0 or x > 100 or y < 0 or y > 100 then return nil, L["Coordinates go from 0 to 100."] end
+  local title = at + 2 <= #t and table.concat(t, " ", at + 2) or nil
+  local s = ns.makeStop(m, x / 100, y / 100, { title = title, from = "/way" })
+  if not s then return nil, L["That spot is in no zone with a way graph."] end
+  if not walkable(s) then return nil, L["No walkable spot near the pin."] end
+  return s
+end
+
+function ns.way(msg)
+  msg = msg or ""
+  local c = msg:match("^%s*(%S+)")
+  c = c and c:lower()
   if not c or c == "list" then return showList() end
   if c == "clear" or c == "reset" then return ns.stop() end
   if c == "next" or c == "skip" then
@@ -149,29 +176,40 @@ function ns.way(msg)
     if not s[1] then return ns.print(L["No waypoints."]) end
     return ns.removeStop(s[1])
   end
-  local at
-  for k = 1, #t - 1 do
-    if tonumber(t[k]) and tonumber(t[k + 1]) then at = k break end
+  local s, err = parse(msg)
+  if not s then
+    return ns.print(err == L["No coordinates."] and L["Usage: /way [zone] x y [title], /way list, /way next, /way clear"] or err)
   end
-  if not at then return ns.print(L["Usage: /way [zone] x y [title], /way list, /way next, /way clear"]) end
-  local m
-  if at > 1 then
-    local name = table.concat(t, " ", 1, at - 1)
-    m = findZone(name)
-    if not m then return ns.print(format(L["Unknown zone: %s"], name)) end
-  else
-    m = C_Map.GetBestMapForUnit("player")
-    if not m then return ns.print(L["Your position is not known here."]) end
-  end
-  local x, y = tonumber(t[at]), tonumber(t[at + 1])
-  if x < 0 or x > 100 or y < 0 or y > 100 then return ns.print(L["Coordinates go from 0 to 100."]) end
-  local title = at + 2 <= #t and table.concat(t, " ", at + 2) or nil
-  local s = ns.makeStop(m, x / 100, y / 100, { title = title, from = "/way" })
-  if not s then return ns.print(L["That spot is in no zone with a way graph."]) end
-  if not walkable(s) then return ns.print(L["No walkable spot near the pin."]) end
   ns.addStop(s)
   local n = #ns.stops()
   ns.print(format(L["Waypoint %d: %s"], n, ns.stopLabel(s)))
+end
+
+function ns.importWays(text, replace)
+  local add, bad, left, n = {}, {}, {}, 0
+  for raw in (text .. "\n"):gmatch("(.-)\r?\n") do
+    local line = raw:match("^%s*(.-)%s*$")
+    if line ~= "" then
+      n = n + 1
+      local body = line:gsub("^/%a+%s+[Ww][Aa][Yy]%s+", ""):gsub("^/%a+%s+", "")
+      local s, err = parse(body)
+      if s then
+        add[#add + 1] = s
+      else
+        bad[#bad + 1] = format(L["Line %d: %s"], n, err)
+        left[#left + 1] = line
+      end
+    end
+  end
+  if add[1] then
+    local list = {}
+    for _, o in ipairs(ns.stops()) do
+      if not replace or o.corpse then list[#list + 1] = o end
+    end
+    for _, s in ipairs(add) do list[#list + 1] = s end
+    ns.setStops(list)
+  end
+  return #add, bad, table.concat(left, "\n")
 end
 
 local function corpseStop()

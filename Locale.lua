@@ -43,6 +43,18 @@ local de = {
   ["leaves in %s"] = "legt ab in %s",
   ["arrives in %s"] = "kommt in %s",
   ["you arrive in %s"] = "Ankunft in %s",
+  ["No coordinates."] = "Keine Koordinaten.",
+  ["Line %d: %s"] = "Zeile %d: %s",
+  ["Wayfinder: Waypoints"] = "Wayfinder: Wegpunkte",
+  ["Paste /way lines"] = "/way-Zeilen einfügen",
+  ["Append"] = "Anhängen",
+  ["Replace chain"] = "Kette ersetzen",
+  ["Chain"] = "Kette",
+  ["Delete all"] = "Alle löschen",
+  ["%d taken"] = "%d übernommen",
+  ["1 waypoint"] = "1 Wegpunkt",
+  ["%d waypoints"] = "%d Wegpunkte",
+  ["No waypoints. Paste /way lines above."] = "Keine Wegpunkte. Füge oben /way-Zeilen ein.",
 }
 
 ns.L = setmetatable({}, { __index = function(_, k)
