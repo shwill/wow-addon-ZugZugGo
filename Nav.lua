@@ -182,7 +182,14 @@ local function tick()
     return
   end
   local px, py = ns.playerWorld(route.g)
-  if not px then return end
+  if not px then
+    if ns.playerHere() then
+      local d = route.dest
+      ns.stop(true, true)
+      ns.plan(false, d)
+    end
+    return
+  end
   if route.flying then
     local f = route.flying
     if not UnitOnTaxi("player") and d2(px, py, f.x, f.y) > 150 and GetTime() - lastPlan > 5 then
