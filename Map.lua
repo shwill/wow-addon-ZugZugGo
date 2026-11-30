@@ -45,7 +45,7 @@ function P:RefreshAllData()
   local px, py = at(list[1][1], list[1][2])
   for k = 2, #list do
     local x, y = at(list[k][1], list[k][2])
-    paint:line(px, py, x, y, 2.5 * s)
+    paint:line(px, py, x, y, 3 * s)
     px, py = x, y
   end
   local ex, ey = r.i <= #r.pts and px, py
@@ -55,17 +55,10 @@ function P:RefreshAllData()
       local ax, ay = at(p[1][1], p[1][2], L.g)
       for k = 2, #p do
         local x, y = at(p[k][1], p[k][2], L.g)
-        if L.dots then
-          local d = math.sqrt((x - ax) ^ 2 + (y - ay) ^ 2)
-          local step = math.max(18 * s, d / 150)
-          local dash = step * 0.6
-          for q = 0, d - dash, step do
-            local x1, y1 = ax + (x - ax) * q / d, ay + (y - ay) * q / d
-            local x2, y2 = ax + (x - ax) * (q + dash) / d, ay + (y - ay) * (q + dash) / d
-            if x1 >= 0 and x1 <= w and y1 <= 0 and y1 >= -h then paint:line(x1, y1, x2, y2, 2.5 * s) end
-          end
+        if L.kind then
+          paint:dashed(ax, ay, x, y, 3 * s, L.kind, function(qx, qy) return qx >= 0 and qx <= w and qy <= 0 and qy >= -h end)
         else
-          paint:line(ax, ay, x, y, 2.5 * s)
+          paint:line(ax, ay, x, y, 3 * s)
         end
         ax, ay = x, y
       end

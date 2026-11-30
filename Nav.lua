@@ -284,7 +284,7 @@ local function preview(r)
         local g
         for _, o in pairs(ns.graphs) do if o.cont == ac then g = o break end end
         if g and ac == bc then
-          r.later[n] = { g = g, pts = { { ax, ay }, { bx, by } }, dots = true }
+          r.later[n] = { g = g, pts = { { ax, ay }, { bx, by } }, kind = leg.key }
           ns.redraw()
         end
       else
