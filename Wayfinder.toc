@@ -6,6 +6,7 @@
 ## SavedVariables: WayfinderDB
 ## SavedVariablesPerCharacter: WayfinderCharDB
 ## X-Website: https://github.com/shwill/wow-addon-Wayfinder
+## X-License: All Rights Reserved
 
 Locale.lua
 Data\AlteracMountains.lua

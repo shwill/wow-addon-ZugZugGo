@@ -32,12 +32,6 @@ function ns.setStops(list, noPlan, reached)
   local keep = {}
   for _, s in ipairs(list) do keep[s] = true end
   ns.char.stops = list
-  if #old > #list + 1 or (old[1] and not list[1] and not reached) then
-    local lost = ns.char.lost or {}
-    ns.char.lost = lost
-    tinsert(lost, 1, { t = time(), was = #old, now = #list, why = debugstack(2, 5, 0) })
-    lost[6] = nil
-  end
   for _, s in ipairs(old) do
     if not keep[s] then fire("StopRemoved", s, s == reached) end
   end

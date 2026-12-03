@@ -73,3 +73,5 @@ Without TomTom, Wayfinder also offers the common part of TomTom's API under `Tom
 ## Install
 
 Copy the `Wayfinder` folder to `_forever_/Interface/AddOns/`.
+
+License: all rights reserved, see `LICENSE`.
