@@ -28,7 +28,7 @@ For a whole list, `/wayf ui` opens a small window: paste any number of `/way` li
 
 The way graph is computed outside the game from the game's own collision geometry (a Recast navmesh of the zone). Every edge of the graph is a straight line that can be walked, so the arrow never points into a wall. For routes into another zone, a small transit net knows where the zones meet and how far it is between those crossings; Wayfinder plans over it and leads you leg by leg, the next zone's part when you get to the border. Where flying is faster, a leg leads to the flight master and Wayfinder tells you where to fly; after the landing the walk goes on from there. Ships and zeppelins work the same way, and at a dock a small timer shows when each one arrives and leaves. Mounted time uses the fastest ground speed seen while you were mounted.
 
-Zones with a way graph: **Ashenvale**, **Hillsbrad Foothills**, **Alterac Mountains**, **Zephras Isle** (test).
+Zones with a way graph: every zone of Kalimdor and the Eastern Kingdoms with the capital cities, and Zephras Isle. All of them ship in the addon (about 34 MB of memory).
 
 ## Commands
 
@@ -43,7 +43,6 @@ Zones with a way graph: **Ashenvale**, **Hillsbrad Foothills**, **Alterac Mounta
 | `/wayf log` | trail logging on or off (default on: planned route and the way you walked are kept in the saved variables, for finding errors in the graph) |
 | `/wayf cam` | arrow follows the camera (default) or your character |
 | `/wayf from` | test start: route from the current pin instead of from you; set a second pin as the destination (`/wayf from off` ends it) |
-| `/wayf all` | load the way graphs of every zone (addon Wayfinder_AllZones, about 34 MB); happens on its own when you are outside the built-in zones |
 | `/wayf arrow` | put the arrow back to its place at the top (drag it to move it) |
 | `/wayf debug` | positions, nearest graph node, route state |
 
