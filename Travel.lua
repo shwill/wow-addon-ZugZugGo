@@ -67,22 +67,7 @@ local function within(g, x, y)
   return x >= b[1] and x <= b[2] and y >= b[3] and y <= b[4]
 end
 
-function ns.keyAt(m, x, y, cont)
-  local id, info = m, m and C_Map.GetMapInfo(m)
-  while info and info.mapType and info.mapType > 3 and info.parentMapID and info.parentMapID > 0 do
-    id = info.parentMapID
-    info = C_Map.GetMapInfo(id)
-  end
-  if not info or info.mapType ~= 3 then
-    local best, area
-    for k, g in pairs(ns.graphs) do
-      if g.cont == cont and within(g, x, y) then
-        local a = (g.box[2] - g.box[1]) * (g.box[4] - g.box[3])
-        if not area or a < area then best, area = k, a end
-      end
-    end
-    return best
-  end
+local function zoneKey(id, x, y)
   if ns.graphs[id] then return id end
   for k = 1, 9 do
     local key = id .. "-" .. k
@@ -90,6 +75,36 @@ function ns.keyAt(m, x, y, cont)
     if not g then break end
     if within(g, x, y) then return key end
   end
+end
+
+local function zoneAt(x, y, cont)
+  for _, g in pairs(ns.graphs) do
+    if g.cont == cont then
+      local u, v = ns.toCont(g.rect, x, y)
+      if u < 0 or u > 1 or v < 0 or v > 1 then return end
+      local info = C_Map.GetMapInfoAtPosition(cont, u, v)
+      return info and info.mapType == 3 and zoneKey(info.mapID, x, y)
+    end
+  end
+end
+
+function ns.keyAt(m, x, y, cont)
+  local id, info = m, m and C_Map.GetMapInfo(m)
+  while info and info.mapType and info.mapType > 3 and info.parentMapID and info.parentMapID > 0 do
+    id = info.parentMapID
+    info = C_Map.GetMapInfo(id)
+  end
+  if info and info.mapType == 3 then return zoneKey(id, x, y) end
+  local key = zoneAt(x, y, cont)
+  if key then return key end
+  local best, area
+  for k, g in pairs(ns.graphs) do
+    if g.cont == cont and within(g, x, y) then
+      local a = (g.box[2] - g.box[1]) * (g.box[4] - g.box[3])
+      if not area or a < area then best, area = k, a end
+    end
+  end
+  return best
 end
 
 local function start(g, x, y)
