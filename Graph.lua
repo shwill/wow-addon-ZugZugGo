@@ -19,13 +19,15 @@ local function v4(s, p)
 end
 
 local G = {}
+local SWIM = 7 / 4.72
 
 function ns.graph(ui)
   local g = G[ui]
   if g then return g end
   local raw = ns.graphs[ui]
   if not raw then return end
-  g = { raw = raw, n = raw.n, N = raw.N, O = raw.O, E = raw.E, o = raw.origin, x = {} }
+  g = { raw = raw, n = raw.n, N = raw.N, O = raw.O, E = raw.E, o = raw.origin, x = {}, w = {} }
+  for p = 1, raw.W and #raw.W or 0, 3 do g.w[v3(raw.W, p)] = true end
   local L = WayfinderTransit and WayfinderTransit.L and WayfinderTransit.L[ui]
   for p = 1, L and #L or 0, 8 do
     local a, b, w = v3(L, p), v3(L, p + 3), B[byte(L, p + 6)] * 64 + B[byte(L, p + 7)]
@@ -67,7 +69,7 @@ function ns.near(g, x, y, r)
 end
 
 function ns.astar(g, s, t)
-  local O, E = g.O, g.E
+  local O, E, W = g.O, g.E, g.w
   local X, Y, Z = {}, {}, {}
   local function at(i)
     local x = X[i]
@@ -128,7 +130,7 @@ function ns.astar(g, s, t)
         local v = v3(E, k * 3 + 1)
         if not done[v] then
           local vx, vy, vz = at(v)
-          relax(u, v, du + sqrt((vx - ux) ^ 2 + (vy - uy) ^ 2 + (vz - uz) ^ 2))
+          relax(u, v, du + sqrt((vx - ux) ^ 2 + (vy - uy) ^ 2 + (vz - uz) ^ 2) * (W[u] and W[v] and SWIM or 1))
         end
       end
       for _, e in ipairs(g.x[u] or {}) do
@@ -141,7 +143,7 @@ function ns.astar(g, s, t)
 end
 
 function ns.dijkstra(g, starts, want, limit)
-  local O, E = g.O, g.E
+  local O, E, W = g.O, g.E, g.w
   local X, Y, Z = {}, {}, {}
   local function at(i)
     local x = X[i]
@@ -194,7 +196,7 @@ function ns.dijkstra(g, starts, want, limit)
         local v = v3(E, k * 3 + 1)
         if not done[v] then
           local vx, vy, vz = at(v)
-          local nd = du + sqrt((vx - ux) ^ 2 + (vy - uy) ^ 2 + (vz - uz) ^ 2)
+          local nd = du + sqrt((vx - ux) ^ 2 + (vy - uy) ^ 2 + (vz - uz) ^ 2) * (W[u] and W[v] and SWIM or 1)
           if not dist[v] or nd < dist[v] then
             dist[v] = nd
             push(nd, v)
