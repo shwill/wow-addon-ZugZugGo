@@ -1,7 +1,7 @@
 local _, ns = ...
 local L = ns.L
 
-local ARRIVE, PASS, OFF, EPS = 10, 25, 40, 6
+local ARRIVE, PASS, OFF, EPS, LOOK = 10, 25, 40, 6, 200
 local sqrt = math.sqrt
 local route, ticker, trail, own
 local lastPlan, gen = 0, 0
@@ -165,6 +165,20 @@ local function isOwn(wp)
   return wp.uiMapID == own.m and math.abs(u - own.u) < 1e-3 and math.abs(v - own.v) < 1e-3
 end
 
+local function ahead(p, i, px, py)
+  local best, at = segDist(px, py, p[i - 1][1], p[i - 1][2], p[i][1], p[i][2]) + 0.01, nil
+  local run = d2(px, py, p[i][1], p[i][2])
+  for k = i, #p - 1 do
+    if run > LOOK then break end
+    local d = segDist(px, py, p[k][1], p[k][2], p[k + 1][1], p[k + 1][2])
+    if d <= best and d <= OFF then best, at = d, k end
+    run = run + d2(p[k][1], p[k][2], p[k + 1][1], p[k + 1][2])
+  end
+  if at then return at + 1 end
+  local a, b = p[i], p[i + 1]
+  if d2(px, py, b[1], b[2]) < d2(a[1], a[2], b[1], b[2]) and segDist(a[1], a[2], px, py, b[1], b[2]) <= PASS then return i + 1 end
+end
+
 local function tick()
   if not route or route.pending or ns.char.origin then return end
   if route.sailing then
@@ -174,10 +188,9 @@ local function tick()
     if c == sv.tc and d2(x, y, sv.tx, sv.ty) < 80 then
       local d = route.dest
       ns.stop(true, true)
-      return ns.plan(false, d)
+      return ns.plan(true, d)
     end
     if not (c == sv.c and d2(x, y, sv.x, sv.y) < 150) and ns.offCourse(sv.id, x, y, c) > 60 and GetTime() - lastPlan > 5 then
-      ns.print(L["Off the route, planning again."])
       ns.plan(true, route.dest)
     end
     return
@@ -187,14 +200,13 @@ local function tick()
     if ns.playerHere() then
       local d = route.dest
       ns.stop(true, true)
-      ns.plan(false, d)
+      ns.plan(true, d)
     end
     return
   end
   if route.flying then
     local f = route.flying
     if not UnitOnTaxi("player") and d2(px, py, f.x, f.y) > 150 and GetTime() - lastPlan > 5 then
-      ns.print(L["Off the route, planning again."])
       ns.plan(true, route.dest)
     end
     return
@@ -203,11 +215,11 @@ local function tick()
   logStep(px, py)
   local p, i = route.pts, route.i
   while i <= #p do
-    local here = d2(px, py, p[i][1], p[i][2])
-    if here <= ARRIVE then
+    local to = i < #p and ahead(p, i, px, py)
+    if d2(px, py, p[i][1], p[i][2]) <= ARRIVE then
       i = i + 1
-    elseif i < #p and here <= PASS and d2(px, py, p[i + 1][1], p[i + 1][2]) < d2(p[i][1], p[i][2], p[i + 1][1], p[i + 1][2]) then
-      i = i + 1
+    elseif to then
+      i = to
     else
       break
     end
@@ -225,7 +237,6 @@ local function tick()
   end
   ns.redraw()
   if not IsSwimming() and segDist(px, py, p[i - 1][1], p[i - 1][2], p[i][1], p[i][2]) > OFF and GetTime() - lastPlan > 5 then
-    ns.print(L["Off the route, planning again."])
     ns.plan(true, route.dest)
   end
 end
@@ -391,7 +402,7 @@ function ns.landed()
   if route and route.flying then
     local d = route.dest
     ns.stop(true, true)
-    ns.plan(false, d)
+    ns.plan(true, d)
   end
 end
 
@@ -421,10 +432,6 @@ function ns.plan(quiet, dest)
   local dx, dy = dest[1], dest[2]
   local ui, raw, known, both = graphFor(px, py, cont, dest)
   local sk, dk = ns.keyAt(startMap(), px, py, cont), ns.keyAt(dest.map, dx, dy, dest[3])
-  if (not both or not dk) and ns.loadAll(true) then
-    ui, raw, known, both = graphFor(px, py, cont, dest)
-    sk, dk = ns.keyAt(startMap(), px, py, cont), ns.keyAt(dest.map, dx, dy, dest[3])
-  end
   if not ui then
     ns.print(format(L["No way graph here. Known: %s."], known))
     return

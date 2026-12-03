@@ -51,7 +51,7 @@ function ns.setStops(list, noPlan, reached)
     fire("TargetChanged", now)
     if not noPlan then
       ns.stop(true, true)
-      if now then ns.plan(false, now) end
+      if now then ns.plan(true, now) end
     end
   end
   ns.redraw()
@@ -59,7 +59,6 @@ function ns.setStops(list, noPlan, reached)
 end
 
 local function notice(text, last)
-  ns.print(text)
   UIErrorsFrame:AddMessage(text, 1, 0.82, 0)
   PlaySound(last and SOUNDKIT.IG_QUEST_LIST_COMPLETE or SOUNDKIT.UI_MAP_WAYPOINT_SUPER_TRACK_ON)
 end
@@ -84,13 +83,11 @@ end
 
 local function walkable(s)
   local k = ns.keyAt(s.map, s[1], s[2], s[3])
-  if not k and ns.loadAll(true) then k = ns.keyAt(s.map, s[1], s[2], s[3]) end
   return k and ns.near(ns.graph(k), s[1], s[2], 300)[1]
 end
 
 function ns.makeStop(m, u, v, opts)
   local d = ns.pointDest(m, u, v)
-  if not d and ns.loadAll(true) then d = ns.pointDest(m, u, v) end
   if not d then return end
   opts = opts or {}
   d.map, d.u, d.v, d.title, d.from, d.corpse = m, u, v, opts.title, opts.from, opts.corpse
