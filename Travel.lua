@@ -1,6 +1,6 @@
 local _, ns = ...
 
-local byte, yield = string.byte, coroutine.yield
+local byte, yield, sqrt = string.byte, coroutine.yield, math.sqrt
 
 local B = {}
 do
@@ -148,7 +148,53 @@ function ns.canFly()
   return ns.char.taxi and next(ns.char.taxi) ~= nil
 end
 
-function ns.chain(sk, px, py, dk, dx, dy)
+local stations
+local function transit()
+  if stations then return stations end
+  stations = {}
+  for id, t in pairs(WayfinderTransit.taxi) do
+    if t.hub then
+      local x, y, c = ns.hub(t.hub)
+      stations[#stations + 1] = { x, y, c, t.hub, id }
+    end
+  end
+  for _, sh in pairs(WayfinderTransit.S or {}) do
+    for _, st in ipairs(sh.stops) do
+      local x, y, c = ns.hub(st.hub)
+      stations[#stations + 1] = { x, y, c, st.hub }
+    end
+  end
+  return stations
+end
+
+function ns.transitBound(px, py, dx, dy, cont)
+  if not load() then return math.huge end
+  local v, air = ns.speed(), ns.canFly()
+  local quick = math.huge
+  for _, t in pairs(ns.db.flights or {}) do
+    if t < quick then quick = t end
+  end
+  local near = {}
+  for _, s in ipairs(transit()) do
+    if s[3] == cont and (not s[5] or air and usable(s[5])) then near[#near + 1] = s end
+  end
+  local best = math.huge
+  for _, a in ipairs(near) do
+    local da = sqrt((px - a[1]) ^ 2 + (py - a[2]) ^ 2) / v
+    if da < best then
+      for _, b in ipairs(near) do
+        if b[4] ~= a[4] then
+          local t = da + sqrt((dx - b[1]) ^ 2 + (dy - b[2]) ^ 2) / v
+          if a[5] and b[5] then t = t + math.min(quick, sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) / FLY_SPEED + OVERHEAD) end
+          if t < best then best = t end
+        end
+      end
+    end
+  end
+  return best
+end
+
+function ns.chain(sk, px, py, dk, dx, dy, limit)
   if not load() then return end
   local hs, hd = on[sk], on[dk]
   local gs, gd = ns.graph(sk), ns.graph(dk)
@@ -159,10 +205,10 @@ function ns.chain(sk, px, py, dk, dx, dy)
   local v = ns.speed()
   local want = {}
   for _, n in pairs(hs) do want[n] = true end
-  local dS = ns.dijkstra(gs, s, want)
+  local dS = ns.dijkstra(gs, s, want, limit)
   want = {}
   for _, n in pairs(hd) do want[n] = true end
-  local dD = ns.dijkstra(gd, t, want)
+  local dD = ns.dijkstra(gd, t, want, limit)
   local air = ns.canFly() and flights() or {}
   local dist, yd, prev, via, taxi, ship, done, last = {}, {}, {}, {}, {}, {}, {}, {}
   for h, n in pairs(hs) do if dS[n] then dist[h], yd[h] = dS[n] / v, dS[n] end end

@@ -138,6 +138,7 @@ local function forget()
 end
 
 local function clearBend()
+  own = own or ns.char.own
   if own then
     own = nil
     ns.char.own = nil
@@ -439,10 +440,11 @@ function ns.plan(quiet, dest)
       local pts, total = walk(ui, px, py, dx, dy)
       if mine ~= gen then return end
       if not pts then return ns.print(total) end
-      if total > 1500 then
-        local legs, sec, yd = ns.chain(ui, px, py, ui, dx, dy)
+      local cap = total / ns.speed() - 30
+      if total > 1500 and ns.transitBound(px, py, dx, dy, raw.cont) < cap then
+        local legs, sec, yd = ns.chain(ui, px, py, ui, dx, dy, cap * ns.speed())
         if mine ~= gen then return end
-        if legs and (legs.fly or legs.sail) and sec < total / ns.speed() - 30 then
+        if legs and (legs.fly or legs.sail) and sec < cap then
           local leg = legs[1]
           local tx, ty, tnode = ns.legTarget(leg, dest)
           local first = walk(leg.key, px, py, tx, ty, tnode)
@@ -482,6 +484,7 @@ function ns.stop(silent, keep)
     ns.print(L["Route stopped."])
   end
   if not keep then ns.setStops({}, true) end
+  gen = gen + 1
   route = nil
   ns.char.dest = nil
   clearBend()

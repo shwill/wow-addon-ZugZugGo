@@ -140,7 +140,7 @@ function ns.astar(g, s, t)
   end
 end
 
-function ns.dijkstra(g, starts, want)
+function ns.dijkstra(g, starts, want, limit)
   local O, E = g.O, g.E
   local X, Y, Z = {}, {}, {}
   local function at(i)
@@ -184,6 +184,7 @@ function ns.dijkstra(g, starts, want)
       hk[i], hk[m], hv[i], hv[m] = hk[m], hk[i], hv[m], hv[i]
       i = m
     end
+    if limit and dist[u] > limit then break end
     if not done[u] then
       done[u] = true
       if want[u] and not found[u] then found[u] = dist[u] left = left - 1 end
