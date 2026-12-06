@@ -20,14 +20,21 @@ end
 
 local G = {}
 local SWIM = 7 / 4.72
+local ROAD = 0.8
+local AHEAD = ROAD < 1 and ROAD or 1
+local K = 262144
 
 function ns.graph(ui)
   local g = G[ui]
   if g then return g end
   local raw = ns.graphs[ui]
   if not raw then return end
-  g = { raw = raw, n = raw.n, N = raw.N, O = raw.O, E = raw.E, o = raw.origin, x = {}, w = {} }
+  g = { raw = raw, n = raw.n, N = raw.N, O = raw.O, E = raw.E, o = raw.origin, x = {}, w = {}, r = {} }
   for p = 1, raw.W and #raw.W or 0, 3 do g.w[v3(raw.W, p)] = true end
+  for p = 1, raw.R and #raw.R or 0, 6 do
+    local a, b = v3(raw.R, p), v3(raw.R, p + 3)
+    g.r[a * K + b], g.r[b * K + a] = true, true
+  end
   local L = ZugZugGoTransit and ZugZugGoTransit.L and ZugZugGoTransit.L[ui]
   for p = 1, L and #L or 0, 8 do
     local a, b, w = v3(L, p), v3(L, p + 3), B[byte(L, p + 6)] * 64 + B[byte(L, p + 7)]
@@ -69,7 +76,7 @@ function ns.near(g, x, y, r)
 end
 
 function ns.astar(g, s, t)
-  local O, E, W = g.O, g.E, g.w
+  local O, E, W, R = g.O, g.E, g.w, g.r
   local X, Y, Z = {}, {}, {}
   local function at(i)
     local x = X[i]
@@ -88,7 +95,7 @@ function ns.astar(g, s, t)
       local vx, vy = at(v)
       dist[v], prev[v] = nd, u
       hn = hn + 1
-      hk[hn], hv[hn] = nd + sqrt((vx - tx) ^ 2 + (vy - ty) ^ 2), v
+      hk[hn], hv[hn] = nd + sqrt((vx - tx) ^ 2 + (vy - ty) ^ 2) * AHEAD, v
       local c = hn
       while c > 1 do
         local p = floor(c / 2)
@@ -130,7 +137,7 @@ function ns.astar(g, s, t)
         local v = v3(E, k * 3 + 1)
         if not done[v] then
           local vx, vy, vz = at(v)
-          relax(u, v, du + sqrt((vx - ux) ^ 2 + (vy - uy) ^ 2 + (vz - uz) ^ 2) * (W[u] and W[v] and SWIM or 1))
+          relax(u, v, du + sqrt((vx - ux) ^ 2 + (vy - uy) ^ 2 + (vz - uz) ^ 2) * (W[u] and W[v] and SWIM or R[u * K + v] and ROAD or 1))
         end
       end
       for _, e in ipairs(g.x[u] or {}) do
