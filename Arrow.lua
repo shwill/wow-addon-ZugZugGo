@@ -3,6 +3,9 @@ local L = ns.L
 
 local f, tex, dist, info
 local sides, shade = {}, nil
+local top, half, bevels = {}, nil, {}
+local LIGHT = { -0.55, 0.83 }
+local NORMAL = { { 0.901, -0.434 }, { -0.447, 0.894 }, { 0.447, 0.894 }, { -0.901, -0.434 } }
 local DEPTH, SIDES = 10, 7
 local atan2, pi, sin, cos, tan, sqrt, abs, rad = math.atan2, math.pi, math.sin, math.cos, math.tan, math.sqrt, math.abs, math.rad
 local EYE = 1.8
@@ -27,7 +30,17 @@ local function lay(a, b)
   local llu, llv = uv(-0.5, -0.5)
   local uru, urv = uv(0.5, 0.5)
   local lru, lrv = uv(0.5, -0.5)
-  tex:SetTexCoord(ulu, ulv, llu, llv, uru, urv, lru, lrv)
+  for _, t in ipairs(top) do t:SetTexCoord(ulu, ulv, llu, llv, uru, urv, lru, lrv) end
+  local lx, ly = c * LIGHT[1] - s * LIGHT[2], -(s * LIGHT[1] + c * LIGHT[2])
+  local R, G, B = ns.FILL[1], ns.FILL[2], ns.FILL[3]
+  local q = math.min(1, 0.86 + 0.25 * lx)
+  tex:SetVertexColor(R * q, G * q, B * q)
+  q = math.min(1, 0.86 - 0.25 * lx)
+  half:SetVertexColor(R * q, G * q, B * q)
+  for i, t in ipairs(bevels) do
+    q = math.min(1, 0.72 + 0.4 * (NORMAL[i][1] * lx + NORMAL[i][2] * ly))
+    t:SetVertexColor(R * q, G * q, B * q)
+  end
   shade:SetTexCoord(ulu, ulv, llu, llv, uru, urv, lru, lrv)
   local drop = DEPTH * cos(b) + 2
   for i, t in ipairs(sides) do
@@ -38,7 +51,7 @@ local function lay(a, b)
 end
 
 local function show(on)
-  tex:SetShown(on)
+  for _, t in ipairs(top) do t:SetShown(on) end
   shade:SetShown(on)
   for _, t in ipairs(sides) do t:SetShown(on) end
 end
@@ -148,10 +161,20 @@ local function build()
   end)
   f:SetScript("OnLeave", function() GameTooltip:Hide() end)
   tex = f:CreateTexture(nil, "ARTWORK")
-  tex:SetTexture(ns.MEDIA .. "arrow-top", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+  tex:SetTexture(ns.MEDIA .. "arrow-solid", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
   tex:SetSize(80, 80)
   tex:SetPoint("TOP")
-  tex:SetVertexColor(ns.FILL[1], ns.FILL[2], ns.FILL[3])
+  top[1] = tex
+  local function piece(name, level)
+    local t = f:CreateTexture(nil, "ARTWORK", nil, level)
+    t:SetTexture(ns.MEDIA .. name, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    t:SetAllPoints(tex)
+    top[#top + 1] = t
+    return t
+  end
+  half = piece("arrow-left", 1)
+  for i = 1, 4 do bevels[i] = piece("arrow-bevel" .. i, 2) end
+  piece("arrow-rim", 3):SetVertexColor(ns.FILL[1] * 0.1, ns.FILL[2] * 0.1, ns.FILL[3] * 0.1)
   shade = f:CreateTexture(nil, "BACKGROUND")
   shade:SetTexture(ns.MEDIA .. "arrow-shadow", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
   shade:SetSize(84, 84)
