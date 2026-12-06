@@ -39,16 +39,27 @@ local function clipCircle(x1, y1, x2, y2, R)
   return x1 + t0 * dx, y1 + t0 * dy, x1 + t1 * dx, y1 + t1 * dy
 end
 
-local function draw()
+local was = {}
+
+local function clear()
+  was.pts = nil
   paint:begin()
+  paint:finish()
+end
+
+local function draw()
   local r = ns.route()
-  if not r or IsInInstance() or ns.char.origin then return paint:finish() end
+  if not r or IsInInstance() or ns.char.origin then return clear() end
   local px, py = ns.playerWorld(r.g)
-  if not px then return paint:finish() end
+  if not px then return clear() end
   local w, h = Minimap:GetSize()
-  local scale = (w / 2) / C_Minimap.GetViewRadius()
+  local view = C_Minimap.GetViewRadius()
+  local scale = (w / 2) / view
   local rot = GetCVar("rotateMinimap") == "1" and GetPlayerFacing()
   if rot and issecretvalue(rot) then rot = nil end
+  if was.pts == r.pts and was.i == r.i and was.px == px and was.py == py and was.w == w and was.h == h and was.view == view and was.rot == rot then return end
+  was.pts, was.i, was.px, was.py, was.w, was.h, was.view, was.rot = r.pts, r.i, px, py, w, h, view, rot
+  paint:begin()
   local cs, sn = 1, 0
   if rot then cs, sn = cos(rot), sin(rot) end
   local square = GetMinimapShape and GetMinimapShape() == "SQUARE"
@@ -56,7 +67,7 @@ local function draw()
     local sx, sy = -(y - py) * scale, (x - px) * scale
     return sx * cs + sy * sn, -sx * sn + sy * cs
   end
-  local list = ns.ahead(r, px, py)
+  local list = ns.ahead(r, px, py, view * 1.5 + 60)
   local ax, ay = 0, 0
   for k = 2, #list do
     local bx, by = at(list[k][1], list[k][2])
@@ -84,6 +95,6 @@ ns.on("PLAYER_LOGIN", function()
     last = last + e
     if last < 0.05 then return end
     last = 0
-    if ns.route() then draw() elseif paint.nl > 0 or paint.nd > 0 then paint:begin() paint:finish() end
+    if ns.route() then draw() elseif paint.nl > 0 or paint.nd > 0 then clear() end
   end)
 end)

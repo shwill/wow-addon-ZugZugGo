@@ -133,8 +133,19 @@ function ns.smooth(pts, cut, rounds)
   return pts
 end
 
-function ns.ahead(r, px, py)
-  local list = { { px or r.px, py or r.py } }
-  for k = r.i, #r.pts do list[#list + 1] = r.pts[k] end
+function ns.ahead(r, px, py, reach)
+  px, py = px or r.px, py or r.py
+  local list = { { px, py } }
+  local more
+  for k = r.i, #r.pts do
+    local p = r.pts[k]
+    list[#list + 1] = p
+    if more then
+      more = more - 1
+      if more == 0 then break end
+    elseif reach and (p[1] - px) ^ 2 + (p[2] - py) ^ 2 > reach * reach then
+      more = 2
+    end
+  end
   return ns.smooth(list, 12, 3)
 end

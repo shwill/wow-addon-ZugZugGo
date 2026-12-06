@@ -36,11 +36,14 @@ local function simplify(pts, eps)
   return out
 end
 
+local contList
 local function conts()
+  if contList then return contList end
   local out, seen = {}, {}
   for _, g in pairs(ns.graphs) do
     if not seen[g.cont] then seen[g.cont] = true out[#out + 1] = g end
   end
+  if out[1] then contList = out end
   return out
 end
 
@@ -235,7 +238,10 @@ local function tick()
     if not C_Map.HasUserWaypoint() then forget() end
     setBend()
   end
-  ns.redraw()
+  if i ~= route.di or px ~= route.dx or py ~= route.dy then
+    route.di, route.dx, route.dy = i, px, py
+    ns.redraw()
+  end
   if not IsSwimming() and segDist(px, py, p[i - 1][1], p[i - 1][2], p[i][1], p[i][2]) > OFF and GetTime() - lastPlan > 5 then
     ns.plan(true, route.dest)
   end
