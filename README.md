@@ -28,7 +28,7 @@ For a whole list, `/zug ui` opens a small window: paste any number of `/way` lin
 
 The way graph is computed outside the game from the game's own collision geometry (a Recast navmesh of the zone). Every edge of the graph is a straight line that can be walked, so the arrow never points into a wall. For routes into another zone, a small transit net knows where the zones meet and how far it is between those crossings; ZugZugGo plans over it and leads you leg by leg, the next zone's part when you get to the border. Where flying is faster, a leg leads to the flight master and ZugZugGo tells you where to fly; after the landing the walk goes on from there. Ships and zeppelins work the same way, and at a dock a small timer shows when each one arrives and leaves. Mounted time uses the fastest ground speed seen while you were mounted.
 
-Zones with a way graph: every zone of Kalimdor and the Eastern Kingdoms with the capital cities, and Zephras Isle. All of them ship in the addon (about 34 MB of memory).
+Zones with a way graph: every zone of Kalimdor and the Eastern Kingdoms with the capital cities, and Zephras Isle. All of them ship in the addon (about 45 MB of memory).
 
 ## Commands
 
