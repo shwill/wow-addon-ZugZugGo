@@ -14,13 +14,14 @@ local function dec(s, p, n)
   return v
 end
 
-local hubs, on, adj, sail, hubCont
+local hubs, on, sail, hubCont, zones
+local walks = {}
 
 local function load()
   if hubs then return true end
   local T = ZugZugGoTransit
   if not T then return false end
-  hubs, on, adj, sail, hubCont = {}, {}, {}, {}, {}
+  hubs, on, sail, hubCont, zones = {}, {}, {}, {}, {}
   local H, o = T.H, T.origin
   for i = 0, T.n - 1 do
     local p = i * 7 + 1
@@ -33,6 +34,8 @@ local function load()
       local h = dec(s, p, 2)
       t[h] = dec(s, p + 2, 3)
       hubCont[h] = hubCont[h] or c
+      zones[h] = zones[h] or {}
+      zones[h][#zones[h] + 1] = k
     end
     on[k] = t
   end
@@ -44,16 +47,20 @@ local function load()
       table.insert(sail[st.hub], { sh.stops[j].hub, id, i, j })
     end
   end
-  for k, s in pairs(T.W) do
-    for p = 1, #s, 7 do
-      local a, b, yd = dec(s, p, 2), dec(s, p + 2, 2), dec(s, p + 4, 3)
-      adj[a] = adj[a] or {}
-      adj[b] = adj[b] or {}
-      adj[a][#adj[a] + 1] = { b, yd, k }
-      adj[b][#adj[b] + 1] = { a, yd, k }
-    end
-  end
   return true
+end
+
+local function walked(k)
+  local d = walks[k]
+  if d then return d end
+  d = {}
+  local s = ZugZugGoTransit.W[k]
+  for p = 1, s and #s or 0, 7 do
+    local a, b = dec(s, p, 2), dec(s, p + 2, 2)
+    d[a < b and a * 4096 + b or b * 4096 + a] = dec(s, p + 4, 3)
+  end
+  walks[k] = d
+  return d
 end
 
 function ns.hub(h)
@@ -238,10 +245,16 @@ function ns.chain(sk, px, py, dk, dx, dy, limit)
     if not u or du >= best then break end
     done[u] = true
     if last[u] and du + last[u] / v < best then best, bestH = du + last[u] / v, u end
-    for _, e in ipairs(adj[u] or {}) do
-      local w, nd = e[1], du + e[2] / v
-      if not done[w] and (not dist[w] or nd < dist[w]) then
-        dist[w], yd[w], prev[w], via[w], taxi[w], ship[w] = nd, yd[u] + e[2], u, e[3], nil, nil
+    for _, k in ipairs(zones[u] or {}) do
+      local d = walked(k)
+      for w in pairs(on[k]) do
+        local e = not done[w] and w ~= u and d[u < w and u * 4096 + w or w * 4096 + u]
+        if e then
+          local nd = du + e / v
+          if not dist[w] or nd < dist[w] then
+            dist[w], yd[w], prev[w], via[w], taxi[w], ship[w] = nd, yd[u] + e, u, k, nil, nil
+          end
+        end
       end
     end
     for _, e in ipairs(air[u] or {}) do
