@@ -361,7 +361,7 @@ function ns.nextLeg()
   end
   if leg.key == "sail" then
     local id, i, j = leg.ship[1], leg.ship[2], leg.ship[3]
-    local S = WayfinderTransit.S[id]
+    local S = ZugZugGoTransit.S[id]
     local x, y, c = ns.hub(S.stops[i].hub)
     local tx, ty, tc = ns.hub(S.stops[j].hub)
     r.sailing, r.leg, r.after, r.afterSec = { id = id, i = i, j = j, x = x, y = y, c = c, tx = tx, ty = ty, tc = tc }, n, leg.after, leg.afterSec
@@ -507,7 +507,7 @@ function ns.setOrigin(on)
     ns.stop(true)
     ns.char.origin = d
     ns.redraw()
-    ns.print(L["Test start set at the pin. Set another pin as the destination; /wayf from off goes back to your position."])
+    ns.print(L["Test start set at the pin. Set another pin as the destination; /zug from off goes back to your position."])
   else
     ns.char.origin = nil
     ns.stop(true)

@@ -1,5 +1,5 @@
-WayfinderGraphs = WayfinderGraphs or {}
-WayfinderGraphs[1429] = {
+ZugZugGoGraphs = ZugZugGoGraphs or {}
+ZugZugGoGraphs[1429] = {
   name = "Elwynn Forest", nameDE = "Wald von Elwynn", ui = 1429, map = 0,
   cont = 1415, rect = { -16000, 7466.6, -19199.9, 16000 },
   box = { -10254.17, -7939.58, -1935.42, 1535.42 },

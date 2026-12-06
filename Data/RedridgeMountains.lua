@@ -1,5 +1,5 @@
-WayfinderGraphs = WayfinderGraphs or {}
-WayfinderGraphs[1433] = {
+ZugZugGoGraphs = ZugZugGoGraphs or {}
+ZugZugGoGraphs[1433] = {
   name = "Redridge Mountains", nameDE = "Rotkammgebirge", ui = 1433, map = 0,
   cont = 1415, rect = { -16000, 7466.6, -19199.9, 16000 },
   box = { -10022.92, -8575, -3852.08, -1681.25 },

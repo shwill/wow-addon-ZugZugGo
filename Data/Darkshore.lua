@@ -1,5 +1,5 @@
-WayfinderGraphs = WayfinderGraphs or {}
-WayfinderGraphs[1439] = {
+ZugZugGoGraphs = ZugZugGoGraphs or {}
+ZugZugGoGraphs[1439] = {
   name = "Darkshore", nameDE = "Dunkelküste", ui = 1439, map = 1,
   cont = 1414, rect = { -11733.3, 12799.9, -19733.21, 17066.6 },
   box = { 3966.67, 8333.33, -3608.33, 2941.67 },

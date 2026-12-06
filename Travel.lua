@@ -18,7 +18,7 @@ local hubs, on, adj, sail, hubCont
 
 local function load()
   if hubs then return true end
-  local T = WayfinderTransit
+  local T = ZugZugGoTransit
   if not T then return false end
   hubs, on, adj, sail, hubCont = {}, {}, {}, {}, {}
   local H, o = T.H, T.origin
@@ -137,7 +137,7 @@ local fly
 local function flights()
   if fly then return fly end
   fly = {}
-  local T, F = WayfinderTransit, WayfinderTransit.F
+  local T, F = ZugZugGoTransit, ZugZugGoTransit.F
   for i = 1, #F, 3 do
     local a, b = T.taxi[F[i]], T.taxi[F[i + 1]]
     if a and b then
@@ -154,7 +154,7 @@ function ns.flightTime(from, to, yards)
 end
 
 local function usable(id)
-  local t = WayfinderTransit.taxi[id]
+  local t = ZugZugGoTransit.taxi[id]
   local f = side()
   return t and ns.char.taxi and ns.char.taxi[id] and f and t[f]
 end
@@ -167,13 +167,13 @@ local stations
 local function transit()
   if stations then return stations end
   stations = {}
-  for id, t in pairs(WayfinderTransit.taxi) do
+  for id, t in pairs(ZugZugGoTransit.taxi) do
     if t.hub then
       local x, y, c = ns.hub(t.hub)
       stations[#stations + 1] = { x, y, c, t.hub, id }
     end
   end
-  for _, sh in pairs(WayfinderTransit.S or {}) do
+  for _, sh in pairs(ZugZugGoTransit.S or {}) do
     for _, st in ipairs(sh.stops) do
       local x, y, c = ns.hub(st.hub)
       stations[#stations + 1] = { x, y, c, st.hub }
@@ -293,7 +293,7 @@ function ns.chain(sk, px, py, dk, dx, dy, limit)
 end
 
 function ns.taxiName(id)
-  local t = WayfinderTransit and WayfinderTransit.taxi[id]
+  local t = ZugZugGoTransit and ZugZugGoTransit.taxi[id]
   if not t then return "?" end
   return GetLocale() == "deDE" and t.nameDE or t.name
 end
@@ -306,7 +306,7 @@ local function nearestTaxi(x, y, cont)
   end
   if not load() then return end
   local best, bd
-  for id, t in pairs(WayfinderTransit.taxi) do
+  for id, t in pairs(ZugZugGoTransit.taxi) do
     if mapCont[t.map] == cont then
       local h = hubs[t.hub]
       local d = (h[1] - x) ^ 2 + (h[2] - y) ^ 2

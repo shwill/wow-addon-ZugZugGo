@@ -1,5 +1,5 @@
-WayfinderGraphs = WayfinderGraphs or {}
-WayfinderGraphs[2482] = {
+ZugZugGoGraphs = ZugZugGoGraphs or {}
+ZugZugGoGraphs[2482] = {
   name = "Mount Hyjal", nameDE = "Hyjal", ui = 2482, map = 1,
   cont = 1414, rect = { -11733.3, 12799.9, -19733.21, 17066.6 },
   box = { 3989.58, 6304.17, -4395.83, -922.9200000000001 },

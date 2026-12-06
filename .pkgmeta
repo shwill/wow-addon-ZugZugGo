@@ -1,4 +1,4 @@
-package-as: Wayfinder
+package-as: ZugZugGo
 enable-nolib-creation: no
 ignore:
   - .luacheckrc

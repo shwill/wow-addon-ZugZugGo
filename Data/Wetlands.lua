@@ -1,5 +1,5 @@
-WayfinderGraphs = WayfinderGraphs or {}
-WayfinderGraphs[1437] = {
+ZugZugGoGraphs = ZugZugGoGraphs or {}
+ZugZugGoGraphs[1437] = {
   name = "Wetlands", nameDE = "Sumpfland", ui = 1437, map = 0,
   cont = 1415, rect = { -16000, 7466.6, -19199.9, 16000 },
   box = { -4904.17, -2147.92, -4525, -389.5799999999999 },

@@ -3,7 +3,7 @@ local L = ns.L
 
 local sqrt = math.sqrt
 
-local function ships() return WayfinderTransit and WayfinderTransit.S or {} end
+local function ships() return ZugZugGoTransit and ZugZugGoTransit.S or {} end
 
 local function now() return GetServerTime() end
 

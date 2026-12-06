@@ -1,6 +1,6 @@
 local _, ns = ...
 
-local MEDIA = "Interface\\AddOns\\Wayfinder\\Media\\"
+local MEDIA = "Interface\\AddOns\\ZugZugGo\\Media\\"
 ns.MEDIA = MEDIA
 ns.FILL = { 1, 0.93, 0.55 }
 

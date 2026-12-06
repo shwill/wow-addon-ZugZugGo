@@ -1,5 +1,5 @@
-WayfinderGraphs = WayfinderGraphs or {}
-WayfinderGraphs[1420] = {
+ZugZugGoGraphs = ZugZugGoGraphs or {}
+ZugZugGoGraphs[1420] = {
   name = "Tirisfal Glades", nameDE = "Tirisfal", ui = 1420, map = 0,
   cont = 1415, rect = { -16000, 7466.6, -19199.9, 16000 },
   box = { 825, 3837.5, -1485.42, 3033.33 },

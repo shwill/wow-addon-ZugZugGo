@@ -85,7 +85,7 @@ local function take(replace)
 end
 
 local function build()
-  win = CreateFrame("Frame", "WayfinderStopsFrame", UIParent, "BasicFrameTemplateWithInset")
+  win = CreateFrame("Frame", "ZugZugGoStopsFrame", UIParent, "BasicFrameTemplateWithInset")
   win:SetSize(W, H)
   win:SetFrameStrata("HIGH")
   win:SetClampedToScreen(true)
@@ -100,8 +100,8 @@ local function build()
   end)
   local at = ns.db.ui
   if at then win:SetPoint(at[1], UIParent, at[2], at[3], at[4]) else win:SetPoint("CENTER") end
-  if win.TitleText then win.TitleText:SetText(L["Wayfinder: Waypoints"]) end
-  tinsert(UISpecialFrames, "WayfinderStopsFrame")
+  if win.TitleText then win.TitleText:SetText(L["ZugZugGo: Waypoints"]) end
+  tinsert(UISpecialFrames, "ZugZugGoStopsFrame")
 
   local l1 = label(win, L["Paste /way lines"])
   l1:SetPoint("TOPLEFT", 14, -34)

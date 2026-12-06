@@ -1,8 +1,8 @@
 local ADDON, ns = ...
 local L = ns.L
 
-WayfinderGraphs = WayfinderGraphs or {}
-ns.graphs = WayfinderGraphs
+ZugZugGoGraphs = ZugZugGoGraphs or {}
+ns.graphs = ZugZugGoGraphs
 
 local f = CreateFrame("Frame")
 local handlers = {}
@@ -19,7 +19,7 @@ function ns.on(ev, fn)
 end
 
 function ns.print(...)
-  print("|cff88ccffWayfinder|r", ...)
+  print("|cff88ccffZugZugGo|r", ...)
 end
 
 function ns.toWorld(rect, u, v)
@@ -91,11 +91,11 @@ end
 
 ns.on("ADDON_LOADED", function(name)
   if name ~= ADDON then return end
-  WayfinderDB = WayfinderDB or {}
-  WayfinderDB.trails = WayfinderDB.trails or {}
-  if WayfinderDB.log == nil then WayfinderDB.log = true end
-  WayfinderCharDB = WayfinderCharDB or {}
-  ns.db, ns.char = WayfinderDB, WayfinderCharDB
+  ZugZugGoDB = ZugZugGoDB or {}
+  ZugZugGoDB.trails = ZugZugGoDB.trails or {}
+  if ZugZugGoDB.log == nil then ZugZugGoDB.log = true end
+  ZugZugGoCharDB = ZugZugGoCharDB or {}
+  ns.db, ns.char = ZugZugGoDB, ZugZugGoCharDB
 end)
 
 C_Timer.NewTicker(2, function()
@@ -104,9 +104,10 @@ C_Timer.NewTicker(2, function()
   if run and not issecretvalue(run) and run > 7.5 and run > (ns.char.mountSpeed or 0) and run < 30 then ns.char.mountSpeed = run end
 end)
 
-SLASH_WAYFINDER1 = "/wayf"
-SLASH_WAYFINDER2 = "/wayfinder"
-SlashCmdList.WAYFINDER = function(msg)
+SLASH_ZUGZUGGO1 = "/zug"
+SLASH_ZUGZUGGO2 = "/zugzug"
+SLASH_ZUGZUGGO3 = "/zugzuggo"
+SlashCmdList.ZUGZUGGO = function(msg)
   local cmd, arg = (msg or ""):lower():match("^%s*(%S*)%s*(%S*)")
   if cmd == "stop" then
     ns.stop()

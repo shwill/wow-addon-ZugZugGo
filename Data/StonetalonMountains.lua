@@ -1,5 +1,5 @@
-WayfinderGraphs = WayfinderGraphs or {}
-WayfinderGraphs[1442] = {
+ZugZugGoGraphs = ZugZugGoGraphs or {}
+ZugZugGoGraphs[1442] = {
   name = "Stonetalon Mountains", nameDE = "Steinkrallengebirge", ui = 1442, map = 1,
   cont = 1414, rect = { -11733.3, 12799.9, -19733.21, 17066.6 },
   box = { -339.58, 2916.67, -1637.5, 3245.83 },

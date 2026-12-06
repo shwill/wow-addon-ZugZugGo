@@ -1,5 +1,5 @@
-WayfinderGraphs = WayfinderGraphs or {}
-WayfinderGraphs[1416] = {
+ZugZugGoGraphs = ZugZugGoGraphs or {}
+ZugZugGoGraphs[1416] = {
   name = "Alterac Mountains", nameDE = "Alteracgebirge", ui = 1416, map = 0,
   cont = 1415, rect = { -16000, 7466.6, -19199.9, 16000 },
   box = { -366.67, 1500, -2016.67, 783.3299999999999 },

@@ -1,5 +1,5 @@
-WayfinderGraphs = WayfinderGraphs or {}
-WayfinderGraphs[1430] = {
+ZugZugGoGraphs = ZugZugGoGraphs or {}
+ZugZugGoGraphs[1430] = {
   name = "Deadwind Pass", nameDE = "Gebirgspass der Totenwinde", ui = 1430, map = 0,
   cont = 1415, rect = { -16000, 7466.6, -19199.9, 16000 },
   box = { -11533.33, -9866.67, -3333.33, -833.3299999999999 },

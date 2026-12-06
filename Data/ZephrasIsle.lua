@@ -1,5 +1,5 @@
-WayfinderGraphs = WayfinderGraphs or {}
-WayfinderGraphs[2521] = {
+ZugZugGoGraphs = ZugZugGoGraphs or {}
+ZugZugGoGraphs[2521] = {
   name = "Zephras Isle", nameDE = "Insel Zephras", ui = 2521, map = 2991,
   cont = 2521, rect = { 1247.92, 4956.25, -1331.25, 4231.25 },
   box = { 1247.92, 4956.25, -1331.25, 4231.25 },

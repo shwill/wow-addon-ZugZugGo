@@ -1,5 +1,5 @@
-WayfinderGraphs = WayfinderGraphs or {}
-WayfinderGraphs[1441] = {
+ZugZugGoGraphs = ZugZugGoGraphs or {}
+ZugZugGoGraphs[1441] = {
   name = "Thousand Needles", nameDE = "Tausend Nadeln", ui = 1441, map = 1,
   cont = 1414, rect = { -11733.3, 12799.9, -19733.21, 17066.6 },
   box = { -6900, -3966.67, -4833.33, -433.3299999999999 },

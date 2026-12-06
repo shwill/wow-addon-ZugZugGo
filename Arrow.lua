@@ -127,7 +127,7 @@ local function fromFacing(r, px, py)
 end
 
 local function build()
-  f = CreateFrame("Frame", "WayfinderArrow", UIParent)
+  f = CreateFrame("Frame", "ZugZugGoArrow", UIParent)
   f:SetSize(120, 120)
   local a = ns.db.arrow
   if a then f:SetPoint(a[1], UIParent, a[2], a[3], a[4]) else f:SetPoint("TOP", UIParent, "TOP", 0, -100) end
@@ -142,7 +142,7 @@ local function build()
   end)
   f:SetScript("OnEnter", function()
     GameTooltip:SetOwner(f, "ANCHOR_BOTTOM")
-    GameTooltip:AddLine("Wayfinder")
+    GameTooltip:AddLine("ZugZugGo")
     GameTooltip:AddLine(L["Drag to move. Ctrl-right-click (Cmd on a Mac) drops the route."], 1, 1, 1, true)
     GameTooltip:Show()
   end)

@@ -243,15 +243,15 @@ ns.on("PLAYER_UNGHOST", function()
   if s then ns.removeStop(s) end
 end)
 
-Wayfinder = {}
+ZugZugGo = {}
 
-function Wayfinder:AddStop(m, x, y, opts)
+function ZugZugGo:AddStop(m, x, y, opts)
   local s = ns.makeStop(m, x, y, opts)
   if not s then return nil, "no way graph" end
   return ns.addStop(s)
 end
 
-function Wayfinder:SetStops(points)
+function ZugZugGo:SetStops(points)
   local out = {}
   for _, p in ipairs(points) do
     local s = ns.makeStop(p[1], p[2], p[3], p)
@@ -262,31 +262,31 @@ function Wayfinder:SetStops(points)
   return out
 end
 
-function Wayfinder:RemoveStop(s) ns.removeStop(s) end
-function Wayfinder:ClearStops() ns.stop(true) end
+function ZugZugGo:RemoveStop(s) ns.removeStop(s) end
+function ZugZugGo:ClearStops() ns.stop(true) end
 
-function Wayfinder:GetStops()
+function ZugZugGo:GetStops()
   local out = {}
   for k, s in ipairs(ns.stops()) do out[k] = s end
   return out
 end
 
-function Wayfinder:GetDistance()
+function ZugZugGo:GetDistance()
   local r = ns.route()
   if not r then return end
   return ns.remaining(r.px, r.py)
 end
 
-function Wayfinder.RegisterCallback(owner, ev, fn)
+function ZugZugGo.RegisterCallback(owner, ev, fn)
   cbs[ev] = cbs[ev] or {}
   cbs[ev][owner] = fn
 end
 
-function Wayfinder.UnregisterCallback(owner, ev)
+function ZugZugGo.UnregisterCallback(owner, ev)
   if cbs[ev] then cbs[ev][owner] = nil end
 end
 
-function Wayfinder.UnregisterAllCallbacks(owner)
+function ZugZugGo.UnregisterAllCallbacks(owner)
   for _, t in pairs(cbs) do t[owner] = nil end
 end
 
@@ -307,11 +307,11 @@ local function shim()
       if not ok then geterrorhandler()(err) end
     end
   end
-  Wayfinder.RegisterCallback(T, "StopRemoved", function(_, s)
+  ZugZugGo.RegisterCallback(T, "StopRemoved", function(_, s)
     local u = uidOf(s)
     if u then uids[u] = nil tfire("WaypointRemoved", u) end
   end)
-  Wayfinder.RegisterCallback(T, "TargetChanged", function(_, s) tfire("ArrowTargetChanged", s and uidOf(s)) end)
+  ZugZugGo.RegisterCallback(T, "TargetChanged", function(_, s) tfire("ArrowTargetChanged", s and uidOf(s)) end)
 
   function T:AddWaypoint(m, x, y, opts)
     opts = opts or {}
@@ -368,7 +368,7 @@ local function shim()
     if s and remove then ns.removeStop(s) end
   end
   function T:GetDistanceToWaypoint(u)
-    if uids[u] and uids[u] == ns.stops()[1] then return Wayfinder:GetDistance() end
+    if uids[u] and uids[u] == ns.stops()[1] then return ZugZugGo:GetDistance() end
   end
   function T:GetCurrentPlayerPosition()
     local m = C_Map.GetBestMapForUnit("player")
@@ -388,7 +388,7 @@ local function shim()
   function T.UnregisterAllCallbacks(owner)
     for _, t in pairs(ttcbs) do t[owner] = nil end
   end
-  T.Wayfinder = true
+  T.ZugZugGo = true
   TomTom = T
 end
 
@@ -396,8 +396,8 @@ if not TomTom and not tomtomOn() then shim() end
 
 ns.on("PLAYER_LOGIN", function()
   if C_AddOns.IsAddOnLoaded("TomTom") then return end
-  SLASH_WAYFINDER_WAY1 = "/way"
-  SlashCmdList.WAYFINDER_WAY = ns.way
+  SLASH_ZUGZUGGO_WAY1 = "/way"
+  SlashCmdList.ZUGZUGGO_WAY = ns.way
 end)
 
 ns.on("ZONE_CHANGED_NEW_AREA", function()

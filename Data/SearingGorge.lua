@@ -1,5 +1,5 @@
-WayfinderGraphs = WayfinderGraphs or {}
-WayfinderGraphs[1427] = {
+ZugZugGoGraphs = ZugZugGoGraphs or {}
+ZugZugGoGraphs[1427] = {
   name = "Searing Gorge", nameDE = "Sengende Schlucht", ui = 1427, map = 0,
   cont = 1415, rect = { -16000, 7466.6, -19199.9, 16000 },
   box = { -7587.5, -6100, -2554.17, -322.9200000000001 },

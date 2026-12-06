@@ -1,11 +1,11 @@
 ## Interface: 16001
-## Title: Wayfinder
+## Title: ZugZugGo
 ## Notes: Walking route to your map pin along real paths, with its own arrow to the next bend, on the world map and minimap
 ## Author: sebas
 ## Version: @project-version@
-## SavedVariables: WayfinderDB
-## SavedVariablesPerCharacter: WayfinderCharDB
-## X-Website: https://github.com/shwill/wow-addon-Wayfinder
+## SavedVariables: ZugZugGoDB
+## SavedVariablesPerCharacter: ZugZugGoCharDB
+## X-Website: https://github.com/shwill/wow-addon-ZugZugGo
 ## X-License: All Rights Reserved
 
 Locale.lua

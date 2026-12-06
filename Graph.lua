@@ -28,7 +28,7 @@ function ns.graph(ui)
   if not raw then return end
   g = { raw = raw, n = raw.n, N = raw.N, O = raw.O, E = raw.E, o = raw.origin, x = {}, w = {} }
   for p = 1, raw.W and #raw.W or 0, 3 do g.w[v3(raw.W, p)] = true end
-  local L = WayfinderTransit and WayfinderTransit.L and WayfinderTransit.L[ui]
+  local L = ZugZugGoTransit and ZugZugGoTransit.L and ZugZugGoTransit.L[ui]
   for p = 1, L and #L or 0, 8 do
     local a, b, w = v3(L, p), v3(L, p + 3), B[byte(L, p + 6)] * 64 + B[byte(L, p + 7)]
     g.x[a] = g.x[a] or {}
