@@ -47,6 +47,8 @@ end
 
 function ns.playerWorld(g)
   if ns.contOf(C_Map.GetBestMapForUnit("player")) ~= g.cont then return end
+  local x, y, _, inst = UnitPosition("player")
+  if x and inst == g.map and not issecretvalue(x) and not issecretvalue(y) then return x, y end
   local p = C_Map.GetPlayerMapPosition(g.cont, "player")
   if not p then return end
   local u, v = p.x, p.y
