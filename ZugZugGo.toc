@@ -63,6 +63,7 @@ Data\Winterspring1.lua
 Data\Winterspring2.lua
 Data\ZephrasIsle.lua
 Data\Transit.lua
+Data\Levels.lua
 Core.lua
 Graph.lua
 Draw.lua

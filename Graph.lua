@@ -21,6 +21,7 @@ end
 local G = {}
 local SWIM = 7 / 4.72
 local ROAD = 0.8
+local DANGER, ABOVE = 2, 5
 local AHEAD = ROAD < 1 and ROAD or 1
 local K = 262144
 
@@ -45,6 +46,11 @@ function ns.graph(ui)
   end
   G[ui] = g
   return g
+end
+
+function ns.danger(g)
+  local lo = ZugZugGoLevels and ZugZugGoLevels[g.raw.ui]
+  return lo and lo - UnitLevel("player") >= ABOVE or false
 end
 
 function ns.node(g, i)
@@ -87,6 +93,7 @@ function ns.astar(g, s, t)
     return x, Y[i], Z[i]
   end
   local tx, ty = at(t)
+  local off = ns.danger(g) and DANGER or 1
   local dist, prev, done = { [s] = 0 }, {}, {}
   local hk, hv, hn = { 0 }, { s }, 1
   local function relax(u, v, nd)
@@ -137,7 +144,7 @@ function ns.astar(g, s, t)
         local v = v3(E, k * 3 + 1)
         if not done[v] then
           local vx, vy, vz = at(v)
-          relax(u, v, du + sqrt((vx - ux) ^ 2 + (vy - uy) ^ 2 + (vz - uz) ^ 2) * (W[u] and W[v] and SWIM or R[u * K + v] and ROAD or 1))
+          relax(u, v, du + sqrt((vx - ux) ^ 2 + (vy - uy) ^ 2 + (vz - uz) ^ 2) * (W[u] and W[v] and SWIM * off or R[u * K + v] and ROAD or off))
         end
       end
       for _, e in ipairs(g.x[u] or {}) do
