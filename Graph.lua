@@ -20,6 +20,7 @@ end
 
 local G = {}
 local SWIM = 7 / 4.72
+local FREE, LONG = 60, 5
 local ROAD = 0.8
 local DANGER, ABOVE = 2, 5
 local AHEAD = ROAD < 1 and ROAD or 1
@@ -94,13 +95,13 @@ function ns.astar(g, s, t)
   end
   local tx, ty = at(t)
   local off = ns.danger(g) and DANGER or 1
-  local dist, prev, done = { [s] = 0 }, {}, {}
+  local dist, prev, done, sw = { [s] = 0 }, {}, {}, {}
   local hk, hv, hn = { 0 }, { s }, 1
-  local function relax(u, v, nd)
+  local function relax(u, v, nd, wet)
     local old = dist[v]
     if not old or nd < old then
       local vx, vy = at(v)
-      dist[v], prev[v] = nd, u
+      dist[v], prev[v], sw[v] = nd, u, wet
       hn = hn + 1
       hk[hn], hv[hn] = nd + sqrt((vx - tx) ^ 2 + (vy - ty) ^ 2) * AHEAD, v
       local c = hn
@@ -144,7 +145,14 @@ function ns.astar(g, s, t)
         local v = v3(E, k * 3 + 1)
         if not done[v] then
           local vx, vy, vz = at(v)
-          relax(u, v, du + sqrt((vx - ux) ^ 2 + (vy - uy) ^ 2 + (vz - uz) ^ 2) * (W[u] and W[v] and SWIM * off or R[u * K + v] and ROAD or off))
+          local d = sqrt((vx - ux) ^ 2 + (vy - uy) ^ 2 + (vz - uz) ^ 2)
+          if W[u] and W[v] then
+            local was = sw[u] or 0
+            local far = d - (was < FREE and FREE - was or 0)
+            relax(u, v, du + (d + (far > 0 and far * (LONG - 1) or 0)) * SWIM * off, was + d)
+          else
+            relax(u, v, du + d * (R[u * K + v] and ROAD or off))
+          end
         end
       end
       for _, e in ipairs(g.x[u] or {}) do
@@ -169,7 +177,7 @@ function ns.dijkstra(g, starts, want, limit)
   end
   local left = 0
   for _ in pairs(want) do left = left + 1 end
-  local dist, done, found = {}, {}, {}
+  local dist, done, found, sw = {}, {}, {}, {}
   local hk, hv, hn = {}, {}, 0
   local function push(k, v)
     hn = hn + 1
@@ -210,9 +218,15 @@ function ns.dijkstra(g, starts, want, limit)
         local v = v3(E, k * 3 + 1)
         if not done[v] then
           local vx, vy, vz = at(v)
-          local nd = du + sqrt((vx - ux) ^ 2 + (vy - uy) ^ 2 + (vz - uz) ^ 2) * (W[u] and W[v] and SWIM or 1)
+          local d = sqrt((vx - ux) ^ 2 + (vy - uy) ^ 2 + (vz - uz) ^ 2)
+          local nd, wet = du + d, nil
+          if W[u] and W[v] then
+            local was = sw[u] or 0
+            local far = d - (was < FREE and FREE - was or 0)
+            nd, wet = du + (d + (far > 0 and far * (LONG - 1) or 0)) * SWIM, was + d
+          end
           if not dist[v] or nd < dist[v] then
-            dist[v] = nd
+            dist[v], sw[v] = nd, wet
             push(nd, v)
           end
         end
@@ -220,7 +234,7 @@ function ns.dijkstra(g, starts, want, limit)
       for _, e in ipairs(g.x[u] or {}) do
         local v, nd = e[1], du + e[2]
         if not done[v] and (not dist[v] or nd < dist[v]) then
-          dist[v] = nd
+          dist[v], sw[v] = nd, nil
           push(nd, v)
         end
       end
