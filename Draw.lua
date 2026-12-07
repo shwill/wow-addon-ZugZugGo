@@ -116,21 +116,41 @@ function P:finish()
   for k = self.nd + 1, #self.dots do self.dots[k]:Hide() end
 end
 
-function ns.smooth(pts, cut, rounds)
-  for _ = 1, rounds or 2 do
-    local out = { pts[1] }
-    for k = 1, #pts - 1 do
-      local a, b = pts[k], pts[k + 1]
-      local dx, dy = b[1] - a[1], b[2] - a[2]
-      local len = math.sqrt(dx * dx + dy * dy)
-      local t = len > 0 and math.min(0.25, cut / len) or 0
-      if k > 1 then out[#out + 1] = { a[1] + dx * t, a[2] + dy * t } end
-      if k < #pts - 1 then out[#out + 1] = { b[1] - dx * t, b[2] - dy * t } end
+local STEP, MOST = 20, 8
+
+function ns.curve(pts)
+  local n = #pts
+  if n < 3 then return pts end
+  local out = { pts[1] }
+  for k = 1, n - 1 do
+    local b, c = pts[k], pts[k + 1]
+    local a, d = pts[k - 1], pts[k + 2]
+    local bx, by, cx, cy = b[1], b[2], c[1], c[2]
+    local len = math.sqrt((cx - bx) ^ 2 + (cy - by) ^ 2)
+    local m = math.min(MOST, math.ceil(len / STEP))
+    if m > 1 then
+      local ax, ay = a and a[1] or 2 * bx - cx, a and a[2] or 2 * by - cy
+      local dx, dy = d and d[1] or 2 * cx - bx, d and d[2] or 2 * cy - by
+      local t1 = ((bx - ax) ^ 2 + (by - ay) ^ 2) ^ 0.25
+      local t2 = t1 + len ^ 0.5
+      local t3 = t2 + ((dx - cx) ^ 2 + (dy - cy) ^ 2) ^ 0.25
+      if t1 > 0 and t3 > t2 then
+        for i = 1, m - 1 do
+          local t = t1 + (t2 - t1) * i / m
+          local u, v, w = t / t1, (t - t1) / (t2 - t1), (t - t2) / (t3 - t2)
+          local a1x, a1y = ax + (bx - ax) * u, ay + (by - ay) * u
+          local a2x, a2y = bx + (cx - bx) * v, by + (cy - by) * v
+          local a3x, a3y = cx + (dx - cx) * w, cy + (dy - cy) * w
+          local p, q = t / t2, (t - t1) / (t3 - t1)
+          local b1x, b1y = a1x + (a2x - a1x) * p, a1y + (a2y - a1y) * p
+          local b2x, b2y = a2x + (a3x - a2x) * q, a2y + (a3y - a2y) * q
+          out[#out + 1] = { b1x + (b2x - b1x) * v, b1y + (b2y - b1y) * v }
+        end
+      end
     end
-    out[#out + 1] = pts[#pts]
-    pts = out
+    out[#out + 1] = c
   end
-  return pts
+  return out
 end
 
 function ns.ahead(r, px, py, reach)
@@ -147,5 +167,5 @@ function ns.ahead(r, px, py, reach)
       more = 2
     end
   end
-  return ns.smooth(list, 12, 3)
+  return ns.curve(list)
 end
