@@ -195,16 +195,24 @@ local function build()
   info:SetPoint("TOP", dist, "BOTTOM", 0, -2)
   info:SetTextColor(0.85, 0.85, 0.85)
   local acc = 0
+  local live = true
+  local function seen(on)
+    if on == live then return end
+    live = on
+    f:SetAlpha(on and 1 or 0)
+    f:EnableMouse(on)
+    if not on and GameTooltip:IsOwned(f) then GameTooltip:Hide() end
+  end
   f:SetScript("OnUpdate", function(_, e)
     acc = acc + e
     if acc < 0.02 then return end
     acc = 0
     local r = ns.route()
     if not r then f:Hide() return end
-    if IsInInstance() then f:SetAlpha(0) return end
+    if IsInInstance() then return seen(false) end
     local px, py = ns.playerWorld(r.g)
-    if not px then f:SetAlpha(0) return end
-    f:SetAlpha(1)
+    if not px then return seen(false) end
+    seen(true)
     local ok = ns.char.mode ~= "char" and fromCamera(r, px, py) or fromFacing(r, px, py)
     if ok then
       if not shown then shown = psi end
