@@ -7,7 +7,6 @@
 - The route is drawn as a curve instead of from point to point, on the world map for every part of the way
 - First route in three steps: a small window at the first login shows how to set a destination, follow the arrow and end the route; `/zug help` shows it again
 - The game's in-game navigation, which the arrow and the marker in the world need, is turned on at login when it is off
-- Less memory (about 45 MB instead of 85 MB after login) and far less garbage while a route is shown
 
 ## v1.0.0
 
