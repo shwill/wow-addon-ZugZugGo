@@ -5,6 +5,8 @@
 - In a zone that starts five or more levels above your character, the route keeps to the roads instead of cutting across the land
 - Long swims are avoided: a lake or a river is still crossed, a long stretch along the coast only where there is no way over land
 - The route is drawn as a curve instead of from point to point, on the world map for every part of the way
+- `/zug` now opens the waypoint window (`/zug ui` still does); `/zug go` plans the route to the map pin again
+- The waypoint window in a new look
 - First route in three steps: a small window at the first login shows how to set a destination, follow the arrow and end the route; `/zug help` shows it again
 
 ## v1.0.0

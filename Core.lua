@@ -131,7 +131,9 @@ SlashCmdList.ZUGZUGGO = function(msg)
   elseif cmd == "cam" then
     ns.setMode(ns.char.mode == "char" and "camera" or "char")
     ns.print(format(L["Arrow follows the %s."], ns.char.mode == "char" and L["character"] or L["camera"]))
-  else
+  elseif cmd == "go" then
     ns.plan()
+  else
+    ns.toggleUI()
   end
 end

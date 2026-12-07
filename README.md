@@ -20,7 +20,7 @@ ZugZugGo Arrived at Quest giver. Next: The cave (1 to go).
 
 A new map pin (Ctrl-click) replaces the chain. When you die and release your spirit, the way back to your corpse comes first; after you are back to life the chain goes on.
 
-For a whole list, `/zug ui` opens a small window: paste any number of `/way` lines from a guide (with or without the `/way` in front), then **Append** adds them to the chain and **Replace chain** drops the old chain first. Lines that do not fit (unknown zone, no walkable ground there) stay in the box and are named with their line number. Below is the chain, the current waypoint in yellow; the x at the end of a line removes that waypoint, **Delete all** empties the chain.
+For a whole list, `/zug` opens a small window: paste any number of `/way` lines from a guide (with or without the `/way` in front), then **Append** adds them to the chain and **Replace chain** drops the old chain first. Lines that do not fit (unknown zone, no walkable ground there) stay in the box and are named with their line number. Below is the chain, the current waypoint in yellow; the x at the end of a line removes that waypoint, **Delete all** empties the chain.
 
 `/way` is only there when TomTom is not installed (TomTom has its own `/way`). `/zug way ...` works always.
 
@@ -34,11 +34,11 @@ Zones with a way graph: every zone of Kalimdor and the Eastern Kingdoms with the
 
 | Command | What it does |
 |---|---|
-| `/zug` | (also `/zugzug`, `/zugzuggo`) plan the route to the map pin (also happens on its own when you set a pin) |
+| `/zug` | (also `/zugzug`, `/zugzuggo`, `/zug ui`) window for the waypoint chain: paste many `/way` lines at once, see the chain, remove waypoints |
+| `/zug go` | plan the route to the map pin again (happens on its own when you set a pin) |
 | `/way [zone] x y [title]` | add a waypoint at the end of the chain (zone by name or `#mapID`, coordinates 0 to 100); only without TomTom |
 | `/way list` / `/way next` / `/way clear` | show the chain, skip the current waypoint, drop all |
 | `/zug help` | the three steps of the first route again (shown on its own at the first login) |
-| `/zug ui` | window for the waypoint chain: paste many `/way` lines at once, see the chain, remove waypoints |
 | `/zug way ...` | the same as `/way`, also with TomTom installed |
 | `/zug stop` | stop the route (or Ctrl-right-click the arrow; Cmd-right-click works too on a Mac) |
 | `/zug log` | trail logging on or off (default on: planned route and the way you walked are kept in the saved variables, for finding errors in the graph) |

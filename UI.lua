@@ -1,7 +1,7 @@
 local _, ns = ...
 local L = ns.L
 
-local W, H, ROW = 380, 470, 34
+local W, H, ROW = 380, 484, 34
 local win, edit, status, child, count, empty
 local rows = {}
 
@@ -20,11 +20,64 @@ local function label(parent, text)
 end
 
 local function button(parent, text, w, fn)
-  local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-  b:SetSize(w, 22)
-  b:SetText(text)
+  local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
+  b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+  b:SetBackdropColor(0.16, 0.14, 0.11, 1)
+  b:SetBackdropBorderColor(0.6, 0.5, 0.32, 1)
+  local t = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  t:SetPoint("CENTER")
+  t:SetText(text)
+  b:SetSize(math.max(w, t:GetStringWidth() + 20), 22)
+  b:SetScript("OnEnter", function()
+    b:SetBackdropBorderColor(1, 0.82, 0, 1)
+    t:SetTextColor(1, 0.82, 0)
+  end)
+  b:SetScript("OnLeave", function()
+    b:SetBackdropBorderColor(0.6, 0.5, 0.32, 1)
+    t:SetTextColor(1, 1, 1)
+  end)
   b:SetScript("OnClick", fn)
   return b
+end
+
+function ns.panel(name, w, sub, close)
+  local p = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
+  p:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+  p:SetBackdropColor(0.05, 0.045, 0.04, 0.94)
+  p:SetBackdropBorderColor(0.6, 0.5, 0.32, 1)
+  p:SetWidth(w)
+  p:SetClampedToScreen(true)
+  p:SetMovable(true)
+  p:EnableMouse(true)
+  p:RegisterForDrag("LeftButton")
+  p:SetScript("OnDragStart", p.StartMoving)
+  p:SetScript("OnDragStop", p.StopMovingOrSizing)
+  local head = p:CreateTexture(nil, "BORDER")
+  head:SetPoint("TOPLEFT", 1, -1)
+  head:SetPoint("TOPRIGHT", -1, -1)
+  head:SetHeight(36)
+  head:SetColorTexture(1, 0.82, 0, 0.12)
+  local line = p:CreateTexture(nil, "ARTWORK")
+  line:SetPoint("TOPLEFT", head, "BOTTOMLEFT")
+  line:SetPoint("TOPRIGHT", head, "BOTTOMRIGHT")
+  line:SetHeight(1)
+  line:SetColorTexture(0.6, 0.5, 0.32, 1)
+  local logo = p:CreateTexture(nil, "OVERLAY")
+  logo:SetTexture("Interface\\AddOns\\ZugZugGo\\Media\\arrow")
+  logo:SetVertexColor(1, 0.82, 0)
+  logo:SetSize(22, 22)
+  logo:SetPoint("TOPLEFT", 14, -8)
+  local title = p:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+  title:SetPoint("LEFT", logo, "RIGHT", 8, 0)
+  title:SetText("ZugZugGo")
+  local s = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  s:SetPoint("BOTTOMLEFT", title, "BOTTOMRIGHT", 8, 1)
+  s:SetText(sub)
+  s:SetAlpha(0.7)
+  local x = CreateFrame("Button", nil, p, "UIPanelCloseButton")
+  x:SetPoint("TOPRIGHT", 0, -1)
+  x:SetScript("OnClick", close)
+  return p
 end
 
 local function row(k)
@@ -34,6 +87,11 @@ local function row(k)
   r.bg = r:CreateTexture(nil, "BACKGROUND")
   r.bg:SetAllPoints()
   r.bg:SetColorTexture(1, 0.82, 0, 0.1)
+  r.bar = r:CreateTexture(nil, "BORDER")
+  r.bar:SetPoint("TOPLEFT")
+  r.bar:SetPoint("BOTTOMLEFT")
+  r.bar:SetWidth(2)
+  r.bar:SetColorTexture(1, 0.82, 0, 1)
   r.num = r:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
   r.num:SetPoint("LEFT", 2, 0)
   r.num:SetWidth(20)
@@ -65,6 +123,7 @@ local function refresh()
     r.title:SetText(ns.stopLabel(s))
     r.sub:SetText((info and info.name or "") .. (s.u and format("  %.1f, %.1f", s.u * 100, s.v * 100) or ""))
     r.bg:SetShown(k == 1)
+    r.bar:SetShown(k == 1)
     if k == 1 then r.title:SetTextColor(1, 0.82, 0) else r.title:SetTextColor(1, 1, 1) end
     r:Show()
   end
@@ -85,14 +144,9 @@ local function take(replace)
 end
 
 local function build()
-  win = CreateFrame("Frame", "ZugZugGoStopsFrame", UIParent, "BasicFrameTemplateWithInset")
-  win:SetSize(W, H)
+  win = ns.panel("ZugZugGoStopsFrame", W, L["Waypoints"], function() win:Hide() end)
+  win:SetHeight(H)
   win:SetFrameStrata("HIGH")
-  win:SetClampedToScreen(true)
-  win:SetMovable(true)
-  win:EnableMouse(true)
-  win:RegisterForDrag("LeftButton")
-  win:SetScript("OnDragStart", win.StartMoving)
   win:SetScript("OnDragStop", function(self)
     self:StopMovingOrSizing()
     local p, _, rp, x, y = self:GetPoint()
@@ -100,11 +154,10 @@ local function build()
   end)
   local at = ns.db.ui
   if at then win:SetPoint(at[1], UIParent, at[2], at[3], at[4]) else win:SetPoint("CENTER") end
-  if win.TitleText then win.TitleText:SetText(L["ZugZugGo: Waypoints"]) end
   tinsert(UISpecialFrames, "ZugZugGoStopsFrame")
 
   local l1 = label(win, L["Paste /way lines"])
-  l1:SetPoint("TOPLEFT", 14, -34)
+  l1:SetPoint("TOPLEFT", 14, -48)
   local box = inset(win)
   box:SetPoint("TOPLEFT", l1, "BOTTOMLEFT", 0, -4)
   box:SetSize(W - 26, 108)
