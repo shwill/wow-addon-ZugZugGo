@@ -6,7 +6,6 @@
 - Long swims are avoided: a lake or a river is still crossed, a long stretch along the coast only where there is no way over land
 - The route is drawn as a curve instead of from point to point, on the world map for every part of the way
 - First route in three steps: a small window at the first login shows how to set a destination, follow the arrow and end the route; `/zug help` shows it again
-- The game's in-game navigation, which the arrow and the marker in the world need, is turned on at login when it is off
 
 ## v1.0.0
 

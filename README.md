@@ -49,7 +49,6 @@ Zones with a way graph: every zone of Kalimdor and the Eastern Kingdoms with the
 
 ## Caveats
 
-- The arrow and the marker in the world need the game's in-game navigation (`showInGameNavigation`). If it is off, ZugZugGo turns it on once at login and says so in the chat; turn it off again with `/console showInGameNavigation 0` and it stays off.
 - Nothing is shown inside dungeons and raids: the game gives addons no position there.
 - Waypoints in a zone without a way graph are not taken. A waypoint in another zone stays in the chain, but the route there is only planned once you are in its zone.
 - On foot across zone borders, by flight path, ship and zeppelin where that is faster, also to another continent (Zephras Isle included). The Deeprun Tram and portals are not used.

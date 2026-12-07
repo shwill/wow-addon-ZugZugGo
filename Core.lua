@@ -100,13 +100,6 @@ ns.on("ADDON_LOADED", function(name)
   ns.db, ns.char = ZugZugGoDB, ZugZugGoCharDB
 end)
 
-ns.on("PLAYER_LOGIN", function()
-  if ns.db.navOn or C_CVar.GetCVar("showInGameNavigation") ~= "0" or InCombatLockdown() then return end
-  C_CVar.SetCVar("showInGameNavigation", "1")
-  ns.db.navOn = true
-  ns.print(L["Turned on the game's in-game navigation: the arrow and the marker in the world need it. Off again: /console showInGameNavigation 0"])
-end)
-
 C_Timer.NewTicker(2, function()
   if not ns.char or not IsMounted() or UnitOnTaxi("player") then return end
   local _, run = GetUnitSpeed("player")
