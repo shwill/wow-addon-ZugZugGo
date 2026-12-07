@@ -52,6 +52,7 @@ local de = {
   ["1 waypoint"] = "1 Wegpunkt",
   ["%d waypoints"] = "%d Wegpunkte",
   ["No waypoints. Paste /way lines above."] = "Keine Wegpunkte. Füge oben /way-Zeilen ein.",
+  ["Turned on the game's in-game navigation: the arrow and the marker in the world need it. Off again: /console showInGameNavigation 0"] = "Die Navigation im Spiel wurde eingeschaltet: Der Pfeil und die Markierung in der Welt brauchen sie. Wieder aus: /console showInGameNavigation 0",
 }
 
 ns.L = setmetatable({}, { __index = function(_, k)
