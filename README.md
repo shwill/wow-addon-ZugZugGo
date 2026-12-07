@@ -37,6 +37,7 @@ Zones with a way graph: every zone of Kalimdor and the Eastern Kingdoms with the
 | `/zug` | (also `/zugzug`, `/zugzuggo`) plan the route to the map pin (also happens on its own when you set a pin) |
 | `/way [zone] x y [title]` | add a waypoint at the end of the chain (zone by name or `#mapID`, coordinates 0 to 100); only without TomTom |
 | `/way list` / `/way next` / `/way clear` | show the chain, skip the current waypoint, drop all |
+| `/zug help` | the three steps of the first route again (shown on its own at the first login) |
 | `/zug ui` | window for the waypoint chain: paste many `/way` lines at once, see the chain, remove waypoints |
 | `/zug way ...` | the same as `/way`, also with TomTom installed |
 | `/zug stop` | stop the route (or Ctrl-right-click the arrow; Cmd-right-click works too on a Mac) |

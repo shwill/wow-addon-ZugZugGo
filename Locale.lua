@@ -53,6 +53,11 @@ local de = {
   ["%d waypoints"] = "%d Wegpunkte",
   ["No waypoints. Paste /way lines above."] = "Keine Wegpunkte. Füge oben /way-Zeilen ein.",
   ["Turned on the game's in-game navigation: the arrow and the marker in the world need it. Off again: /console showInGameNavigation 0"] = "Die Navigation im Spiel wurde eingeschaltet: Der Pfeil und die Markierung in der Welt brauchen sie. Wieder aus: /console showInGameNavigation 0",
+  ["ZugZugGo: your first route"] = "ZugZugGo: deine erste Route",
+  ["1. Open the world map (%s) and Ctrl-click where you want to go."] = "1. Öffne die Weltkarte (%s) und klick mit gedrückter Strg-Taste auf dein Ziel.",
+  ["2. Follow the arrow: it points to the next bend. The line on the map and the minimap shows the whole way."] = "2. Folge dem Pfeil: Er zeigt zur nächsten Biegung. Die Linie auf Karte und Minimap zeigt den ganzen Weg.",
+  ["3. Ctrl-right-click the arrow to end the route."] = "3. Strg-Rechtsklick auf den Pfeil beendet die Route.",
+  ["That is all. /zug help shows this again."] = "Das war alles. /zug help zeigt das noch einmal.",
 }
 
 ns.L = setmetatable({}, { __index = function(_, k)

@@ -129,6 +129,8 @@ SlashCmdList.ZUGZUGGO = function(msg)
     ns.setOrigin(arg ~= "off")
   elseif cmd == "arrow" then
     ns.resetArrow()
+  elseif cmd == "help" then
+    ns.tutorial()
   elseif cmd == "ui" then
     ns.toggleUI()
   elseif cmd == "way" then
