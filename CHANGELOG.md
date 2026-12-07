@@ -7,6 +7,7 @@
 - The route is drawn as a curve instead of from point to point, on the world map for every part of the way
 - `/zug` now opens the waypoint window (`/zug ui` still does); `/zug go` plans the route to the map pin again
 - The waypoint window in a new look
+- In dungeons and raids, where the arrow is hidden, its spot no longer catches the mouse or shows its tooltip
 - First route in three steps: a small window at the first login shows how to set a destination, follow the arrow and end the route; `/zug help` shows it again
 
 ## v1.0.0
