@@ -5,21 +5,31 @@ local layer, paint, tags
 local nums = {}
 
 local function number(k, x, y, s)
-  local fs = nums[k]
-  if not fs then
-    fs = tags:CreateFontString(nil, "OVERLAY")
-    fs:SetFont(STANDARD_TEXT_FONT, 11, "")
-    fs:SetTextColor(0.08, 0.07, 0.06)
-    nums[k] = fs
+  local f = nums[k]
+  if not f then
+    f = CreateFrame("Frame", nil, tags)
+    f:SetFrameLevel(tags:GetFrameLevel() + 100 - k)
+    f.dot = f:CreateTexture(nil, "ARTWORK")
+    f.dot:SetAllPoints()
+    f.dot:SetTexture(ns.MEDIA .. "dot")
+    local c = ns.LINE.pin
+    f.dot:SetVertexColor(c[1], c[2], c[3])
+    f.text = f:CreateFontString(nil, "OVERLAY")
+    f.text:SetFont("Fonts\\ARIALN.TTF", 12, "")
+    f.text:SetTextColor(0.08, 0.07, 0.06)
+    f.text:SetPoint("CENTER", 0, 0)
+    f.text:SetText(k)
+    nums[k] = f
   end
-  fs:SetText(k)
-  fs:ClearAllPoints()
-  fs:SetPoint("CENTER", tags, "TOPLEFT", x / s, y / s)
-  fs:Show()
+  local size = k == 1 and 25 or 22
+  f:SetSize(size, size)
+  f:ClearAllPoints()
+  f:SetPoint("CENTER", tags, "TOPLEFT", x / s, y / s)
+  f:Show()
 end
 
 local function numbers()
-  for _, fs in pairs(nums) do fs:Hide() end
+  for _, f in pairs(nums) do f:Hide() end
 end
 
 function P:RemoveAllData()
@@ -148,11 +158,7 @@ function P:RefreshAllData()
     f = proj(st[k][3])
     if f then
       local x, y = f(st[k][1], st[k][2])
-      if k > 1 then paint:dot(x, y, (many and 15 or 10) * s) end
-      if many then
-        if k == 1 then paint:dot(x, y, 17 * s) end
-        number(k, x, y, s)
-      end
+      if many then number(k, x, y, s) elseif k > 1 then paint:dot(x, y, 10 * s) end
     end
   end
   if ns.char.origin and at then
