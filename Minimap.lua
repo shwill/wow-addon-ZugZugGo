@@ -57,8 +57,9 @@ local function draw()
   local scale = (w / 2) / view
   local rot = GetCVar("rotateMinimap") == "1" and GetPlayerFacing()
   if rot and issecretvalue(rot) then rot = nil end
-  if was.pts == r.pts and was.i == r.i and was.px == px and was.py == py and was.w == w and was.h == h and was.view == view and was.rot == rot then return end
-  was.pts, was.i, was.px, was.py, was.w, was.h, was.view, was.rot = r.pts, r.i, px, py, w, h, view, rot
+  if was.pts == r.pts and was.i == r.i and was.rev == r.rev and was.px == px and was.py == py
+    and was.w == w and was.h == h and was.view == view and was.rot == rot then return end
+  was.pts, was.i, was.rev, was.px, was.py, was.w, was.h, was.view, was.rot = r.pts, r.i, r.rev, px, py, w, h, view, rot
   paint:begin()
   local cs, sn = 1, 0
   if rot then cs, sn = cos(rot), sin(rot) end
@@ -67,7 +68,7 @@ local function draw()
     local sx, sy = -(y - py) * scale, (x - px) * scale
     return sx * cs + sy * sn, -sx * sn + sy * cs
   end
-  local list = ns.ahead(r, px, py, view * 1.5 + 60)
+  local list = ns.ahead(r, px, py, view * 1.5 + 60, true)
   local ax, ay = 0, 0
   for k = 2, #list do
     local bx, by = at(list[k][1], list[k][2])

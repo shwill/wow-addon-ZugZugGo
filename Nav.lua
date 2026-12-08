@@ -138,6 +138,13 @@ local function ahead(p, i, px, py)
   if d2(px, py, b[1], b[2]) < d2(a[1], a[2], b[1], b[2]) and segDist(a[1], a[2], px, py, b[1], b[2]) <= PASS then return i + 1 end
 end
 
+local function passed(p, px, py)
+  local next = route.legs and route.legs[route.leg + 1]
+  if not next or next.key == "fly" or next.key == "sail" then return end
+  local a, b = p[#p - 1], p[#p]
+  return (px - b[1]) * (b[1] - a[1]) + (py - b[2]) * (b[2] - a[2]) > 0 and d2(px, py, b[1], b[2]) <= PASS
+end
+
 local function tick()
   if not route or route.pending or ns.char.origin then return end
   if route.sailing then
@@ -179,6 +186,8 @@ local function tick()
       i = i + 1
     elseif to then
       i = to
+    elseif i == #p and passed(p, px, py) then
+      i = i + 1
     else
       break
     end
@@ -265,6 +274,7 @@ local function preview(r)
           local z = line and line[#line]
           if not z or d2(line[1][1], line[1][2], ax, ay) > 150 or d2(z[1], z[2], bx, by) > 150 then line = { { ax, ay }, { bx, by } } end
           r.later[n] = { g = g, pts = line, kind = leg.key }
+          r.rev = (r.rev or 0) + 1
           ns.redraw()
         end
       else
@@ -274,6 +284,7 @@ local function preview(r)
         if route ~= r then return end
         if pts then
           r.later[n] = { g = ns.graphs[leg.key], pts = pts }
+          r.rev = (r.rev or 0) + 1
           ns.redraw()
         end
       end

@@ -162,19 +162,31 @@ function ns.curve(pts)
   return out
 end
 
-function ns.ahead(r, px, py, reach)
+function ns.ahead(r, px, py, reach, on)
   px, py = px or r.px, py or r.py
   local list = { { px, py } }
   local more
-  for k = r.i, #r.pts do
-    local p = r.pts[k]
+  local function add(p)
     list[#list + 1] = p
     if more then
       more = more - 1
-      if more == 0 then break end
+      return more == 0
     elseif reach and (p[1] - px) ^ 2 + (p[2] - py) ^ 2 > reach * reach then
       more = 2
     end
+  end
+  local full
+  for k = r.i, #r.pts do
+    if add(r.pts[k]) then full = true break end
+  end
+  local n = r.leg and r.leg + 1
+  while on and not full and r.later and n and not r.flying and not r.sailing do
+    local L = r.later[n]
+    if not L or L.kind or L.g.cont ~= r.g.cont then break end
+    for k = 2, #L.pts do
+      if add(L.pts[k]) then full = true break end
+    end
+    n = n + 1
   end
   return ns.curve(list)
 end
