@@ -402,5 +402,5 @@ end)
 
 ns.on("ZONE_CHANGED_NEW_AREA", function()
   local s = ns.stops()[1]
-  if s and not ns.route() then ns.plan(true, s) end
+  if s and not ns.route() then ns.plan(true, s, true) end
 end)

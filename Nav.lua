@@ -5,6 +5,7 @@ local ARRIVE, PASS, OFF, EPS, LOOK = 10, 25, 40, 6, 200
 local sqrt = math.sqrt
 local route, ticker, trail, own
 local lastPlan, gen = 0, 0
+local lastErr, dropped
 
 local function d2(ax, ay, bx, by) return sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) end
 
@@ -145,6 +146,7 @@ local function clearBend()
   if own then
     own = nil
     ns.char.own = nil
+    dropped = C_Map.HasUserWaypoint() or nil
     C_Map.ClearUserWaypoint()
   end
 end
@@ -191,10 +193,10 @@ local function tick()
     if c == sv.tc and d2(x, y, sv.tx, sv.ty) < 80 then
       local d = route.dest
       ns.stop(true, true)
-      return ns.plan(true, d)
+      return ns.plan(true, d, true)
     end
     if not (c == sv.c and d2(x, y, sv.x, sv.y) < 150) and ns.offCourse(sv.id, x, y, c) > 60 and GetTime() - lastPlan > 5 then
-      ns.plan(true, route.dest)
+      ns.plan(true, route.dest, true)
     end
     return
   end
@@ -203,14 +205,14 @@ local function tick()
     if ns.playerHere() then
       local d = route.dest
       ns.stop(true, true)
-      ns.plan(true, d)
+      ns.plan(true, d, true)
     end
     return
   end
   if route.flying then
     local f = route.flying
     if not UnitOnTaxi("player") and d2(px, py, f.x, f.y) > 150 and GetTime() - lastPlan > 5 then
-      ns.plan(true, route.dest)
+      ns.plan(true, route.dest, true)
     end
     return
   end
@@ -242,8 +244,8 @@ local function tick()
     route.di, route.dx, route.dy = i, px, py
     ns.redraw()
   end
-  if not IsSwimming() and segDist(px, py, p[i - 1][1], p[i - 1][2], p[i][1], p[i][2]) > OFF and GetTime() - lastPlan > 5 then
-    ns.plan(true, route.dest)
+  if not IsSwimming() and not UnitOnTaxi("player") and segDist(px, py, p[i - 1][1], p[i - 1][2], p[i][1], p[i][2]) > OFF and GetTime() - lastPlan > 5 then
+    ns.plan(true, route.dest, true)
   end
 end
 
@@ -329,6 +331,7 @@ end
 local function begin(r, quiet)
   r.i, r.flat, r.px, r.py = 2, flatten(r.pts), r.pts[1][1], r.pts[1][2]
   route = r
+  lastErr = nil
   ns.char.dest = r.dest
   forget()
   setBend()
@@ -392,7 +395,7 @@ function ns.nextLeg()
     local tx, ty, tnode = ns.legTarget(leg, r.dest)
     local pts = walk(leg.key, px, py, tx, ty, tnode, from)
     if mine ~= gen or route ~= r then return end
-    if not pts then return ns.plan(true, r.dest) end
+    if not pts then return ns.plan(true, r.dest, true) end
     r.pending, r.flying = nil, nil
     r.ui, r.g, r.pts, r.leg, r.after, r.afterSec = leg.key, ns.graphs[leg.key], pts, n, leg.after, leg.afterSec
     r.i, r.flat = 2, flatten(pts)
@@ -408,7 +411,7 @@ function ns.landed()
   if route and route.flying then
     local d = route.dest
     ns.stop(true, true)
-    ns.plan(true, d)
+    ns.plan(true, d, true)
   end
 end
 
@@ -419,9 +422,14 @@ function ns.playerHere()
   end
 end
 
-function ns.plan(quiet, dest)
+function ns.plan(quiet, dest, auto)
   lastPlan = GetTime()
   if not next(ns.graphs) then return end
+  local function fail(text)
+    if auto and text == lastErr then return end
+    lastErr = text
+    ns.print(text)
+  end
   local px, py, cont = ns.here()
   if not dest then
     local wp = C_Map.GetUserWaypoint()
@@ -435,13 +443,11 @@ function ns.plan(quiet, dest)
     if not quiet then ns.print(L["Set a pin on the map first (Ctrl-click)."]) end
     return
   end
+  if not px then return fail(L["Your position is not known here."]) end
   local dx, dy = dest[1], dest[2]
   local ui, raw, known, both = graphFor(px, py, cont, dest)
   local sk, dk = ns.keyAt(startMap(), px, py, cont), ns.keyAt(dest.map, dx, dy, dest[3])
-  if not ui then
-    ns.print(format(L["No way graph here. Known: %s."], known))
-    return
-  end
+  if not ui then return fail(format(L["No way graph here. Known: %s."], known)) end
   if both and sk and dk then
     if sk ~= dk then both = false else ui, raw = sk, ns.graphs[sk] end
   end
@@ -452,7 +458,7 @@ function ns.plan(quiet, dest)
       if mine ~= gen then return end
       local pts, total = walk(ui, px, py, dx, dy)
       if mine ~= gen then return end
-      if not pts then return ns.print(total) end
+      if not pts then return fail(total) end
       local cap = total / ns.speed() - 30
       if total > 1500 and ns.transitBound(px, py, dx, dy, raw.cont) < cap then
         local legs, sec, yd = ns.chain(ui, px, py, ui, dx, dy, cap * ns.speed())
@@ -473,19 +479,18 @@ function ns.plan(quiet, dest)
     return
   end
   if not sk or not dk then
-    ns.print(format(L["Pin is outside the way graph of %s."], GetLocale() == "deDE" and raw.nameDE or raw.name))
-    return
+    return fail(format(L["Pin is outside the way graph of %s."], GetLocale() == "deDE" and raw.nameDE or raw.name))
   end
   ns.run(function()
     if mine ~= gen then return end
     local legs, sec, yd = ns.chain(sk, px, py, dk, dx, dy)
     if mine ~= gen then return end
-    if not legs then return ns.print(L["No way found on foot."]) end
+    if not legs then return fail(L["No way found on foot."]) end
     local leg = legs[1]
     local tx, ty, tnode = ns.legTarget(leg, dest)
     local pts = walk(leg.key, px, py, tx, ty, tnode)
     if mine ~= gen then return end
-    if not pts then return ns.print(L["No way found on foot."]) end
+    if not pts then return fail(L["No way found on foot."]) end
     begin({ ui = leg.key, g = ns.graphs[leg.key], pts = pts, dest = dest, total = yd, walkYd = yd, sec = sec, legs = legs, leg = 1,
       after = leg.after, afterSec = leg.afterSec }, quiet)
   end)
@@ -554,11 +559,15 @@ end
 ns.on("USER_WAYPOINT_UPDATED", function()
   local wp = C_Map.GetUserWaypoint()
   if wp then
+    dropped = nil
     if isOwn(wp) then return end
     forget()
     local d = ns.pinDest()
     if d then ns.setStops({ d }) end
-  elseif route then
+  else
+    local ours = dropped
+    dropped = nil
+    if not route or ours then return end
     if own then
       local p = route.pts[route.i]
       forget()
@@ -576,8 +585,8 @@ ns.on("PLAYER_ENTERING_WORLD", function()
     ns.char.dest, d = nil, nil
   end
   if d then
-    C_Timer.After(2, function() ns.plan(true, d) end)
+    C_Timer.After(2, function() ns.plan(true, d, true) end)
   elseif C_Map.HasUserWaypoint() then
-    C_Timer.After(2, function() ns.plan(true) end)
+    C_Timer.After(2, function() ns.plan(true, nil, true) end)
   end
 end)
