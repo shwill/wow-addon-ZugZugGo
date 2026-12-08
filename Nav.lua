@@ -356,7 +356,6 @@ end
 
 function ns.showChain(on)
   wantTails = on
-  if not on then tails = {} end
   ns.redraw()
 end
 
