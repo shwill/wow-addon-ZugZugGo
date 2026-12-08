@@ -20,7 +20,9 @@ ZugZugGo Take the flight to Freewind Post, Thousand Needles.
 ZugZugGo Arrived at Quest giver. Next: The cave (1 to go).
 ```
 
-A new map pin (Ctrl-click) replaces the chain. A clicked quest comes first and the chain goes on after it. When you die and release your spirit, the way back to your corpse comes first; after you are back to life the chain goes on.
+On the world map every waypoint of a chain carries its number, and while the waypoint window is open the way from each waypoint to the next is drawn as well, thinner and paler than the route you are on.
+
+A new map pin (Ctrl-click) replaces the chain and says so in the chat. A clicked quest comes first and the chain goes on after it. When you die and release your spirit, the way back to your corpse comes first; after you are back to life the chain goes on.
 
 For a whole list, `/zug` opens a small window: paste any number of `/way` lines from a guide (with or without the `/way` in front), then **Append** adds them to the chain and **Replace chain** drops the old chain first. Lines that do not fit (unknown zone, no walkable ground there) stay in the box and are named with their line number. Below is the chain, the current waypoint in yellow; the x at the end of a line removes that waypoint, **Delete all** empties the chain.
 
