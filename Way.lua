@@ -26,11 +26,32 @@ local function same(a, b)
   return a and b and a[1] == b[1] and a[2] == b[2] and a[3] == b[3]
 end
 
+local function journal(old, list, reached)
+  local gone = 0
+  for _, s in ipairs(old) do
+    if s ~= reached and not s.corpse then gone = gone + 1 end
+  end
+  for _, s in ipairs(list) do
+    if not s.corpse then gone = gone - 1 end
+  end
+  if gone < 1 then return end
+  local by = {}
+  local stack = debugstack(3, 6, 0) or ""
+  for file, line in stack:gmatch("([%w_]+%.lua)%]:(%d+)") do by[#by + 1] = file .. ":" .. line end
+  if not by[1] then by[1] = stack:sub(1, 300) end
+  local log = ns.char.log or {}
+  ns.char.log = log
+  log[#log + 1] = { at = time(), was = #old, now = #list, by = table.concat(by, " < "), ghost = UnitIsDeadOrGhost("player") or nil,
+    map = C_Map.GetBestMapForUnit("player") }
+  while #log > 20 do table.remove(log, 1) end
+end
+
 function ns.setStops(list, noPlan, reached)
   local old = ns.stops()
   local was = old[1]
   local keep = {}
   for _, s in ipairs(list) do keep[s] = true end
+  journal(old, list, reached)
   ns.char.stops = list
   for _, s in ipairs(old) do
     if not keep[s] then fire("StopRemoved", s, s == reached) end

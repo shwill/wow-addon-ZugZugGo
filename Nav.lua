@@ -536,6 +536,9 @@ function ns.debug()
   ns.print("start map", tostring(sm), si and si.mapType or "-", si and si.parentMapID or "-", "key", tostring(px and ns.keyAt(sm, px, py, cont)),
     "dest map", tostring(dest and dest.map), "key", tostring(dest and ns.keyAt(dest.map, dest[1], dest[2], dest[3])))
   if route then ns.print("route", route.i, "/", #route.pts, ns.yards(ns.remaining(px, py))) end
+  for _, e in ipairs(ns.char.log or {}) do
+    ns.print("chain", date("%d.%m. %H:%M:%S", e.at), e.was, "->", e.now, e.ghost and "dead" or "", "map", tostring(e.map), e.by)
+  end
   ns.print("map", ns.mapInfo(), "mode", ns.char.mode or "camera", "arrow", ns.arrowInfo(), "nav", tostring(C_Navigation.HasValidScreenPosition()),
     "clamped", tostring(C_Navigation.WasClampedToScreen()), "zoom", tostring(GetCameraZoom()), "fov", tostring(GetCVar("cameraFov")))
 end

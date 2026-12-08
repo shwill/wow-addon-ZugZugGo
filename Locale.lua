@@ -8,6 +8,7 @@ local de = {
   ["No walkable spot near the pin."] = "Kein begehbarer Punkt in der Nähe des Pins.",
   ["No way found on foot."] = "Kein Weg zu Fuß gefunden.",
   ["Arrived."] = "Angekommen.",
+  ["New map pin: it replaces the waypoint chain (%d dropped)."] = "Neuer Kartenpin: er ersetzt die Wegpunktkette (%d entfernt).",
   ["Route stopped."] = "Route gestoppt.",
   ["Set a pin on the map first (Ctrl-click)."] = "Setz zuerst einen Pin auf der Karte (Strg-Klick).",
   ["Trail logging %s."] = "Spuraufzeichnung %s.",

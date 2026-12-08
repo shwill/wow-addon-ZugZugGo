@@ -129,7 +129,12 @@ ns.on("USER_WAYPOINT_UPDATED", function()
       ns.char.pin = { wp.uiMapID, wp.position.x, wp.position.y }
       local d = pinStop()
       if d then
+        local n = 0
+        for _, o in ipairs(ns.stops()) do
+          if not o.pin and not o.corpse then n = n + 1 end
+        end
         lead(d, true)
+        if n > 0 then ns.print(format(ns.L["New map pin: it replaces the waypoint chain (%d dropped)."], n)) end
       elseif find("pin") then
         without(find("pin"))
       end
