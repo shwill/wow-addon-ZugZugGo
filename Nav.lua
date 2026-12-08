@@ -383,6 +383,12 @@ function ns.chainLines()
   return out
 end
 
+function ns.learned()
+  tails = {}
+  if route and not route.sailing and not ns.char.origin then ns.plan(true, route.dest, true) end
+  ns.redraw()
+end
+
 local function begin(r, quiet)
   r.i, r.flat, r.px, r.py = 2, flatten(r.pts), r.pts[1][1], r.pts[1][2]
   route = r

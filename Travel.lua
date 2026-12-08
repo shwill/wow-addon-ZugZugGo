@@ -341,9 +341,14 @@ ns.on("TAXIMAP_OPENED", function()
   local m = GetTaxiMapID and GetTaxiMapID()
   local list = m and C_TaxiMap.GetAllTaxiNodes(m) or {}
   ns.char.taxi = ns.char.taxi or {}
+  local new
   for _, n in ipairs(list) do
-    if n.state == Enum.FlightPathState.Current or n.state == Enum.FlightPathState.Reachable then ns.char.taxi[n.nodeID] = true end
+    if n.state == Enum.FlightPathState.Current or n.state == Enum.FlightPathState.Reachable then
+      new = new or not ns.char.taxi[n.nodeID]
+      ns.char.taxi[n.nodeID] = true
+    end
   end
+  if new and ns.learned then ns.learned() end
 end)
 
 local function flyTo()
