@@ -361,13 +361,7 @@ function ns.nextLeg()
     local x, y, c = ns.hub(S.stops[i].hub)
     local tx, ty, tc = ns.hub(S.stops[j].hub)
     r.sailing, r.leg, r.after, r.afterSec = { id = id, i = i, j = j, x = x, y = y, c = c, tx = tx, ty = ty, tc = tc }, n, leg.after, leg.afterSec
-    local known, wait = ns.shipWait(id, i)
-    local label = ns.shipLabel(id, j)
-    if known == nil then
-      ns.print(format(L["Take the %s."], label))
-    else
-      ns.print(format(L["Take the %s, it leaves in %s."], label, ns.clock(wait)))
-    end
+    ns.print(format(L["Take the %s."], ns.shipLabel(id, j)))
     ns.showArrow(false)
     return
   end

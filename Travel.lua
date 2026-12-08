@@ -278,7 +278,7 @@ function ns.chain(sk, px, py, dk, dx, dy, limit)
       end
     end
     for _, e in ipairs(sail[u] or {}) do
-      local w, nd = e[1], du + ns.sailCost(e[2], e[3], e[4], du)
+      local w, nd = e[1], du + ns.sailCost(e[2], e[3], e[4])
       if not done[w] and (not dist[w] or nd < dist[w]) then
         dist[w], yd[w], prev[w], via[w], taxi[w], ship[w] = nd, yd[u], u, "sail", nil, { e[2], e[3], e[4] }
       end
