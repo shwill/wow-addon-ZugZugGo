@@ -82,8 +82,8 @@ function P:RefreshAllData()
     end
     drawn = drawn + 1
   end
-  for n, L in pairs(r.later or {}) do
-    if L.kind and n >= r.leg then
+  local function leg(L, wd, col)
+    if L.kind then
       local c = {}
       for _, part in ipairs(L.parts) do
         local f = proj(part.cont)
@@ -92,24 +92,27 @@ function P:RefreshAllData()
           c[#c + 1] = { x, y }
         end
       end
-      if c[2] then
-        paint:dashed(c, 3 * s, L.kind)
-        drawn = drawn + 1
-      end
-    elseif not L.kind and n > r.leg then
+      if not c[2] then return end
+      paint:dashed(c, wd, L.kind)
+    else
       local f = proj(L.g.cont)
-      if f then
-        if L.from ~= L.pts then L.from, L.curve = L.pts, ns.curve(L.pts) end
-        local p = L.curve
-        local ax, ay = f(p[1][1], p[1][2])
-        for k = 2, #p do
-          local x, y = f(p[k][1], p[k][2])
-          paint:line(ax, ay, x, y, 3 * s)
-          ax, ay = x, y
-        end
-        drawn = drawn + 1
+      if not f then return end
+      if L.from ~= L.pts then L.from, L.curve = L.pts, ns.curve(L.pts) end
+      local p = L.curve
+      local ax, ay = f(p[1][1], p[1][2])
+      for k = 2, #p do
+        local x, y = f(p[k][1], p[k][2])
+        paint:line(ax, ay, x, y, wd, col)
+        ax, ay = x, y
       end
     end
+    drawn = drawn + 1
+  end
+  for _, T in ipairs(ns.chainLines() or {}) do
+    for _, L in ipairs(T) do leg(L, 2 * s, ns.LINE.next) end
+  end
+  for n, L in pairs(r.later or {}) do
+    if L.kind and n >= r.leg or not L.kind and n > r.leg then leg(L, 3 * s) end
   end
   local d = r.dest
   local f = d and proj(d[3])

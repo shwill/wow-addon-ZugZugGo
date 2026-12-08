@@ -209,7 +209,12 @@ local function build()
   empty = lb:CreateFontString(nil, "OVERLAY", "GameFontDisable")
   empty:SetPoint("CENTER")
   empty:SetText(L["No waypoints. Paste /way lines above."])
-  win:SetScript("OnShow", refresh)
+  win:SetScript("OnShow", function()
+    ns.showChain(true)
+    refresh()
+  end)
+  win:SetScript("OnHide", function() ns.showChain(false) end)
+  ns.showChain(true)
 end
 
 function ns.toggleUI()

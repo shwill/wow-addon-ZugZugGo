@@ -3,6 +3,7 @@ local L = ns.L
 
 local ARRIVE, PASS, OFF, EPS, LOOK, SHORE = 10, 25, 40, 0.6, 200, 80
 local NEAR, WAIT = 40, 10
+local TAILS = 30
 local sqrt = math.sqrt
 local route, ticker, trail
 local lastPlan, gen = 0, 0
@@ -287,41 +288,100 @@ local function legEnd(leg, dest)
   return ns.legTarget(leg, dest)
 end
 
+local function legLine(legs, n, dest)
+  local leg = legs[n]
+  if leg.key == "fly" or leg.key == "sail" then
+    local ax, ay, ac = ns.hub(legs[n - 1].hub)
+    local bx, by, bc = ns.hub(leg.hub)
+    local parts = leg.key == "sail" and ns.shipLine(leg.ship[1], leg.ship[2], leg.ship[3])
+    if not parts and ac == bc then
+      local line = leg.key == "fly" and ns.flightLine(legs[n - 1].hub, leg.taxi)
+      local z = line and line[#line]
+      if not z or d2(line[1][1], line[1][2], ax, ay) > 150 or d2(z[1], z[2], bx, by) > 150 then line = { { ax, ay }, { bx, by } } end
+      parts = { { cont = ac, pts = line } }
+    end
+    return parts and { kind = leg.key, parts = parts }
+  end
+  local sx, sy = legEnd(legs[n - 1], dest)
+  local tx, ty, tnode = ns.legTarget(leg, dest)
+  local pts = walk(leg.key, sx, sy, tx, ty, tnode, ns.hubNode(leg.key, legs[n - 1].hub))
+  return pts and { g = ns.graphs[leg.key], pts = pts }
+end
+
 local function preview(r)
   if not r.legs then return end
   r.later = {}
   ns.run(function()
     for n = r.leg + 1, #r.legs do
       if route ~= r then return end
-      local leg = r.legs[n]
-      if leg.key == "fly" or leg.key == "sail" then
-        local ax, ay, ac = ns.hub(r.legs[n - 1].hub)
-        local bx, by, bc = ns.hub(leg.hub)
-        local parts = leg.key == "sail" and ns.shipLine(leg.ship[1], leg.ship[2], leg.ship[3])
-        if not parts and ac == bc then
-          local line = leg.key == "fly" and ns.flightLine(r.legs[n - 1].hub, leg.taxi)
-          local z = line and line[#line]
-          if not z or d2(line[1][1], line[1][2], ax, ay) > 150 or d2(z[1], z[2], bx, by) > 150 then line = { { ax, ay }, { bx, by } } end
-          parts = { { cont = ac, pts = line } }
-        end
-        if parts then
-          r.later[n] = { kind = leg.key, parts = parts }
-          r.rev = (r.rev or 0) + 1
-          ns.redraw()
-        end
-      else
-        local sx, sy = legEnd(r.legs[n - 1], r.dest)
-        local tx, ty, tnode = ns.legTarget(leg, r.dest)
-        local pts = walk(leg.key, sx, sy, tx, ty, tnode, ns.hubNode(leg.key, r.legs[n - 1].hub))
-        if route ~= r then return end
-        if pts then
-          r.later[n] = { g = ns.graphs[leg.key], pts = pts }
-          r.rev = (r.rev or 0) + 1
-          ns.redraw()
-        end
+      local line = legLine(r.legs, n, r.dest)
+      if route ~= r then return end
+      if line then
+        r.later[n] = line
+        r.rev = (r.rev or 0) + 1
+        ns.redraw()
       end
     end
   end)
+end
+
+local function trace(a, b)
+  local out = {}
+  local sk, dk = ns.keyAt(a.map, a[1], a[2], a[3]), ns.keyAt(b.map, b[1], b[2], b[3])
+  if not sk or not dk then return out end
+  if sk == dk then
+    local pts = walk(sk, a[1], a[2], b[1], b[2])
+    if pts then
+      out[1] = { g = ns.graphs[sk], pts = pts }
+      return out
+    end
+  end
+  local legs = ns.chain(sk, a[1], a[2], dk, b[1], b[2])
+  if not legs then return out end
+  local tx, ty, tnode = ns.legTarget(legs[1], b)
+  local pts = walk(legs[1].key, a[1], a[2], tx, ty, tnode)
+  if pts then out[1] = { g = ns.graphs[legs[1].key], pts = pts } end
+  for n = 2, #legs do
+    local line = legLine(legs, n, b)
+    if line then out[#out + 1] = line end
+  end
+  return out
+end
+
+local tails, wantTails, busy = {}, false, nil
+
+local function tailKey(a, b)
+  return format("%.1f %.1f %d %.1f %.1f %d", a[1], a[2], a[3], b[1], b[2], b[3])
+end
+
+function ns.showChain(on)
+  wantTails = on
+  if not on then tails = {} end
+  ns.redraw()
+end
+
+function ns.chainLines()
+  if not wantTails then return end
+  local st = ns.stops()
+  local keep, out, todo = {}, {}, nil
+  for k = 1, math.min(#st - 1, TAILS) do
+    local key = tailKey(st[k], st[k + 1])
+    keep[key] = tails[key]
+    if keep[key] then out[#out + 1] = keep[key] elseif not todo then todo = { st[k], st[k + 1], key } end
+  end
+  tails = keep
+  if todo and not (busy and GetTime() - busy < 30) then
+    busy = GetTime()
+    ns.run(function()
+      tails[todo[3]] = {}
+      local lines = trace(todo[1], todo[2])
+      busy = nil
+      if not wantTails then return end
+      if tails[todo[3]] then tails[todo[3]] = lines end
+      ns.redraw()
+    end)
+  end
+  return out
 end
 
 local function begin(r, quiet)
