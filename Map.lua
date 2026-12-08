@@ -195,7 +195,7 @@ function ns.mapInfo()
 end
 
 function ns.redraw()
-  if layer and WorldMapFrame:IsShown() then P:RefreshAllData() end
+  if layer and WorldMapFrame:IsShown() then P:RefreshAllData() else ns.chainLines() end
   if ns.redrawMinimap then ns.redrawMinimap() end
 end
 
