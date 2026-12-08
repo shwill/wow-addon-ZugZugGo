@@ -23,7 +23,6 @@ local SWIM = 7 / 4.72
 local FREE, LONG = 60, 5
 local ROAD = 0.8
 local DANGER, ABOVE = 2, 5
-local AHEAD = ROAD < 1 and ROAD or 1
 local K = 262144
 
 function ns.graph(ui)
@@ -94,7 +93,9 @@ function ns.astar(g, s, t)
     return x, Y[i], Z[i]
   end
   local tx, ty = at(t)
-  local off = ns.danger(g) and DANGER or 1
+  local danger = ns.danger(g)
+  local off, road = danger and DANGER or 1, danger and ROAD or 1
+  local lead = road < 1 and road or 1
   local dist, prev, done, sw = { [s] = 0 }, {}, {}, {}
   local hk, hv, hn = { 0 }, { s }, 1
   local function relax(u, v, nd, wet)
@@ -103,7 +104,7 @@ function ns.astar(g, s, t)
       local vx, vy = at(v)
       dist[v], prev[v], sw[v] = nd, u, wet
       hn = hn + 1
-      hk[hn], hv[hn] = nd + sqrt((vx - tx) ^ 2 + (vy - ty) ^ 2) * AHEAD, v
+      hk[hn], hv[hn] = nd + sqrt((vx - tx) ^ 2 + (vy - ty) ^ 2) * lead, v
       local c = hn
       while c > 1 do
         local p = floor(c / 2)
@@ -151,7 +152,7 @@ function ns.astar(g, s, t)
             local far = d - (was < FREE and FREE - was or 0)
             relax(u, v, du + (d + (far > 0 and far * (LONG - 1) or 0)) * SWIM * off, was + d)
           else
-            relax(u, v, du + d * (R[u * K + v] and ROAD or off))
+            relax(u, v, du + d * (R[u * K + v] and road or off))
           end
         end
       end
