@@ -69,6 +69,7 @@ Graph.lua
 Draw.lua
 Nav.lua
 Way.lua
+Track.lua
 UI.lua
 Travel.lua
 Ship.lua

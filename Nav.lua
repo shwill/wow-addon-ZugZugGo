@@ -3,9 +3,9 @@ local L = ns.L
 
 local ARRIVE, PASS, OFF, EPS, LOOK = 10, 25, 40, 6, 200
 local sqrt = math.sqrt
-local route, ticker, trail, own
+local route, ticker, trail
 local lastPlan, gen = 0, 0
-local lastErr, dropped
+local lastErr
 
 local function d2(ax, ay, bx, by) return sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) end
 
@@ -124,52 +124,6 @@ local function logStep(px, py)
   w[n + 2] = math.floor(py * 10 + 0.5) / 10
 end
 
-local function camera() return ns.char.mode ~= "char" end
-
-local function mapPos(r, x, y)
-  local cu, cv = ns.toCont(r.g.rect, x, y)
-  local l, rr, t, b = C_Map.GetMapRectOnMap(r.g.ui, r.g.cont)
-  if l and rr ~= l and b ~= t then
-    local u, v = (cu - l) / (rr - l), (cv - t) / (b - t)
-    if u >= 0 and u <= 1 and v >= 0 and v <= 1 then return r.g.ui, u, v end
-  end
-  return r.g.cont, cu, cv
-end
-
-local function forget()
-  own = nil
-  ns.char.own = nil
-end
-
-local function clearBend()
-  own = own or ns.char.own
-  if own then
-    own = nil
-    ns.char.own = nil
-    dropped = C_Map.HasUserWaypoint() or nil
-    C_Map.ClearUserWaypoint()
-  end
-end
-
-local function setBend()
-  if not route or not camera() or ns.char.origin then return clearBend() end
-  local p = route.pts[route.i]
-  local m, u, v = mapPos(route, p[1], p[2])
-  if own and own.i == route.i and own.m == m then return end
-  if not C_Map.CanSetUserWaypointOnMap(m) then return end
-  own = { m = m, u = u, v = v, i = route.i }
-  ns.char.own = own
-  C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(m, u, v))
-  C_SuperTrack.SetSuperTrackedUserWaypoint(true)
-end
-
-local function isOwn(wp)
-  own = own or ns.char.own
-  if not own or not wp then return false end
-  local u, v = wp.position.x, wp.position.y
-  return wp.uiMapID == own.m and math.abs(u - own.u) < 1e-3 and math.abs(v - own.v) < 1e-3
-end
-
 local function ahead(p, i, px, py)
   local best, at = segDist(px, py, p[i - 1][1], p[i - 1][2], p[i][1], p[i][2]) + 0.01, nil
   local run = d2(px, py, p[i][1], p[i][2])
@@ -236,10 +190,6 @@ local function tick()
     return
   end
   route.i = i
-  if camera() then
-    if not C_Map.HasUserWaypoint() then forget() end
-    setBend()
-  end
   if i ~= route.di or px ~= route.dx or py ~= route.dy then
     route.di, route.dx, route.dy = i, px, py
     ns.redraw()
@@ -333,8 +283,6 @@ local function begin(r, quiet)
   route = r
   lastErr = nil
   ns.char.dest = r.dest
-  forget()
-  setBend()
   startTrail(r)
   if not quiet then
     local t = r.total
@@ -400,8 +348,6 @@ function ns.nextLeg()
     r.ui, r.g, r.pts, r.leg, r.after, r.afterSec = leg.key, ns.graphs[leg.key], pts, n, leg.after, leg.afterSec
     r.i, r.flat = 2, flatten(pts)
     if trail then trail.plans[#trail.plans + 1] = r.flat end
-    forget()
-    setBend()
     ns.redraw()
     ns.showArrow(not ns.char.origin)
   end)
@@ -432,12 +378,14 @@ function ns.plan(quiet, dest, auto)
   end
   local px, py, cont = ns.here()
   if not dest then
-    local wp = C_Map.GetUserWaypoint()
-    if wp and not isOwn(wp) then
+    dest = ns.stops()[1] or route and route.dest
+    if not dest and C_Map.HasUserWaypoint() then
       dest = ns.pinDest()
-      if dest then ns.setStops({ dest }, true) end
+      if dest then
+        dest.pin = true
+        ns.setStops({ dest }, true)
+      end
     end
-    dest = dest or ns.stops()[1] or route and route.dest
   end
   if not dest then
     if not quiet then ns.print(L["Set a pin on the map first (Ctrl-click)."]) end
@@ -445,6 +393,10 @@ function ns.plan(quiet, dest, auto)
   end
   if not px then return fail(L["Your position is not known here."]) end
   local dx, dy = dest[1], dest[2]
+  if cont == dest[3] and not ns.char.origin and d2(px, py, dx, dy) <= ARRIVE then
+    endTrail("arrived")
+    return ns.arrived(dest)
+  end
   local ui, raw, known, both = graphFor(px, py, cont, dest)
   local sk, dk = ns.keyAt(startMap(), px, py, cont), ns.keyAt(dest.map, dx, dy, dest[3])
   if not ui then return fail(format(L["No way graph here. Known: %s."], known)) end
@@ -501,11 +453,13 @@ function ns.stop(silent, keep)
     endTrail("stopped")
     ns.print(L["Route stopped."])
   end
-  if not keep then ns.setStops({}, true) end
+  if not keep then
+    ns.setStops({}, true)
+    ns.dropPin()
+  end
   gen = gen + 1
   route = nil
   ns.char.dest = nil
-  clearBend()
   if ticker then ticker:Cancel() ticker = nil end
   ns.redraw()
   ns.showArrow(false)
@@ -528,9 +482,6 @@ end
 
 function ns.setMode(m)
   ns.char.mode = m
-  if route then
-    if m == "char" then clearBend() else forget() setBend() end
-  end
 end
 
 function ns.debug()
@@ -555,28 +506,6 @@ function ns.debug()
   ns.print("map", ns.mapInfo(), "mode", ns.char.mode or "camera", "arrow", ns.arrowInfo(), "nav", tostring(C_Navigation.HasValidScreenPosition()),
     "clamped", tostring(C_Navigation.WasClampedToScreen()), "zoom", tostring(GetCameraZoom()), "fov", tostring(GetCVar("cameraFov")))
 end
-
-ns.on("USER_WAYPOINT_UPDATED", function()
-  local wp = C_Map.GetUserWaypoint()
-  if wp then
-    dropped = nil
-    if isOwn(wp) then return end
-    forget()
-    local d = ns.pinDest()
-    if d then ns.setStops({ d }) end
-  else
-    local ours = dropped
-    dropped = nil
-    if not route or ours then return end
-    if own then
-      local p = route.pts[route.i]
-      forget()
-      if route.px and d2(route.px, route.py, p[1], p[2]) < 30 then return end
-    end
-    endTrail("pin removed")
-    ns.stop(true)
-  end
-end)
 
 ns.on("PLAYER_ENTERING_WORLD", function()
   if route then return end

@@ -10,6 +10,7 @@ local DEPTH, SIDES = 10, 7
 local atan2, pi, sin, cos, tan, sqrt, abs, rad = math.atan2, math.pi, math.sin, math.cos, math.tan, math.sqrt, math.abs, math.rad
 local EYE = 1.8
 local psi, phi = 0, rad(30)
+local ga, gb = 0, rad(30)
 local shown, tilt = nil, pi / 2
 
 local function save()
@@ -67,7 +68,7 @@ local function project(d, a, b, zoom, F)
 end
 
 local function solve(d, xs, ys, zoom, F)
-  local a, b = psi, phi
+  local a, b = ga, gb
   local function err(a1, b1)
     local px, py = project(d, a1, b1, zoom, F)
     if not px then return end
@@ -105,6 +106,12 @@ end
 
 local function fromCamera(r, px, py)
   if not (C_Navigation and C_Navigation.GetFrame) then return end
+  local tx, ty = ns.anchor(r.g.cont)
+  if not tx then return end
+  local d = sqrt((tx - px) ^ 2 + (ty - py) ^ 2)
+  if d < 5 then return end
+  local t = r.pts[r.i]
+  local turn = atan2(ty - py, tx - px) - atan2(t[2] - py, t[1] - px)
   local nav = C_Navigation.GetFrame()
   if not nav or not C_Navigation.HasValidScreenPosition() then return end
   local us = UIParent:GetEffectiveScale()
@@ -116,17 +123,16 @@ local function fromCamera(r, px, py)
   local W = WorldFrame:GetWidth() * ws
   local xs, ys = nx * ns_ - wx * ws, ny * ns_ - wy * ws
   if C_Navigation.WasClampedToScreen() then
-    psi = atan2(xs, ys)
+    psi = atan2(xs, ys) + turn
     return true
   end
-  local t = r.pts[r.i]
-  local d = sqrt((t[1] - px) ^ 2 + (t[2] - py) ^ 2)
   local hfov = rad(tonumber(GetCVar("cameraFov")) or 90)
   local F = (W / 2) / tan(hfov / 2)
   local zoom = GetCameraZoom and GetCameraZoom() or 15
   local a, b = solve(d, xs, ys, zoom, F)
   if not a then return end
-  psi, phi = a, b
+  ga, gb = a, b
+  psi, phi = a + turn, b
   return true
 end
 

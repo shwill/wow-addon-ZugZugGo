@@ -73,6 +73,7 @@ function ns.arrived(dest)
   end
   fire("StopReached", done, #rest)
   ns.setStops(rest, false, done)
+  if done.pin then ns.dropPin() end
 end
 
 local function walkable(s)
@@ -101,6 +102,7 @@ function ns.removeStop(s)
   for _, o in ipairs(ns.stops()) do if o ~= s then list[#list + 1] = o end end
   if not list[1] then return ns.stop(true) end
   ns.setStops(list)
+  if s.pin then ns.dropPin() end
 end
 
 local zones

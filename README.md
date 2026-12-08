@@ -1,6 +1,8 @@
 # ZugZugGo
 
-Set a pin on the world map (Ctrl-click) and ZugZugGo plans the walk there along paths you can really take: around cliffs, up the switchback to the cave, over the bridge instead of through the river. The route is drawn on the world map and the minimap, and an arrow on the screen points to the next bend, turned by the camera. The next bend is set as the game's map waypoint, so the game's own marker stands on it in the world; your destination is kept by ZugZugGo.
+Set a pin on the world map (Ctrl-click) and ZugZugGo plans the walk there along paths you can really take: around cliffs, up the switchback to the cave, over the bridge instead of through the river. The route is drawn on the world map and the minimap, and an arrow on the screen points to the next bend, turned by the camera. Your pin stays where you set it.
+
+A click on a quest in the quest tracker works like a pin: ZugZugGo leads you to where the game shows that quest. Click your pin again, or untrack the quest, and the quest route ends.
 
 ```
 ZugZugGo Route: 1843 yd, on foot 4:23, mounted 2:44.
@@ -18,7 +20,7 @@ ZugZugGo Take the flight to Freewind Post, Thousand Needles.
 ZugZugGo Arrived at Quest giver. Next: The cave (1 to go).
 ```
 
-A new map pin (Ctrl-click) replaces the chain. When you die and release your spirit, the way back to your corpse comes first; after you are back to life the chain goes on.
+A new map pin (Ctrl-click) replaces the chain. A clicked quest comes first and the chain goes on after it. When you die and release your spirit, the way back to your corpse comes first; after you are back to life the chain goes on.
 
 For a whole list, `/zug` opens a small window: paste any number of `/way` lines from a guide (with or without the `/way` in front), then **Append** adds them to the chain and **Replace chain** drops the old chain first. Lines that do not fit (unknown zone, no walkable ground there) stay in the box and are named with their line number. Below is the chain, the current waypoint in yellow; the x at the end of a line removes that waypoint, **Delete all** empties the chain.
 
@@ -50,10 +52,12 @@ Zones with a way graph: every zone of Kalimdor and the Eastern Kingdoms with the
 ## Caveats
 
 - Nothing is shown inside dungeons and raids: the game gives addons no position there.
-- Waypoints in a zone without a way graph are not taken. A waypoint in another zone stays in the chain, but the route there is only planned once you are in its zone.
+- Waypoints in a zone without a way graph are not taken.
 - On foot across zone borders, by flight path, ship and zeppelin where that is faster, also to another continent (Zephras Isle included). The Deeprun Tram and portals are not used.
 - Dock timer: the round trips are known, but not where in its round a ship is. ZugZugGo learns that the first time you ride it (it sees you leave the dock with it) and keeps it; until then the timer says so and the plan counts half a round trip of waiting. Times for the Riverglades and Zephras Isle lines may be up to about 25 s off.
 - Flight paths count only after you have opened the flight map at a flight master once (that is when the game tells addons which ones you know). Flight times start as estimates; every flight you take is timed and the measured time is used from then on.
+- Quests: only those the game itself shows a place for. Quests without one (many dungeon quests) give no route, and a quest the game starts tracking on its own when you accept it does not start one either: click it.
+- The arrow turns with the camera as long as the game's marker for your pin or quest is on the screen; otherwise it goes by the direction your character faces.
 - Not in the graph: jumping down, swimming in deep water, doors and other moving objects, hostile mobs.
 
 ## For other addons
