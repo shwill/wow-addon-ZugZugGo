@@ -18,13 +18,13 @@ local function number(k, x, y, s)
   fs:Show()
 end
 
-local function numbers(from)
-  for k = from, #nums do nums[k]:Hide() end
+local function numbers()
+  for _, fs in pairs(nums) do fs:Hide() end
 end
 
 function P:RemoveAllData()
   if paint then paint:begin() paint:finish() end
-  numbers(1)
+  numbers()
 end
 
 local rects = {}
@@ -42,7 +42,7 @@ function P:RefreshAllData()
   P.why = "no layer"
   if not layer then return end
   paint:begin()
-  numbers(1)
+  numbers()
   local r = ns.route()
   local map = self:GetMap()
   local m = map:GetMapID()
