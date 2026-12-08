@@ -46,4 +46,36 @@ function ns.offCourse(id, x, y, cont)
   return best
 end
 
+function ns.shipLine(id, i, j)
+  local s = ships()[id]
+  local c = s.course
+  local n = #c / 3
+  local function at(st)
+    local hx, hy, hc = ns.hub(s.stops[st].hub)
+    local best, bd
+    for k = 0, n - 1 do
+      if contOfMap(c[k * 3 + 1]) == hc then
+        local d = (c[k * 3 + 2] - hx) ^ 2 + (c[k * 3 + 3] - hy) ^ 2
+        if not bd or d < bd then best, bd = k, d end
+      end
+    end
+    return best
+  end
+  local a, b = at(i), at(j)
+  if not a or not b or a == b then return end
+  local parts, k = {}, a
+  while true do
+    local cont = contOfMap(c[k * 3 + 1])
+    local p = parts[#parts]
+    if not p or p.cont ~= cont then
+      p = { cont = cont, pts = {} }
+      parts[#parts + 1] = p
+    end
+    p.pts[#p.pts + 1] = { c[k * 3 + 2], c[k * 3 + 3] }
+    if k == b then break end
+    k = (k + 1) % n
+  end
+  return parts
+end
+
 ns.on("PLAYER_LOGIN", function() ns.db.ships = nil end)

@@ -7,6 +7,17 @@ function P:RemoveAllData()
   if paint then paint:begin() paint:finish() end
 end
 
+local rects = {}
+local function rectOf(c)
+  if rects[c] == nil then
+    rects[c] = false
+    for _, g in pairs(ns.graphs) do
+      if g.cont == c then rects[c] = g.rect break end
+    end
+  end
+  return rects[c]
+end
+
 function P:RefreshAllData()
   P.why = "no layer"
   if not layer then return end
@@ -25,59 +36,101 @@ function P:RefreshAllData()
   end
   P.why = "no route or map"
   if not r or not m then return paint:finish() end
-  local cont = r.g.cont
-  local l, rr, t, b = 0, 1, 0, 1
-  if m ~= cont then
-    l, rr, t, b = C_Map.GetMapRectOnMap(m, cont)
-    P.why = "no rect of " .. m
-    if not l or rr == l or b == t then return paint:finish() end
-  end
   local canvas = map:GetCanvas()
   local lm = map.GetPinFrameLevelsManager and map:GetPinFrameLevelsManager()
   layer:SetFrameLevel((lm and lm:GetValidFrameLevel("PIN_FRAME_LEVEL_MAP_EXPLORATION") or 2002) + 10)
   local w, h = canvas:GetSize()
   local s = 1 / map:GetCanvasScale()
-  local function at(x, y, g)
-    local u, v = ns.toCont((g or r.g).rect, x, y)
-    return (u - l) / (rr - l) * w, -(v - t) / (b - t) * h
-  end
-  local list = ns.ahead(r)
-  local px, py = at(list[1][1], list[1][2])
-  for k = 2, #list do
-    local x, y = at(list[k][1], list[k][2])
-    paint:line(px, py, x, y, 3 * s)
-    px, py = x, y
-  end
-  local ex, ey = r.i <= #r.pts and px, py
-  for n, L in pairs(r.later or {}) do
-    if (n > r.leg or n == r.leg and L.kind) and L.g.cont == cont then
-      if not L.kind and L.from ~= L.pts then L.from, L.curve = L.pts, ns.curve(L.pts) end
-      local p = L.curve or L.pts
-      local ax, ay = at(p[1][1], p[1][2], L.g)
-      local c = L.kind and { { ax, ay } }
-      for k = 2, #p do
-        local x, y = at(p[k][1], p[k][2], L.g)
-        if c then c[k] = { x, y } else paint:line(ax, ay, x, y, 3 * s) end
-        ax, ay = x, y
+  local on = {}
+  local function proj(c)
+    local f = on[c]
+    if f ~= nil then return f end
+    f = false
+    local rect = rectOf(c)
+    local l, rr, t, b, up = 0, 1, 0, 1, nil
+    if rect and m ~= c then
+      if ns.contOf(m) == c then
+        l, rr, t, b = C_Map.GetMapRectOnMap(m, c)
+      else
+        l, rr, t, b = C_Map.GetMapRectOnMap(c, m)
+        up = true
       end
-      if c then paint:dashed(c, 3 * s, L.kind) end
-      if n == #r.legs then ex, ey = ax, ay end
+    end
+    if rect and l and rr ~= l and b ~= t then
+      f = function(x, y)
+        local u, v = ns.toCont(rect, x, y)
+        if up then
+          u, v = l + u * (rr - l), t + v * (b - t)
+        else
+          u, v = (u - l) / (rr - l), (v - t) / (b - t)
+        end
+        return u * w, -v * h
+      end
+    end
+    on[c] = f
+    return f
+  end
+  local drawn = 0
+  local at = proj(r.g.cont)
+  local list = ns.ahead(r)
+  if at then
+    local px, py = at(list[1][1], list[1][2])
+    for k = 2, #list do
+      local x, y = at(list[k][1], list[k][2])
+      paint:line(px, py, x, y, 3 * s)
+      px, py = x, y
+    end
+    drawn = drawn + 1
+  end
+  for n, L in pairs(r.later or {}) do
+    if L.kind and n >= r.leg then
+      local c = {}
+      for _, part in ipairs(L.parts) do
+        local f = proj(part.cont)
+        for _, p in ipairs(f and part.pts or {}) do
+          local x, y = f(p[1], p[2])
+          c[#c + 1] = { x, y }
+        end
+      end
+      if c[2] then
+        paint:dashed(c, 3 * s, L.kind)
+        drawn = drawn + 1
+      end
+    elseif not L.kind and n > r.leg then
+      local f = proj(L.g.cont)
+      if f then
+        if L.from ~= L.pts then L.from, L.curve = L.pts, ns.curve(L.pts) end
+        local p = L.curve
+        local ax, ay = f(p[1][1], p[1][2])
+        for k = 2, #p do
+          local x, y = f(p[k][1], p[k][2])
+          paint:line(ax, ay, x, y, 3 * s)
+          ax, ay = x, y
+        end
+        drawn = drawn + 1
+      end
     end
   end
-  if ex then paint:dot(ex, ey, 14 * s) end
+  local d = r.dest
+  local f = d and proj(d[3])
+  if f then
+    local x, y = f(d[1], d[2])
+    paint:dot(x, y, 14 * s)
+  end
   local st = ns.stops()
   for k = 2, #st do
-    if st[k][3] == cont then
-      local x, y = at(st[k][1], st[k][2])
+    f = proj(st[k][3])
+    if f then
+      local x, y = f(st[k][1], st[k][2])
       paint:dot(x, y, 10 * s)
     end
   end
-  if ns.char.origin then
+  if ns.char.origin and at then
     local ox, oy = at(list[1][1], list[1][2])
     paint:dot(ox, oy, 12 * s)
   end
   paint:finish()
-  P.why = format("drawn on %d", m)
+  P.why = format("%d parts drawn on %d", drawn, m)
 end
 
 function P:OnMapChanged() self:RefreshAllData() end

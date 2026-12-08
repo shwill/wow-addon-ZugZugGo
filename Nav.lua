@@ -292,13 +292,15 @@ local function preview(r)
       if leg.key == "fly" or leg.key == "sail" then
         local ax, ay, ac = ns.hub(r.legs[n - 1].hub)
         local bx, by, bc = ns.hub(leg.hub)
-        local g
-        for _, o in pairs(ns.graphs) do if o.cont == ac then g = o break end end
-        if g and ac == bc then
+        local parts = leg.key == "sail" and ns.shipLine(leg.ship[1], leg.ship[2], leg.ship[3])
+        if not parts and ac == bc then
           local line = leg.key == "fly" and ns.flightLine(r.legs[n - 1].hub, leg.taxi)
           local z = line and line[#line]
           if not z or d2(line[1][1], line[1][2], ax, ay) > 150 or d2(z[1], z[2], bx, by) > 150 then line = { { ax, ay }, { bx, by } } end
-          r.later[n] = { g = g, pts = line, kind = leg.key }
+          parts = { { cont = ac, pts = line } }
+        end
+        if parts then
+          r.later[n] = { kind = leg.key, parts = parts }
           r.rev = (r.rev or 0) + 1
           ns.redraw()
         end
