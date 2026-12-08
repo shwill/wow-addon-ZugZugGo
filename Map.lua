@@ -20,13 +20,13 @@ local function number(k, x, y, s)
     local c = ns.LINE.pin
     fill:SetVertexColor(c[1], c[2], c[3])
     f.text = f:CreateFontString(nil, "OVERLAY")
-    f.text:SetFont("Fonts\\ARIALN.TTF", 12, "")
+    f.text:SetFont("Fonts\\ARIALN.TTF", 11, "")
     f.text:SetTextColor(0.08, 0.07, 0.06)
     f.text:SetPoint("CENTER", k == 1 and -1 or 0, 0)
     f.text:SetText(k)
     nums[k] = f
   end
-  local size = k == 1 and 25 or 22
+  local size = k == 1 and 21 or 19
   f:SetSize(size, size)
   f:ClearAllPoints()
   f:SetPoint("CENTER", tags, "TOPLEFT", x / s, y / s)
