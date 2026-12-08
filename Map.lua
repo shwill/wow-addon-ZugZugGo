@@ -60,7 +60,7 @@ function P:RefreshAllData()
         if c then c[k] = { x, y } else paint:line(ax, ay, x, y, 3 * s) end
         ax, ay = x, y
       end
-      if c then paint:dashed(c, 3 * s, L.kind, function(qx, qy) return qx >= 0 and qx <= w and qy <= 0 and qy >= -h end) end
+      if c then paint:dashed(c, 3 * s, L.kind) end
       if n == #r.legs then ex, ey = ax, ay end
     end
   end

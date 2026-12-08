@@ -14,6 +14,7 @@ ns.LINE = {
 
 local P = {}
 P.__index = P
+local MOSTDASH = 400
 
 function ns.painter(parent, anchor)
   return setmetatable({ parent = parent, anchor = anchor or "TOPLEFT", lines = {}, dots = {}, nl = 0, nd = 0 }, P)
@@ -72,14 +73,15 @@ function P:line(x1, y1, x2, y2, w, c, part)
   if part == "top" then l.jt:Hide() else joint(self, l.jt, x1, y1, w, c, 1) end
 end
 
-function P:dashed(p, w, kind, inside)
+function P:dashed(p, w, kind)
   local total = 0
   for k = 2, #p do total = total + math.sqrt((p[k][1] - p[k - 1][1]) ^ 2 + (p[k][2] - p[k - 1][2]) ^ 2) end
   local c = ns.LINE[kind] or ns.LINE.walk
-  local dash, step = w * 2.2, w * 3.3
-  if kind == "sail" then dash, step = 0, w * 1.9 end
-  step = math.max(step, total / 150)
-  local q = step / 2
+  local dots = kind == "sail"
+  local step = 2 ^ math.floor(math.log(w * (dots and 2.4 or 4.2)) / math.log(2) + 0.5)
+  while total / step > MOSTDASH do step = step * 2 end
+  local dash = dots and 0 or math.min(w * 2.2, step * 0.7)
+  local q = step
   for k = 2, #p do
     local x1, y1, x2, y2 = p[k - 1][1], p[k - 1][2], p[k][1], p[k][2]
     local d = math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
@@ -88,9 +90,7 @@ function P:dashed(p, w, kind, inside)
       while q <= d do
         local a, b = math.max(0, q - dash / 2) / d, math.min(d, q + dash / 2) / d
         local ax, ay, bx, by = x1 + (x2 - x1) * a, y1 + (y2 - y1) * a, x1 + (x2 - x1) * b, y1 + (y2 - y1) * b
-        if not inside or inside(ax, ay) then
-          if dash > 0 then self:line(ax, ay, bx, by, w, c, "top") else self:dot(ax, ay, w, c, "disc") end
-        end
+        if dots then self:dot(ax, ay, w, c, "disc") else self:line(ax, ay, bx, by, w, c, "top") end
         q = q + step
       end
       q = q - d
