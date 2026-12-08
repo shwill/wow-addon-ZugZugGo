@@ -1,10 +1,30 @@
 local _, ns = ...
 
 local P = CreateFromMixins(MapCanvasDataProviderMixin)
-local layer, paint
+local layer, paint, tags
+local nums = {}
+
+local function number(k, x, y, s)
+  local fs = nums[k]
+  if not fs then
+    fs = tags:CreateFontString(nil, "OVERLAY")
+    fs:SetFont(STANDARD_TEXT_FONT, 11, "")
+    fs:SetTextColor(0.08, 0.07, 0.06)
+    nums[k] = fs
+  end
+  fs:SetText(k)
+  fs:ClearAllPoints()
+  fs:SetPoint("CENTER", tags, "TOPLEFT", x / s, y / s)
+  fs:Show()
+end
+
+local function numbers(from)
+  for k = from, #nums do nums[k]:Hide() end
+end
 
 function P:RemoveAllData()
   if paint then paint:begin() paint:finish() end
+  numbers(1)
 end
 
 local rects = {}
@@ -22,6 +42,7 @@ function P:RefreshAllData()
   P.why = "no layer"
   if not layer then return end
   paint:begin()
+  numbers(1)
   local r = ns.route()
   local map = self:GetMap()
   local m = map:GetMapID()
@@ -121,11 +142,17 @@ function P:RefreshAllData()
     paint:dot(x, y, 14 * s)
   end
   local st = ns.stops()
-  for k = 2, #st do
+  local many = #st > 1 and #st < 100
+  tags:SetScale(s)
+  for k = 1, #st do
     f = proj(st[k][3])
     if f then
       local x, y = f(st[k][1], st[k][2])
-      paint:dot(x, y, 10 * s)
+      if k > 1 then paint:dot(x, y, (many and 15 or 10) * s) end
+      if many then
+        if k == 1 then paint:dot(x, y, 17 * s) end
+        number(k, x, y, s)
+      end
     end
   end
   if ns.char.origin and at then
@@ -145,6 +172,9 @@ local function attach()
   layer = CreateFrame("Frame", nil, WorldMapFrame:GetCanvas())
   layer:SetAllPoints()
   paint = ns.painter(layer, "TOPLEFT")
+  tags = CreateFrame("Frame", nil, layer)
+  tags:SetSize(1, 1)
+  tags:SetPoint("TOPLEFT")
   WorldMapFrame:AddDataProvider(P)
 end
 
