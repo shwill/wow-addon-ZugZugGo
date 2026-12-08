@@ -172,9 +172,8 @@ function ns.flightLine(hub, to)
   end
 end
 
-function ns.flightTime(from, to, yards)
-  local t = ns.db.flights and ns.db.flights[from .. ":" .. to]
-  return t or yards / FLY_SPEED + OVERHEAD
+function ns.flightTime(yards, hop)
+  return yards / FLY_SPEED + (hop and 0 or OVERHEAD)
 end
 
 local function usable(id)
@@ -209,10 +208,6 @@ end
 function ns.transitBound(px, py, dx, dy, cont)
   if not load() then return math.huge end
   local v, air = ns.speed(), ns.canFly()
-  local quick = math.huge
-  for _, t in pairs(ns.db.flights or {}) do
-    if t < quick then quick = t end
-  end
   local near = {}
   for _, s in ipairs(transit()) do
     if s[3] == cont and (not s[5] or air and usable(s[5])) then near[#near + 1] = s end
@@ -224,7 +219,7 @@ function ns.transitBound(px, py, dx, dy, cont)
       for _, b in ipairs(near) do
         if b[4] ~= a[4] then
           local t = da + sqrt((dx - b[1]) ^ 2 + (dy - b[2]) ^ 2) / v
-          if a[5] and b[5] then t = t + math.min(quick, sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) / FLY_SPEED + OVERHEAD) end
+          if a[5] and b[5] then t = t + sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) / FLY_SPEED + OVERHEAD end
           if t < best then best = t end
         end
       end
@@ -276,7 +271,7 @@ function ns.chain(sk, px, py, dk, dx, dy, limit)
     end
     for _, e in ipairs(air[u] or {}) do
       if usable(e[3]) and usable(e[4]) then
-        local w, nd = e[1], du + ns.flightTime(e[3], e[4], e[2])
+        local w, nd = e[1], du + ns.flightTime(e[2], via[u] == "fly")
         if not done[w] and (not dist[w] or nd < dist[w]) then
           dist[w], yd[w], prev[w], via[w], taxi[w], ship[w] = nd, yd[u], u, "fly", e[4], nil
         end
@@ -328,42 +323,19 @@ function ns.taxiName(id)
   return GetLocale() == "deDE" and t.nameDE or t.name
 end
 
-local mapCont
-local function nearestTaxi(x, y, cont)
-  if not mapCont then
-    mapCont = {}
-    for _, g in pairs(ns.graphs) do mapCont[g.map] = g.cont end
-  end
-  if not load() then return end
-  local best, bd
-  for id, t in pairs(ZugZugGoTransit.taxi) do
-    if mapCont[t.map] == cont then
-      local h = hubs[t.hub]
-      local d = (h[1] - x) ^ 2 + (h[2] - y) ^ 2
-      if not bd or d < bd then best, bd = id, d end
-    end
-  end
-  if bd and bd < 100 * 100 then return best end
-end
-
 local flight
 C_Timer.NewTicker(0.5, function()
   if not ns.db then return end
   local up = UnitOnTaxi("player")
   if up and not flight then
-    local x, y, c = ns.playerHere()
-    flight = { t = GetTime(), from = ns.lastTaxi or (x and nearestTaxi(x, y, c)) }
+    flight = true
   elseif not up and flight then
-    local x, y, c = ns.playerHere()
-    local to = x and nearestTaxi(x, y, c)
-    if flight.from and to and to ~= flight.from then
-      ns.db.flights = ns.db.flights or {}
-      ns.db.flights[flight.from .. ":" .. to] = math.floor(GetTime() - flight.t + 0.5)
-    end
-    flight, ns.lastTaxi = nil, nil
+    flight = nil
     if ns.landed then ns.landed() end
   end
 end)
+
+ns.on("PLAYER_LOGIN", function() ns.db.flights = nil end)
 
 ns.on("TAXIMAP_OPENED", function()
   local m = GetTaxiMapID and GetTaxiMapID()
@@ -371,7 +343,6 @@ ns.on("TAXIMAP_OPENED", function()
   ns.char.taxi = ns.char.taxi or {}
   for _, n in ipairs(list) do
     if n.state == Enum.FlightPathState.Current or n.state == Enum.FlightPathState.Reachable then ns.char.taxi[n.nodeID] = true end
-    if n.state == Enum.FlightPathState.Current then ns.lastTaxi = n.nodeID end
   end
 end)
 

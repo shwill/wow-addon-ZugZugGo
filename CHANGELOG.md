@@ -20,6 +20,7 @@ Working list, one line per change as it is built; condensed into the version's s
 - Swimming off the route now gives a new route, as on land
 - The route no longer cuts corners at walls and rocks: bends are kept where the straight line would leave the walkable ground by more than half a yard
 - A pin on a spot you cannot reach counts as reached once you are within 40 yards and have not come closer for ten seconds
+- Flight times come from the length of the line the taxi flies and are no longer timed on each flight; a flight over several stops counts the start and landing once
 - A plan that starts within ten yards of the destination counts as arrived
 
 ## v1.1.0
