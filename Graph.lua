@@ -62,6 +62,25 @@ function ns.part(g, i)
   return B[byte(g.N, i * 10 + 10)]
 end
 
+function ns.group(g, i)
+  local j = g.j
+  if not j then
+    j = {}
+    g.j = j
+    for a, list in pairs(g.x) do
+      for _, e in ipairs(list) do
+        local pa, pb = ns.part(g, a), ns.part(g, e[1])
+        while j[pa] do pa = j[pa] end
+        while j[pb] do pb = j[pb] end
+        if pa ~= pb then j[pb] = pa end
+      end
+    end
+  end
+  local p = ns.part(g, i)
+  while j[p] do p = j[p] end
+  return p
+end
+
 function ns.near(g, x, y, r)
   local out = {}
   local N = g.N

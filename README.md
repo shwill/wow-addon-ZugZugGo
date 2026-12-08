@@ -43,7 +43,7 @@ Zones with a way graph: every zone of Kalimdor and the Eastern Kingdoms with the
 | `/zug help` | the three steps of the first route again (shown on its own at the first login) |
 | `/zug way ...` | the same as `/way`, also with TomTom installed |
 | `/zug stop` | stop the route (or Ctrl-right-click the arrow; Cmd-right-click works too on a Mac) |
-| `/zug log` | trail logging on or off (default on: planned route and the way you walked are kept in the saved variables, for finding errors in the graph) |
+| `/zug log` | trail logging on or off (default off; when on, the planned route and the way you walked are kept in the saved variables, for finding errors in the graph) |
 | `/zug cam` | arrow follows the camera (default) or your character |
 | `/zug from` | test start: route from the current pin instead of from you; set a second pin as the destination (`/zug from off` ends it) |
 | `/zug arrow` | put the arrow back to its place at the top (drag it to move it) |

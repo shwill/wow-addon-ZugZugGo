@@ -101,7 +101,7 @@ local function endTrail(result)
 end
 
 local function startTrail(r)
-  if not ns.db.log then return end
+  if not ns.db.trail then return end
   if trail and trail.dest[1] == r.dest[1] and trail.dest[2] == r.dest[2] then
     trail.replans = trail.replans + 1
     trail.plans[#trail.plans + 1] = r.flat
@@ -208,12 +208,12 @@ local function walk(ui, px, py, dx, dy, tnode, snode)
     local to = tnode and { { tnode, 0 } } or ns.near(g, dx, dy, rt)
     local goal = {}
     for _, tb in ipairs(to) do
-      local p = ns.part(g, tb[1])
-      if p < 63 and not goal[p] then goal[p] = tb end
+      local p = ns.group(g, tb[1])
+      if ns.part(g, tb[1]) < 63 and not goal[p] then goal[p] = tb end
     end
     local s, t, best
     for _, fa in ipairs(from) do
-      local tb = goal[ns.part(g, fa[1])]
+      local tb = goal[ns.group(g, fa[1])]
       if tb and (not best or fa[2] + tb[2] < best) then s, t, best = fa[1], tb[1], fa[2] + tb[2] end
     end
     return s, t, #from > 0, #to > 0

@@ -137,14 +137,18 @@ local function showList()
   end
 end
 
-local function parse(msg)
-  msg = msg:gsub("(%d),(%d)", "%1.%2"):gsub(",", " ")
-  local t = {}
+local function split(msg)
+  local t, at = {}, nil
   for w in msg:gmatch("%S+") do t[#t + 1] = w end
-  local at
   for k = 1, #t - 1 do
     if tonumber(t[k]) and tonumber(t[k + 1]) then at = k break end
   end
+  return t, at
+end
+
+local function parse(msg)
+  local t, at = split((msg:gsub("(%d),(%d)", "%1.%2"):gsub(",", " ")))
+  if not at then t, at = split((msg:gsub(",", " "))) end
   if not at then return nil, L["No coordinates."] end
   local m
   if at > 1 then

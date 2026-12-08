@@ -50,7 +50,7 @@ function P:RefreshAllData()
   end
   local ex, ey = r.i <= #r.pts and px, py
   for n, L in pairs(r.later or {}) do
-    if n > r.leg and L.g.cont == cont then
+    if (n > r.leg or n == r.leg and L.kind) and L.g.cont == cont then
       if not L.kind and L.from ~= L.pts then L.from, L.curve = L.pts, ns.curve(L.pts) end
       local p = L.curve or L.pts
       local ax, ay = at(p[1][1], p[1][2], L.g)

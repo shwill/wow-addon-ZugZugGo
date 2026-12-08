@@ -95,7 +95,7 @@ ns.on("ADDON_LOADED", function(name)
   if name ~= ADDON then return end
   ZugZugGoDB = ZugZugGoDB or {}
   ZugZugGoDB.trails = ZugZugGoDB.trails or {}
-  if ZugZugGoDB.log == nil then ZugZugGoDB.log = true end
+  ZugZugGoDB.log = nil
   ZugZugGoCharDB = ZugZugGoCharDB or {}
   ns.db, ns.char = ZugZugGoDB, ZugZugGoCharDB
 end)
@@ -114,8 +114,8 @@ SlashCmdList.ZUGZUGGO = function(msg)
   if cmd == "stop" then
     ns.stop()
   elseif cmd == "log" then
-    ns.db.log = not ns.db.log
-    ns.print(format(L["Trail logging %s."], ns.db.log and L["on"] or L["off"]))
+    ns.db.trail = not ns.db.trail
+    ns.print(format(L["Trail logging %s."], ns.db.trail and L["on"] or L["off"]))
   elseif cmd == "debug" then
     ns.debug()
   elseif cmd == "from" then
