@@ -69,7 +69,7 @@ local function questSpot(id)
   end
 end
 
-local function sync(click)
+local function sync(click, idle)
   local id = C_SuperTrack.IsSuperTrackingQuest() and C_SuperTrack.GetSuperTrackedQuestID() or 0
   local d = id ~= 0 and questSpot(id) or nil
   spot = d
@@ -77,7 +77,8 @@ local function sync(click)
   local cur = find("quest")
   if d then
     if cur and cur.quest == id and close(cur, d) then return end
-    if not (click or cur and cur.quest == id or done and done.id == id and not close(done, d)) then return end
+    local free = idle and not ns.route() and not ns.stops()[1]
+    if not (click or free or cur and cur.quest == id or done and done.id == id and not close(done, d)) then return end
     d.quest, d.title, d.from = id, C_QuestLog.GetTitleForQuestID(id), "quest"
     lead(d)
   elseif click then
@@ -125,9 +126,11 @@ end)
 ns.on("SUPER_TRACKING_CHANGED", function()
   C_Timer.After(0, function()
     local id = C_SuperTrack.GetSuperTrackedQuestID()
-    local click = GetTime() > quiet and not (auto and auto[1] == id and GetTime() - auto[2] < 1)
+    local live = GetTime() > quiet
+    local own = auto and auto[1] == id and GetTime() - auto[2] < 1
+    local click = live and not own
     if click then done = nil end
-    sync(click)
+    sync(click, live and own)
   end)
 end)
 
