@@ -1,7 +1,7 @@
 local _, ns = ...
 local L = ns.L
 
-local ARRIVE, PASS, OFF, EPS, LOOK = 10, 25, 40, 6, 200
+local ARRIVE, PASS, OFF, EPS, LOOK, SHORE = 10, 25, 40, 6, 200, 80
 local sqrt = math.sqrt
 local route, ticker, trail
 local lastPlan, gen = 0, 0
@@ -203,8 +203,13 @@ local function tick()
     route.di, route.dx, route.dy = i, px, py
     ns.redraw()
   end
-  if not IsSwimming() and not UnitOnTaxi("player") and segDist(px, py, p[i - 1][1], p[i - 1][2], p[i][1], p[i][2]) > OFF and GetTime() - lastPlan > 5 then
-    ns.plan(true, route.dest, true)
+  if not UnitOnTaxi("player") and segDist(px, py, p[i - 1][1], p[i - 1][2], p[i][1], p[i][2]) > OFF and GetTime() - lastPlan > 5 then
+    local key = IsSwimming() and (ns.keyAt(C_Map.GetBestMapForUnit("player"), px, py, route.g.cont) or route.ui)
+    if key and #ns.near(ns.graph(key), px, py, SHORE) == 0 then
+      lastPlan = GetTime()
+    else
+      ns.plan(true, route.dest, true)
+    end
   end
 end
 
