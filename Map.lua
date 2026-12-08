@@ -22,7 +22,7 @@ local function number(k, x, y, s)
     f.text = f:CreateFontString(nil, "OVERLAY")
     f.text:SetFont("Fonts\\ARIALN.TTF", 12, "")
     f.text:SetTextColor(0.08, 0.07, 0.06)
-    f.text:SetPoint("CENTER", 0, 0)
+    f.text:SetPoint("CENTER", k == 1 and -1 or 0, 0)
     f.text:SetText(k)
     nums[k] = f
   end
