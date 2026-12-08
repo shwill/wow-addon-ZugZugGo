@@ -54,15 +54,13 @@ function P:RefreshAllData()
       if not L.kind and L.from ~= L.pts then L.from, L.curve = L.pts, ns.curve(L.pts) end
       local p = L.curve or L.pts
       local ax, ay = at(p[1][1], p[1][2], L.g)
+      local c = L.kind and { { ax, ay } }
       for k = 2, #p do
         local x, y = at(p[k][1], p[k][2], L.g)
-        if L.kind then
-          paint:dashed(ax, ay, x, y, 3 * s, L.kind, function(qx, qy) return qx >= 0 and qx <= w and qy <= 0 and qy >= -h end)
-        else
-          paint:line(ax, ay, x, y, 3 * s)
-        end
+        if c then c[k] = { x, y } else paint:line(ax, ay, x, y, 3 * s) end
         ax, ay = x, y
       end
+      if c then paint:dashed(c, 3 * s, L.kind, function(qx, qy) return qx >= 0 and qx <= w and qy <= 0 and qy >= -h end) end
       if n == #r.legs then ex, ey = ax, ay end
     end
   end

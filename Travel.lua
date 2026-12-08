@@ -155,6 +155,23 @@ local function flights()
   return fly
 end
 
+local lines = {}
+function ns.flightLine(hub, to)
+  for id, t in pairs(ZugZugGoTransit.taxi) do
+    local key = t.hub == hub and id .. ":" .. to
+    local s = key and ZugZugGoFlights and ZugZugGoFlights[key]
+    if s then
+      local p = lines[key]
+      if not p then
+        p = {}
+        for x, y in s:gmatch("(-?%d+) (-?%d+)") do p[#p + 1] = { tonumber(x), tonumber(y) } end
+        lines[key] = p
+      end
+      return p
+    end
+  end
+end
+
 function ns.flightTime(from, to, yards)
   local t = ns.db.flights and ns.db.flights[from .. ":" .. to]
   return t or yards / FLY_SPEED + OVERHEAD

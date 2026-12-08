@@ -261,7 +261,10 @@ local function preview(r)
         local g
         for _, o in pairs(ns.graphs) do if o.cont == ac then g = o break end end
         if g and ac == bc then
-          r.later[n] = { g = g, pts = { { ax, ay }, { bx, by } }, kind = leg.key }
+          local line = leg.key == "fly" and ns.flightLine(r.legs[n - 1].hub, leg.taxi)
+          local z = line and line[#line]
+          if not z or d2(line[1][1], line[1][2], ax, ay) > 150 or d2(z[1], z[2], bx, by) > 150 then line = { { ax, ay }, { bx, by } } end
+          r.later[n] = { g = g, pts = line, kind = leg.key }
           ns.redraw()
         end
       else

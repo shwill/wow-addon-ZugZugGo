@@ -65,6 +65,7 @@ Data\ZephrasIsle.lua
 Data\Transit.lua
 Data\Levels.lua
 Data\Dungeons.lua
+Data\Flights.lua
 Core.lua
 Graph.lua
 Draw.lua

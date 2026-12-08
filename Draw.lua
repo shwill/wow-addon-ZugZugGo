@@ -72,19 +72,28 @@ function P:line(x1, y1, x2, y2, w, c, part)
   if part == "top" then l.jt:Hide() else joint(self, l.jt, x1, y1, w, c, 1) end
 end
 
-function P:dashed(x1, y1, x2, y2, w, kind, inside)
-  local d = math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
-  if d <= 0 then return end
+function P:dashed(p, w, kind, inside)
+  local total = 0
+  for k = 2, #p do total = total + math.sqrt((p[k][1] - p[k - 1][1]) ^ 2 + (p[k][2] - p[k - 1][2]) ^ 2) end
   local c = ns.LINE[kind] or ns.LINE.walk
   local dash, step = w * 2.2, w * 3.3
   if kind == "sail" then dash, step = 0, w * 1.9 end
-  step = math.max(step, d / 150)
-  self:line(x1, y1, x2, y2, w, c, "case")
-  for q = step / 2, d, step do
-    local a, b = math.max(0, q - dash / 2) / d, math.min(d, q + dash / 2) / d
-    local ax, ay, bx, by = x1 + (x2 - x1) * a, y1 + (y2 - y1) * a, x1 + (x2 - x1) * b, y1 + (y2 - y1) * b
-    if not inside or inside(ax, ay) then
-      if dash > 0 then self:line(ax, ay, bx, by, w, c, "top") else self:dot(ax, ay, w, c, "disc") end
+  step = math.max(step, total / 150)
+  local q = step / 2
+  for k = 2, #p do
+    local x1, y1, x2, y2 = p[k - 1][1], p[k - 1][2], p[k][1], p[k][2]
+    local d = math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
+    if d > 0 then
+      self:line(x1, y1, x2, y2, w, c, "case")
+      while q <= d do
+        local a, b = math.max(0, q - dash / 2) / d, math.min(d, q + dash / 2) / d
+        local ax, ay, bx, by = x1 + (x2 - x1) * a, y1 + (y2 - y1) * a, x1 + (x2 - x1) * b, y1 + (y2 - y1) * b
+        if not inside or inside(ax, ay) then
+          if dash > 0 then self:line(ax, ay, bx, by, w, c, "top") else self:dot(ax, ay, w, c, "disc") end
+        end
+        q = q + step
+      end
+      q = q - d
     end
   end
 end
