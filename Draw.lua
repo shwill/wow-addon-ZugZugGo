@@ -14,7 +14,7 @@ ns.LINE = {
 
 local P = {}
 P.__index = P
-local MOSTDASH = 400
+local MOSTDASH = 9
 
 function ns.painter(parent, anchor)
   return setmetatable({ parent = parent, anchor = anchor or "TOPLEFT", lines = {}, dots = {}, nl = 0, nd = 0 }, P)
@@ -76,29 +76,40 @@ end
 function P:dashed(p, w, kind)
   local total = 0
   for k = 2, #p do total = total + math.sqrt((p[k][1] - p[k - 1][1]) ^ 2 + (p[k][2] - p[k - 1][2]) ^ 2) end
+  if total <= 0 then return end
   local c = ns.LINE[kind] or ns.LINE.walk
   local dots = kind == "sail"
-  local step = 2 ^ math.floor(math.log(w * (dots and 2.4 or 4.2)) / math.log(2) + 0.5)
-  while total / step > MOSTDASH do step = step * 2 end
-  local dash = dots and 0 or w * 2.2
-  local q = step
+  local dash, space = dots and 0 or w * 2.2, w * (dots and 1.9 or 3.3)
+  local f = math.min(MOSTDASH, math.log(math.max(1, total * 2 / space)) / math.log(2))
+  local n = math.floor(f)
+  local grow = f - n
+  grow = grow * grow * (3 - 2 * grow)
+  local step = total / 2 ^ n
+  local small = math.min(step * 0.9, dash * grow)
+  local i, q = 0, 0
   for k = 2, #p do
     local x1, y1, x2, y2 = p[k - 1][1], p[k - 1][2], p[k][1], p[k][2]
     local d = math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
     if d > 0 then
       self:line(x1, y1, x2, y2, w, c, "case")
       while q <= d do
-        local a, b = math.max(0, q - dash / 2) / d, math.min(d, q + dash / 2) / d
+        local odd = i % 2 == 1
+        local len = odd and small or dash
+        local a, b = math.max(0, q - len / 2) / d, math.min(d, q + len / 2) / d
         local ax, ay, bx, by = x1 + (x2 - x1) * a, y1 + (y2 - y1) * a, x1 + (x2 - x1) * b, y1 + (y2 - y1) * b
-        if dots then self:dot(ax, ay, w, c, "disc") else self:line(ax, ay, bx, by, w, c, "top") end
-        q = q + step
+        if dots then
+          if not odd or grow > 0.05 then self:dot(x1 + (x2 - x1) * q / d, y1 + (y2 - y1) * q / d, w, c, "disc", odd and grow or 1) end
+        elseif b - a > 0 and len > w * 0.2 then
+          self:line(ax, ay, bx, by, w, c, "top")
+        end
+        i, q = i + 1, q + step
       end
       q = q - d
     end
   end
 end
 
-function P:dot(x, y, size, c, tex)
+function P:dot(x, y, size, c, tex, alpha)
   self.nd = self.nd + 1
   local d = self.dots[self.nd]
   if not d then
@@ -108,6 +119,7 @@ function P:dot(x, y, size, c, tex)
   c = c or ns.LINE.pin
   d:SetTexture(MEDIA .. (tex or "dot"))
   d:SetVertexColor(c[1], c[2], c[3])
+  d:SetAlpha(alpha or 1)
   d:SetSize(size, size)
   d:ClearAllPoints()
   d:SetPoint("CENTER", self.parent, self.anchor, x, y)
