@@ -7,7 +7,6 @@ local de = {
   ["No walkable spot near you."] = "Kein begehbarer Punkt in deiner Nähe.",
   ["No walkable spot near the pin."] = "Kein begehbarer Punkt in der Nähe des Pins.",
   ["No way found on foot."] = "Kein Weg zu Fuß gefunden.",
-  ["Loading the way graph of %s ..."] = "Lade das Wegenetz von %s ...",
   ["Arrived."] = "Angekommen.",
   ["Route stopped."] = "Route gestoppt.",
   ["Set a pin on the map first (Ctrl-click)."] = "Setz zuerst einen Pin auf der Karte (Strg-Klick).",

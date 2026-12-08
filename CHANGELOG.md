@@ -1,5 +1,27 @@
 # ZugZugGo
 
+## Unreleased
+
+Working list, one line per change as it is built; condensed into the version's section when a package is made.
+
+- The road is preferred only in a zone that is dangerous for your character; elsewhere the route takes the shortest way
+- The map pin stays yours: it is no longer moved to every bend, and the game's own marker stays on your destination
+- Click a quest in the tracker and the route leads there (for quests the game itself shows a marker for); untrack it or click the pin to end it
+- A dungeon quest without a place on the map leads to the dungeon's entrance
+- A quest the game tracks when you accept it starts a route when none is active
+- Flight legs on the world map follow the line the taxi really flies; the flight or ship leg you are on stays drawn
+- Lifts inside a zone are part of the route
+- `/way 45.2,61.0` works (comma between the two numbers)
+- Switching the arrow to character mode no longer ends the route
+- No replanning while you sit on a taxi; a failed automatic plan is said once, not every few seconds
+- The trail log is off by default (`/zug log` turns it on)
+- Minimap: the route no longer ends at a zone border, it goes on into the next zone
+- Passing a zone crossing a few yards beside it now counts; the route goes on with the next zone
+- Swimming off the route now gives a new route, as on land
+- The route no longer cuts corners at walls and rocks: bends are kept where the straight line would leave the walkable ground by more than half a yard
+- A pin on a spot you cannot reach counts as reached once you are within 40 yards and have not come closer for ten seconds
+- A plan that starts within ten yards of the destination counts as arrived
+
 ## v1.1.0
 
 - In a zone that starts five or more levels above your character, the route keeps to the roads instead of cutting across the land

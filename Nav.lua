@@ -1,11 +1,13 @@
 local _, ns = ...
 local L = ns.L
 
-local ARRIVE, PASS, OFF, EPS, LOOK, SHORE = 10, 25, 40, 6, 200, 80
+local ARRIVE, PASS, OFF, EPS, LOOK, SHORE = 10, 25, 40, 0.6, 200, 80
+local NEAR, WAIT = 40, 10
 local sqrt = math.sqrt
 local route, ticker, trail
 local lastPlan, gen = 0, 0
 local lastErr
+local stall = {}
 
 local function d2(ax, ay, bx, by) return sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) end
 
@@ -145,6 +147,19 @@ local function passed(p, px, py)
   return (px - b[1]) * (b[1] - a[1]) + (py - b[2]) * (b[2] - a[2]) > 0 and d2(px, py, b[1], b[2]) <= PASS
 end
 
+local function stuck(dest, d)
+  if d > NEAR then
+    stall.dest = nil
+    return
+  end
+  local now = GetTime()
+  if stall.dest ~= dest or d < stall.d - 1 then
+    stall.dest, stall.d, stall.t = dest, d, now
+    return
+  end
+  return now - stall.t >= WAIT
+end
+
 local function tick()
   if not route or route.pending or ns.char.origin then return end
   if route.sailing then
@@ -194,6 +209,11 @@ local function tick()
   end
   if i > #p then
     if route.legs and route.leg < #route.legs then return ns.nextLeg() end
+    endTrail("arrived")
+    ns.arrived(route.dest)
+    return
+  end
+  if (not route.legs or route.leg == #route.legs) and stuck(route.dest, d2(px, py, p[#p][1], p[#p][2])) then
     endTrail("arrived")
     ns.arrived(route.dest)
     return
