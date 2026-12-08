@@ -80,7 +80,7 @@ function P:dashed(p, w, kind)
   local dots = kind == "sail"
   local step = 2 ^ math.floor(math.log(w * (dots and 2.4 or 4.2)) / math.log(2) + 0.5)
   while total / step > MOSTDASH do step = step * 2 end
-  local dash = dots and 0 or math.min(w * 2.2, step * 0.7)
+  local dash = dots and 0 or w * 2.2
   local q = step
   for k = 2, #p do
     local x1, y1, x2, y2 = p[k - 1][1], p[k - 1][2], p[k][1], p[k][2]
