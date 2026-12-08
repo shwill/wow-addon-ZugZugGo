@@ -24,6 +24,7 @@ local FREE, LONG = 60, 5
 local ROAD = 0.8
 local DANGER, ABOVE = 2, 5
 local K = 262144
+local CELL = 128
 
 function ns.graph(ui)
   local g = G[ui]
@@ -81,16 +82,34 @@ function ns.group(g, i)
   return p
 end
 
-function ns.near(g, x, y, r)
-  local out = {}
-  local N = g.N
-  local qx, qy, qr = (x - g.o[1]) * 4, (y - g.o[2]) * 4, r * 4
+local function cells(g)
+  local c = g.c
+  if c then return c end
+  c = {}
+  local N, s = g.N, CELL * 4
   for i = 0, g.n - 1 do
     local p = i * 10 + 1
-    local dx = v3(N, p) - qx
-    if dx < qr and dx > -qr then
-      local dy = v3(N, p + 3) - qy
-      if dy < qr and dy > -qr then
+    local k = floor(v3(N, p) / s) * 4096 + floor(v3(N, p + 3) / s)
+    local t = c[k]
+    if not t then
+      t = {}
+      c[k] = t
+    end
+    t[#t + 1] = i
+  end
+  g.c = c
+  return c
+end
+
+function ns.near(g, x, y, r)
+  local out = {}
+  local N, c, s = g.N, cells(g), CELL * 4
+  local qx, qy, qr = (x - g.o[1]) * 4, (y - g.o[2]) * 4, r * 4
+  for cx = math.max(0, floor((qx - qr) / s)), floor((qx + qr) / s) do
+    for cy = math.max(0, floor((qy - qr) / s)), floor((qy + qr) / s) do
+      for _, i in ipairs(c[cx * 4096 + cy] or {}) do
+        local p = i * 10 + 1
+        local dx, dy = v3(N, p) - qx, v3(N, p + 3) - qy
         local d = sqrt(dx * dx + dy * dy) / 4
         if d <= r then out[#out + 1] = { i, d } end
       end
