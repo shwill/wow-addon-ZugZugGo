@@ -36,7 +36,7 @@ local function journal(old, list, reached)
   end
   if gone < 1 then return end
   local by = {}
-  local stack = debugstack(3, 6, 0) or ""
+  local stack = debugstack(2, 8, 0) or ""
   for file, line in stack:gmatch("([%w_]+%.lua)%]:(%d+)") do by[#by + 1] = file .. ":" .. line end
   if not by[1] then by[1] = stack:sub(1, 300) end
   local log = ns.char.log or {}
@@ -51,7 +51,7 @@ function ns.setStops(list, noPlan, reached)
   local was = old[1]
   local keep = {}
   for _, s in ipairs(list) do keep[s] = true end
-  journal(old, list, reached)
+  pcall(journal, old, list, reached)
   ns.char.stops = list
   for _, s in ipairs(old) do
     if not keep[s] then fire("StopRemoved", s, s == reached) end
