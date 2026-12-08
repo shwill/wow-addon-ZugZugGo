@@ -25,6 +25,7 @@ Working list, one line per change as it is built; condensed into the version's s
 - The dock timer for ships and zeppelins is gone, other addons do that job better; a route by ship counts an average wait at the dock
 - A new map pin that replaces a waypoint chain says so in the chat
 - World map: the whole route is drawn on every map that shows a part of it, also on the other continent and on the map of Azeroth; ship and zeppelin legs follow the vessel's course
+- A pin set on the map of Azeroth works as a destination; a pin outside the known zones says so instead of doing nothing
 - A plan that starts within ten yards of the destination counts as arrived
 
 ## v1.1.0

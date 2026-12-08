@@ -135,8 +135,9 @@ ns.on("USER_WAYPOINT_UPDATED", function()
         end
         lead(d, true)
         if n > 0 then ns.print(format(ns.L["New map pin: it replaces the waypoint chain (%d dropped)."], n)) end
-      elseif find("pin") then
-        without(find("pin"))
+      else
+        if find("pin") then without(find("pin")) end
+        ns.print(ns.L["This pin is outside the zones ZugZugGo knows."])
       end
     end
   else

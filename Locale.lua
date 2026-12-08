@@ -9,6 +9,7 @@ local de = {
   ["No way found on foot."] = "Kein Weg zu Fuß gefunden.",
   ["Arrived."] = "Angekommen.",
   ["New map pin: it replaces the waypoint chain (%d dropped)."] = "Neuer Kartenpin: er ersetzt die Wegpunktkette (%d entfernt).",
+  ["This pin is outside the zones ZugZugGo knows."] = "Dieser Pin liegt außerhalb der Zonen, die ZugZugGo kennt.",
   ["Route stopped."] = "Route gestoppt.",
   ["Set a pin on the map first (Ctrl-click)."] = "Setz zuerst einen Pin auf der Karte (Strg-Klick).",
   ["Trail logging %s."] = "Spuraufzeichnung %s.",

@@ -59,19 +59,24 @@ function ns.here()
   end
 end
 
-function ns.pinDest()
-  local wp = C_Map.GetUserWaypoint()
-  for _, g in ipairs(conts()) do
-    local x, y = ns.pinWorld(g)
-    if x then return { x, y, g.cont, map = wp.uiMapID } end
-  end
-end
-
 function ns.pointDest(m, u, v)
+  local first
   for _, g in ipairs(conts()) do
     local x, y = ns.mapWorld(g, m, u, v)
-    if x then return { x, y, g.cont, map = m } end
+    if x then
+      local d = { x, y, g.cont, map = m }
+      for _, o in pairs(ns.graphs) do
+        if o.cont == g.cont and ns.inBox(o, x, y) then return d end
+      end
+      first = first or d
+    end
   end
+  return first
+end
+
+function ns.pinDest()
+  local wp = C_Map.GetUserWaypoint()
+  return wp and ns.pointDest(wp.uiMapID, wp.position.x, wp.position.y)
 end
 
 local function graphFor(px, py, cont, d)

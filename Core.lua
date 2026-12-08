@@ -57,7 +57,13 @@ function ns.playerWorld(g)
 end
 
 function ns.mapWorld(g, m, u, v)
-  if ns.contOf(m) ~= g.cont then return end
+  if ns.contOf(m) ~= g.cont then
+    local l, r, t, b = C_Map.GetMapRectOnMap(g.cont, m)
+    if not l or r <= l or b <= t then return end
+    u, v = (u - l) / (r - l), (v - t) / (b - t)
+    if u < 0 or u > 1 or v < 0 or v > 1 then return end
+    return ns.toWorld(g.rect, u, v)
+  end
   if m ~= g.cont then
     local l, r, t, b = C_Map.GetMapRectOnMap(m, g.cont)
     if not l or r <= l or b <= t then return end
