@@ -56,7 +56,7 @@ Zones with a way graph: every zone of Kalimdor and the Eastern Kingdoms with the
 - On foot across zone borders, by flight path, ship and zeppelin where that is faster, also to another continent (Zephras Isle included). The Deeprun Tram and portals are not used.
 - Dock timer: the round trips are known, but not where in its round a ship is. ZugZugGo learns that the first time you ride it (it sees you leave the dock with it) and keeps it; until then the timer says so and the plan counts half a round trip of waiting. Times for the Riverglades and Zephras Isle lines may be up to about 25 s off.
 - Flight paths count only after you have opened the flight map at a flight master once (that is when the game tells addons which ones you know). Flight times start as estimates; every flight you take is timed and the measured time is used from then on.
-- Quests: only those the game itself shows a place for. Quests without one (many dungeon quests) give no route. A quest the game starts tracking on its own when you accept it starts a route only when no route or waypoint is active; otherwise click it.
+- Quests: those the game itself shows a place for. A dungeon or raid quest without one leads to the entrance of the dungeon it is filed under in the quest log; other quests without a place give no route. A quest the game starts tracking on its own when you accept it starts a route only when no route or waypoint is active; otherwise click it.
 - The arrow turns with the camera as long as the game's marker for your pin or quest is on the screen; otherwise it goes by the direction your character faces.
 - Not in the graph: jumping down, swimming in deep water, doors and other moving objects, hostile mobs.
 

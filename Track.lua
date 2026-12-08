@@ -1,7 +1,7 @@
 local _, ns = ...
 
 local abs = math.abs
-local anchor, spot, done, auto, pending, conts
+local anchor, spot, done, auto, pending, conts, doors
 local quiet = math.huge
 local me = {}
 
@@ -51,6 +51,28 @@ function ns.dropPin()
   if C_Map.HasUserWaypoint() then C_Map.ClearUserWaypoint() end
 end
 
+local function door(id)
+  local tag = C_QuestLog.GetQuestTagInfo(id)
+  if not tag or tag.tagID ~= 81 and tag.tagID ~= 62 then return end
+  if not doors then
+    doors = {}
+    for area, d in pairs(ZugZugGoDungeons or {}) do
+      local name = C_Map.GetAreaInfo(area)
+      if name then doors[name] = d end
+    end
+  end
+  local head
+  for i = 1, C_QuestLog.GetNumQuestLogEntries() do
+    local q = C_QuestLog.GetInfo(i)
+    if q and q.isHeader then
+      head = q.title
+    elseif q and q.questID == id then
+      local d = head and doors[head]
+      return d and { d[1], d[2], d[3], door = true } or nil
+    end
+  end
+end
+
 local function questSpot(id)
   if not conts then
     conts = {}
@@ -67,12 +89,13 @@ local function questSpot(id)
       end
     end
   end
+  return door(id)
 end
 
 local function sync(click, idle)
   local id = C_SuperTrack.IsSuperTrackingQuest() and C_SuperTrack.GetSuperTrackedQuestID() or 0
   local d = id ~= 0 and questSpot(id) or nil
-  spot = d
+  spot = d and not d.door and d or nil
   aim()
   local cur = find("quest")
   if d then
