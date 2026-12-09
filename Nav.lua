@@ -274,6 +274,23 @@ local function walk(ui, px, py, dx, dy, tnode, snode)
   return pts, total
 end
 
+local function gap(k, x, y)
+  local n = ns.near(ns.graph(k), x, y, 120)[1]
+  return n and n[2] or 120
+end
+
+local function direct(sk, dk, px, py, dx, dy)
+  local key, pts, total
+  for _, k in ipairs({ sk, dk }) do
+    local raw = ns.graphs[k]
+    if ns.inBox(raw, px, py) and ns.inBox(raw, dx, dy) and gap(k, px, py) <= gap(sk, px, py) + 10 and gap(k, dx, dy) <= gap(dk, dx, dy) + 10 then
+      local p, t = walk(k, px, py, dx, dy)
+      if p and (not total or t < total) then key, pts, total = k, p, t end
+    end
+  end
+  return key, pts, total
+end
+
 local function flatten(pts)
   local flat = {}
   for _, q in ipairs(pts) do
@@ -336,7 +353,12 @@ local function trace(a, b)
       return out
     end
   end
-  local legs = ns.chain(sk, a[1], a[2], dk, b[1], b[2])
+  local legs, sec = ns.chain(sk, a[1], a[2], dk, b[1], b[2])
+  local key, one, len = direct(sk, dk, a[1], a[2], b[1], b[2])
+  if one and (not legs or len / ns.speed() <= sec) then
+    out[1] = { g = ns.graphs[key], pts = one }
+    return out
+  end
   if not legs then return out end
   local tx, ty, tnode = ns.legTarget(legs[1], b)
   local pts = walk(legs[1].key, a[1], a[2], tx, ty, tnode)
@@ -542,6 +564,11 @@ function ns.plan(quiet, dest, auto)
     if mine ~= gen then return end
     local legs, sec, yd = ns.chain(sk, px, py, dk, dx, dy)
     if mine ~= gen then return end
+    local key, one, len = direct(sk, dk, px, py, dx, dy)
+    if mine ~= gen then return end
+    if one and (not legs or len / ns.speed() <= sec) then
+      return begin({ ui = key, g = ns.graphs[key], pts = one, dest = dest, total = len }, quiet)
+    end
     if not legs then return fail(L["No way found on foot."]) end
     local leg = legs[1]
     local tx, ty, tnode = ns.legTarget(leg, dest)
