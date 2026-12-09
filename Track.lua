@@ -158,6 +158,10 @@ ns.on("SUPER_TRACKING_CHANGED", function()
     local live = GetTime() > quiet
     local own = auto and auto[1] == id and GetTime() - auto[2] < 1
     local click = live and not own and not (done and done.id == id)
+    local ev = ns.char.track or {}
+    ns.char.track = ev
+    ev[#ev + 1] = { at = time(), id = id, click = click or nil, done = done and done.id or nil, stop = find("quest") and true or nil }
+    while #ev > 30 do table.remove(ev, 1) end
     if click then done = nil end
     sync(click, live and own)
   end)
