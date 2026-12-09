@@ -3,10 +3,14 @@ local L = ns.L
 
 local f, tex, dist, info
 local sides, shade = {}, nil
+local top, half, bevels = {}, nil, {}
+local LIGHT = { -0.55, 0.83 }
+local NORMAL = { { 0.901, -0.434 }, { -0.447, 0.894 }, { 0.447, 0.894 }, { -0.901, -0.434 } }
 local DEPTH, SIDES = 10, 7
 local atan2, pi, sin, cos, tan, sqrt, abs, rad = math.atan2, math.pi, math.sin, math.cos, math.tan, math.sqrt, math.abs, math.rad
 local EYE = 1.8
 local psi, phi = 0, rad(30)
+local ga, gb = 0, rad(30)
 local shown, tilt = nil, pi / 2
 
 local function save()
@@ -27,7 +31,17 @@ local function lay(a, b)
   local llu, llv = uv(-0.5, -0.5)
   local uru, urv = uv(0.5, 0.5)
   local lru, lrv = uv(0.5, -0.5)
-  tex:SetTexCoord(ulu, ulv, llu, llv, uru, urv, lru, lrv)
+  for _, t in ipairs(top) do t:SetTexCoord(ulu, ulv, llu, llv, uru, urv, lru, lrv) end
+  local lx, ly = c * LIGHT[1] - s * LIGHT[2], -(s * LIGHT[1] + c * LIGHT[2])
+  local R, G, B = ns.FILL[1], ns.FILL[2], ns.FILL[3]
+  local q = math.min(1, 0.86 + 0.25 * lx)
+  tex:SetVertexColor(R * q, G * q, B * q)
+  q = math.min(1, 0.86 - 0.25 * lx)
+  half:SetVertexColor(R * q, G * q, B * q)
+  for i, t in ipairs(bevels) do
+    q = math.min(1, 0.72 + 0.4 * (NORMAL[i][1] * lx + NORMAL[i][2] * ly))
+    t:SetVertexColor(R * q, G * q, B * q)
+  end
   shade:SetTexCoord(ulu, ulv, llu, llv, uru, urv, lru, lrv)
   local drop = DEPTH * cos(b) + 2
   for i, t in ipairs(sides) do
@@ -38,7 +52,7 @@ local function lay(a, b)
 end
 
 local function show(on)
-  tex:SetShown(on)
+  for _, t in ipairs(top) do t:SetShown(on) end
   shade:SetShown(on)
   for _, t in ipairs(sides) do t:SetShown(on) end
 end
@@ -54,7 +68,7 @@ local function project(d, a, b, zoom, F)
 end
 
 local function solve(d, xs, ys, zoom, F)
-  local a, b = psi, phi
+  local a, b = ga, gb
   local function err(a1, b1)
     local px, py = project(d, a1, b1, zoom, F)
     if not px then return end
@@ -92,6 +106,12 @@ end
 
 local function fromCamera(r, px, py)
   if not (C_Navigation and C_Navigation.GetFrame) then return end
+  local tx, ty = ns.anchor(r.g.cont)
+  if not tx then return end
+  local d = sqrt((tx - px) ^ 2 + (ty - py) ^ 2)
+  if d < 5 then return end
+  local t = r.pts[r.i]
+  local turn = atan2(ty - py, tx - px) - atan2(t[2] - py, t[1] - px)
   local nav = C_Navigation.GetFrame()
   if not nav or not C_Navigation.HasValidScreenPosition() then return end
   local us = UIParent:GetEffectiveScale()
@@ -103,17 +123,16 @@ local function fromCamera(r, px, py)
   local W = WorldFrame:GetWidth() * ws
   local xs, ys = nx * ns_ - wx * ws, ny * ns_ - wy * ws
   if C_Navigation.WasClampedToScreen() then
-    psi = atan2(xs, ys)
+    psi = atan2(xs, ys) + turn
     return true
   end
-  local t = r.pts[r.i]
-  local d = sqrt((t[1] - px) ^ 2 + (t[2] - py) ^ 2)
   local hfov = rad(tonumber(GetCVar("cameraFov")) or 90)
   local F = (W / 2) / tan(hfov / 2)
   local zoom = GetCameraZoom and GetCameraZoom() or 15
   local a, b = solve(d, xs, ys, zoom, F)
   if not a then return end
-  psi, phi = a, b
+  ga, gb = a, b
+  psi, phi = a + turn, b
   return true
 end
 
@@ -127,7 +146,7 @@ local function fromFacing(r, px, py)
 end
 
 local function build()
-  f = CreateFrame("Frame", "WayfinderArrow", UIParent)
+  f = CreateFrame("Frame", "ZugZugGoArrow", UIParent)
   f:SetSize(120, 120)
   local a = ns.db.arrow
   if a then f:SetPoint(a[1], UIParent, a[2], a[3], a[4]) else f:SetPoint("TOP", UIParent, "TOP", 0, -100) end
@@ -142,16 +161,26 @@ local function build()
   end)
   f:SetScript("OnEnter", function()
     GameTooltip:SetOwner(f, "ANCHOR_BOTTOM")
-    GameTooltip:AddLine("Wayfinder")
+    GameTooltip:AddLine("ZugZugGo")
     GameTooltip:AddLine(L["Drag to move. Ctrl-right-click (Cmd on a Mac) drops the route."], 1, 1, 1, true)
     GameTooltip:Show()
   end)
   f:SetScript("OnLeave", function() GameTooltip:Hide() end)
   tex = f:CreateTexture(nil, "ARTWORK")
-  tex:SetTexture(ns.MEDIA .. "arrow-top", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+  tex:SetTexture(ns.MEDIA .. "arrow-solid", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
   tex:SetSize(80, 80)
   tex:SetPoint("TOP")
-  tex:SetVertexColor(ns.FILL[1], ns.FILL[2], ns.FILL[3])
+  top[1] = tex
+  local function piece(name, level)
+    local t = f:CreateTexture(nil, "ARTWORK", nil, level)
+    t:SetTexture(ns.MEDIA .. name, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    t:SetAllPoints(tex)
+    top[#top + 1] = t
+    return t
+  end
+  half = piece("arrow-left", 1)
+  for i = 1, 4 do bevels[i] = piece("arrow-bevel" .. i, 2) end
+  piece("arrow-rim", 3):SetVertexColor(ns.FILL[1] * 0.1, ns.FILL[2] * 0.1, ns.FILL[3] * 0.1)
   shade = f:CreateTexture(nil, "BACKGROUND")
   shade:SetTexture(ns.MEDIA .. "arrow-shadow", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
   shade:SetSize(84, 84)
@@ -172,16 +201,24 @@ local function build()
   info:SetPoint("TOP", dist, "BOTTOM", 0, -2)
   info:SetTextColor(0.85, 0.85, 0.85)
   local acc = 0
+  local live = true
+  local function seen(on)
+    if on == live then return end
+    live = on
+    f:SetAlpha(on and 1 or 0)
+    f:EnableMouse(on)
+    if not on and GameTooltip:IsOwned(f) then GameTooltip:Hide() end
+  end
   f:SetScript("OnUpdate", function(_, e)
     acc = acc + e
     if acc < 0.02 then return end
     acc = 0
     local r = ns.route()
     if not r then f:Hide() return end
-    if IsInInstance() then f:SetAlpha(0) return end
+    if IsInInstance() then return seen(false) end
     local px, py = ns.playerWorld(r.g)
-    if not px then f:SetAlpha(0) return end
-    f:SetAlpha(1)
+    if not px then return seen(false) end
+    seen(true)
     local ok = ns.char.mode ~= "char" and fromCamera(r, px, py) or fromFacing(r, px, py)
     if ok then
       if not shown then shown = psi end
@@ -194,11 +231,12 @@ local function build()
     else
       show(false)
     end
-    local t = r.pts[r.i]
-    dist:SetText(ns.yards(sqrt((t[1] - px) ^ 2 + (t[2] - py) ^ 2)))
     local left = ns.remaining(px, py)
+    dist:SetText(ns.yards(left))
     local speed = IsMounted() and ns.mountSpeed() or 7
-    info:SetText(format(L["Waypoint %d/%d"], r.i - 1, #r.pts - 1) .. "  ·  " .. ns.yards(left) .. "  ·  " .. ns.clock(left / speed))
+    local st = ns.stops()
+    local head = st[1] and (st[1].title or #st > 1) and ns.stopLabel(st[1]) .. (#st > 1 and format(" (+%d)", #st - 1) or "") .. "  ·  " or ""
+    info:SetText(head .. ns.clock(left / speed + (r.afterSec or 0)))
   end)
   f:Hide()
 end

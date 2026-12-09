@@ -1,4 +1,9 @@
-package-as: Wayfinder
+package-as: ZugZugGo
 enable-nolib-creation: no
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
 ignore:
   - .luacheckrc
+plain-copy:
+  - Data

@@ -3,10 +3,11 @@ max_line_length = 160
 files["Locale.lua"] = { max_line_length = false }
 self = false
 ignore = { "212/_", "212/self", "213", "211/ADDON" }
-globals = { "WayfinderGraphs", "WayfinderDB", "WayfinderCharDB", "SLASH_WAYFINDER1", "SLASH_WAYFINDER2", "SlashCmdList" }
+globals = { "ZugZugGoGraphs", "ZugZugGoTransit", "ZugZugGoLevels", "ZugZugGoDungeons", "ZugZugGoFlights", "ZugZugGoDB", "ZugZugGoCharDB", "SLASH_ZUGZUGGO1", "SLASH_ZUGZUGGO2", "SLASH_ZUGZUGGO3", "SlashCmdList", "ZugZugGo", "TomTom", "SLASH_ZUGZUGGO_WAY1" }
 read_globals = {
   "CreateFrame", "C_Timer", "C_Map", "CreateVector2D", "CreateFromMixins", "MapCanvasDataProviderMixin", "WorldMapFrame",
-  "TomTom", "GetUnitSpeed", "IsMounted", "GetLocale", "GetTime", "issecretvalue", "format", "print", "unpack", "time",
-  "debugprofilestop", "geterrorhandler", "IsSwimming", "C_Navigation", "C_SuperTrack", "UiMapPoint", "WorldFrame", "GetCameraZoom", "IsInInstance", "IsControlKeyDown", "IsMetaKeyDown", "GameTooltip", "C_AddOns", "GetPlayerFacing", "GetCVar", "GetMinimapShape", "Minimap", "C_Minimap", "UIParent",
+  "GetUnitSpeed", "IsMounted", "GetLocale", "GetTime", "issecretvalue", "format", "print", "unpack", "time",
+  "debugprofilestop", "geterrorhandler", "IsSwimming", "C_Navigation", "C_SuperTrack", "UiMapPoint", "WorldFrame", "GetCameraZoom", "IsInInstance", "IsControlKeyDown", "IsMetaKeyDown", "GameTooltip", "C_AddOns", "GetPlayerFacing", "GetCVar", "GetServerTime", "GetUnitSpeed", "PlaySound", "SOUNDKIT", "UIErrorsFrame", "UnitOnTaxi", "UnitPosition", "C_Texture", "GetBindingKey", "UnitLevel", "UnitFactionGroup", "C_QuestLog", "GetTaxiMapID", "C_TaxiMap", "Enum", "UnitIsGhost", "C_DeathInfo", "UnitName", "GetMinimapShape", "Minimap", "C_Minimap", "UIParent", "FlightMapFrame", "TaxiFrame", "tinsert", "UISpecialFrames", "debugstack", "STANDARD_TEXT_FONT", "date", "UnitIsDeadOrGhost",
+  "ScrollingEdit_OnCursorChanged", "ScrollingEdit_OnTextChanged", "ScrollingEdit_OnUpdate", "ScrollingEdit_SetCursorOffsets",
 }
 files["Data/*.lua"] = { max_line_length = false }
