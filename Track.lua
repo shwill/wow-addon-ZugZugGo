@@ -1,7 +1,7 @@
 local _, ns = ...
 
 local abs = math.abs
-local anchor, spot, done, auto, pending, conts, doors
+local anchor, spot, done, gone, auto, pending, conts, doors
 local quiet = math.huge
 local me = {}
 
@@ -11,6 +11,11 @@ end
 
 local function close(a, b)
   return a[3] == b[3] and (a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2 < 900
+end
+
+local function away(s)
+  local x, y, c = ns.here()
+  return not x or c ~= s[3] or (x - s[1]) ^ 2 + (y - s[2]) ^ 2 > 10000
 end
 
 local function lead(s, all)
@@ -128,6 +133,8 @@ ns.on("USER_WAYPOINT_UPDATED", function()
     if not (seen and seen[1] == wp.uiMapID and abs(seen[2] - wp.position.x) < 1e-5 and abs(seen[3] - wp.position.y) < 1e-5) then
       ns.char.pin = { wp.uiMapID, wp.position.x, wp.position.y }
       local d = pinStop()
+      if d and gone and close(gone, d) and not away(gone) then return aim() end
+      gone = nil
       if d then
         local n = 0
         for _, o in ipairs(ns.stops()) do
@@ -157,12 +164,13 @@ ns.on("SUPER_TRACKING_CHANGED", function()
     local id = C_SuperTrack.GetSuperTrackedQuestID()
     local live = GetTime() > quiet
     local own = auto and auto[1] == id and GetTime() - auto[2] < 1
+    if done and away(done) then done = nil end
     local click = live and not own and not (done and done.id == id)
     local ev = ns.char.track or {}
     ns.char.track = ev
     ev[#ev + 1] = { at = time(), id = id, click = click or nil, done = done and done.id or nil, stop = find("quest") and true or nil }
     while #ev > 30 do table.remove(ev, 1) end
-    if click then done = nil end
+    if click and id and id ~= 0 then done = nil end
     sync(click, live and own)
   end)
 end)
@@ -191,5 +199,6 @@ ns.on("PLAYER_LOGIN", function()
   ns.char.own = nil
   ZugZugGo.RegisterCallback(me, "StopRemoved", function(_, s, reached)
     if s.quest then done = reached and { s[1], s[2], s[3], id = s.quest } or nil end
+    if s.pin and reached then gone = { s[1], s[2], s[3] } end
   end)
 end)

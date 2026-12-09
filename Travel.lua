@@ -41,7 +41,7 @@ local function load()
   end
   for id, sh in pairs(T.S or {}) do
     local n = #sh.stops
-    for i, st in ipairs(sh.stops) do
+    for i, st in ipairs(sh.kind == "tram" and UnitFactionGroup("player") ~= "Alliance" and {} or sh.stops) do
       local j = i % n + 1
       sail[st.hub] = sail[st.hub] or {}
       table.insert(sail[st.hub], { sh.stops[j].hub, id, i, j })
@@ -127,6 +127,33 @@ local function start(g, x, y)
     end
     if first then return out end
   end
+end
+
+local function around(key, x, y)
+  local list, raw = { key }, ns.graphs[key]
+  local n = ns.near(ns.graph(key), x, y, 120)[1]
+  local r = (n and n[2] or 120) + 10
+  for k, o in pairs(ns.graphs) do
+    if k ~= key and o.cont == raw.cont and on[k] and within(o, x, y) and ns.near(ns.graph(k), x, y, r)[1] then list[#list + 1] = k end
+  end
+  return list
+end
+
+local function reach(keys, x, y, limit)
+  local best, by = {}, {}
+  for _, k in ipairs(keys) do
+    local g = ns.graph(k)
+    local s = start(g, x, y)
+    if s then
+      local want = {}
+      for _, n in pairs(on[k]) do want[n] = true end
+      local d = ns.dijkstra(g, s, want, limit)
+      for h, n in pairs(on[k]) do
+        if d[n] and (not best[h] or d[n] < best[h]) then best[h], by[h] = d[n], k end
+      end
+    end
+  end
+  return best, by
 end
 
 local OVERHEAD, FLY_SPEED = 10, 32
@@ -230,23 +257,13 @@ end
 
 function ns.chain(sk, px, py, dk, dx, dy, limit)
   if not load() then return end
-  local hs, hd = on[sk], on[dk]
-  local gs, gd = ns.graph(sk), ns.graph(dk)
-  if not hs or not hd or not gs or not gd then return end
-  local s = start(gs, px, py)
-  local t = start(gd, dx, dy)
-  if not s or not t then return end
+  if not on[sk] or not on[dk] or not ns.graph(sk) or not ns.graph(dk) then return end
   local v = ns.speed()
-  local want = {}
-  for _, n in pairs(hs) do want[n] = true end
-  local dS = ns.dijkstra(gs, s, want, limit)
-  want = {}
-  for _, n in pairs(hd) do want[n] = true end
-  local dD = ns.dijkstra(gd, t, want, limit)
+  local dS, first = reach(around(sk, px, py), px, py, limit)
+  local last, final = reach(around(dk, dx, dy), dx, dy, limit)
   local air = ns.canFly() and flights() or {}
-  local dist, yd, prev, via, taxi, ship, done, last = {}, {}, {}, {}, {}, {}, {}, {}
-  for h, n in pairs(hs) do if dS[n] then dist[h], yd[h] = dS[n] / v, dS[n] end end
-  for h, n in pairs(hd) do if dD[n] then last[h] = dD[n] end end
+  local dist, yd, prev, via, taxi, ship, done = {}, {}, {}, {}, {}, {}, {}
+  for h, d in pairs(dS) do dist[h], yd[h] = d / v, d end
   local best, bestH = math.huge, nil
   local steps = 0
   while true do
@@ -293,7 +310,8 @@ function ns.chain(sk, px, py, dk, dx, dy, limit)
     table.insert(seq, 1, h)
     h = prev[h]
   end
-  local legs = { { key = sk, hub = seq[1], at = dist[seq[1]], yd = yd[seq[1]] } }
+  local legs = { { key = first[seq[1]], hub = seq[1], at = dist[seq[1]], yd = yd[seq[1]] } }
+  dk = final[bestH]
   for i = 2, #seq do
     local w = seq[i]
     local k, L = via[w], legs[#legs]

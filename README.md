@@ -6,7 +6,7 @@ A click on a quest in the quest tracker works like a pin: ZugZugGo leads you to 
 
 ```
 ZugZugGo Route: 1843 yd, on foot 4:23, mounted 2:44.
-ZugZugGo Route: 2504 yd on foot, 1 flight(s), 0 ship(s) or zeppelin(s), about 9:00.
+ZugZugGo Route: 2504 yd on foot, 1 flight(s), 0 ride(s) by ship, zeppelin or tram, about 9:00.
 ZugZugGo Take the flight to Freewind Post, Thousand Needles.
 ```
 
@@ -55,7 +55,8 @@ Zones with a way graph: every zone of Kalimdor and the Eastern Kingdoms with the
 
 - Nothing is shown inside dungeons and raids: the game gives addons no position there.
 - Waypoints in a zone without a way graph are not taken.
-- On foot across zone borders, by flight path, ship and zeppelin where that is faster, also to another continent (Zephras Isle included). The Deeprun Tram and portals are not used.
+- On foot across zone borders, by flight path, ship, zeppelin and (Alliance) the Deeprun Tram between Stormwind and Ironforge where that is faster, also to another continent (Zephras Isle included). Portals are not used.
+- The Deeprun Tram counts as about two minutes from door to door (the ride is one minute, the rest is waiting and the walk to the platform). Inside the tram the game gives no position: the arrow is hidden and the route goes on behind the other door.
 - Ships and zeppelins: no timetable. The plan counts half a round trip of waiting at the dock, so the time shown for such a route is an average.
 - Flight paths count only after you have opened the flight map at a flight master once (that is when the game tells addons which ones you know). Flight times are worked out from the length of the line the taxi flies.
 - Quests: those the game itself shows a place for. A dungeon or raid quest without one leads to the entrance of the dungeon it is filed under in the quest log; other quests without a place give no route. A quest the game starts tracking on its own when you accept it starts a route only when no route or waypoint is active; otherwise click it.

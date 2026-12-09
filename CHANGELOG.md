@@ -1,5 +1,19 @@
 # ZugZugGo
 
+## v1.3.0
+
+New
+
+- Deeprun Tram (Alliance): routes between Stormwind and Ironforge take the tram where that is faster. The chat says "Take the Deeprun Tram to Ironforge", and the route goes on behind the other door
+
+Fixed
+
+- Routes into and out of a city take the direct way; they no longer detour to the flight master or up a gate tower (seen between Stormwind, Goldshire and Westfall)
+- Stormwind: routes no longer cut straight through the houses to some pins
+- Arrival no longer repeats when the game drops a quest from tracking and takes it up again, or when another addon puts its map pin back at the place you just arrived at (seen with DaylightUI's quest marker)
+- Standing near the destination counts as arrived only out of combat; fighting your way to the spot keeps the route
+- A quest you arrived at can be clicked again for a new route once you are more than 100 yards away
+
 ## v1.2.1
 
 - Arriving at a clicked quest's place is said once; the arrival message and its sound no longer repeat while you stay there
