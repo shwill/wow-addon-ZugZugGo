@@ -1,10 +1,8 @@
 # ZugZugGo
 
-## Unreleased
+## v1.2.1
 
-Working list, one line per change as it is built; condensed into the version's section when a package is made.
-
-- Arriving at a clicked quest's place is said once; the arrival no longer repeats while you stay there
+- Arriving at a clicked quest's place is said once; the arrival message and its sound no longer repeat while you stay there
 
 ## v1.2.0
 
