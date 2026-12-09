@@ -13,6 +13,11 @@ local function close(a, b)
   return a[3] == b[3] and (a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2 < 900
 end
 
+local function away(s)
+  local x, y, c = ns.here()
+  return not x or c ~= s[3] or (x - s[1]) ^ 2 + (y - s[2]) ^ 2 > 10000
+end
+
 local function lead(s, all)
   local list, rest = {}, {}
   for _, o in ipairs(ns.stops()) do
@@ -157,12 +162,13 @@ ns.on("SUPER_TRACKING_CHANGED", function()
     local id = C_SuperTrack.GetSuperTrackedQuestID()
     local live = GetTime() > quiet
     local own = auto and auto[1] == id and GetTime() - auto[2] < 1
+    if done and away(done) then done = nil end
     local click = live and not own and not (done and done.id == id)
     local ev = ns.char.track or {}
     ns.char.track = ev
     ev[#ev + 1] = { at = time(), id = id, click = click or nil, done = done and done.id or nil, stop = find("quest") and true or nil }
     while #ev > 30 do table.remove(ev, 1) end
-    if click then done = nil end
+    if click and id and id ~= 0 then done = nil end
     sync(click, live and own)
   end)
 end)

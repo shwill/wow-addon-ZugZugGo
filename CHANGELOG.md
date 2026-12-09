@@ -1,5 +1,10 @@
 # ZugZugGo
 
+## Unreleased
+
+- Arrival at a quest's place no longer repeats when the game drops the quest from tracking and takes it up again right after the arrival
+- A quest you arrived at can be clicked again for a new route once you are more than 100 yards away
+
 ## v1.2.1
 
 - Arriving at a clicked quest's place is said once; the arrival message and its sound no longer repeat while you stay there
