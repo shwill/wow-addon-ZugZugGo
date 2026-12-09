@@ -157,7 +157,7 @@ ns.on("SUPER_TRACKING_CHANGED", function()
     local id = C_SuperTrack.GetSuperTrackedQuestID()
     local live = GetTime() > quiet
     local own = auto and auto[1] == id and GetTime() - auto[2] < 1
-    local click = live and not own
+    local click = live and not own and not (done and done.id == id)
     if click then done = nil end
     sync(click, live and own)
   end)

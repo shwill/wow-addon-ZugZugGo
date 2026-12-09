@@ -1,5 +1,11 @@
 # ZugZugGo
 
+## Unreleased
+
+Working list, one line per change as it is built; condensed into the version's section when a package is made.
+
+- Arriving at a clicked quest's place is said once; the arrival no longer repeats while you stay there
+
 ## v1.2.0
 
 New
