@@ -41,7 +41,7 @@ local function load()
   end
   for id, sh in pairs(T.S or {}) do
     local n = #sh.stops
-    for i, st in ipairs(sh.stops) do
+    for i, st in ipairs(sh.kind == "tram" and UnitFactionGroup("player") ~= "Alliance" and {} or sh.stops) do
       local j = i % n + 1
       sail[st.hub] = sail[st.hub] or {}
       table.insert(sail[st.hub], { sh.stops[j].hub, id, i, j })

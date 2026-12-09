@@ -17,6 +17,7 @@ end
 
 function ns.shipLabel(id, j)
   local s = ships()[id]
+  if s.kind == "tram" then return format(L["Deeprun Tram to %s"], zoneName(j == 1 and 1453 or 1455)) end
   return format(L[s.kind == "zeppelin" and "Zeppelin to %s" or "Ship to %s"], zoneName(s.stops[j].zone))
 end
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The Deeprun Tram is part of the route between Stormwind and Ironforge (Alliance): "Take the Deeprun Tram to Ironforge", and the route goes on behind the other door
 - Arrival at a quest's place no longer repeats when the game drops the quest from tracking and takes it up again right after the arrival
 - Arrival no longer repeats when another addon puts its map pin back at the place you just arrived at (seen with DaylightUI's quest marker)
 - Standing near the destination counts as arrived only out of combat; fighting your way to the spot keeps the route

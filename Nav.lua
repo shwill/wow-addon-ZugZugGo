@@ -420,8 +420,8 @@ local function begin(r, quiet)
   if not quiet then
     local t = r.total
     if r.legs and (r.legs.fly or r.legs.sail) then
-      ns.print(format(L["Route: %s on foot, %d flight(s), %d ship(s) or zeppelin(s), about %s."], ns.yards(r.walkYd), r.legs.fly or 0, r.legs.sail or 0,
-        ns.clock(r.sec)))
+      ns.print(format(L["Route: %s on foot, %d flight(s), %d ride(s) by ship, zeppelin or tram, about %s."], ns.yards(r.walkYd), r.legs.fly or 0,
+        r.legs.sail or 0, ns.clock(r.sec)))
     else
       ns.print(format(L["Route: %s, on foot %s, mounted %s."], ns.yards(t), ns.clock(t / 7), ns.clock(t / ns.mountSpeed())))
     end
