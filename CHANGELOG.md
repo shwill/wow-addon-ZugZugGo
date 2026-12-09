@@ -6,7 +6,7 @@
 - Arrival no longer repeats when another addon puts its map pin back at the place you just arrived at (seen with DaylightUI's quest marker)
 - Standing near the destination counts as arrived only out of combat; fighting your way to the spot keeps the route
 - A quest you arrived at can be clicked again for a new route once you are more than 100 yards away
-- Routes between a city and the zone around it take the direct way; they no longer detour to the flight master or up a gate tower (seen from Goldshire into Stormwind)
+- Routes into and out of a city take the direct way; they no longer detour to the flight master or up a gate tower (seen between Stormwind, Goldshire and Westfall)
 
 ## v1.2.1
 
