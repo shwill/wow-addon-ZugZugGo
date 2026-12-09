@@ -1,7 +1,7 @@
 local _, ns = ...
 
 local abs = math.abs
-local anchor, spot, done, auto, pending, conts, doors
+local anchor, spot, done, gone, auto, pending, conts, doors
 local quiet = math.huge
 local me = {}
 
@@ -133,6 +133,8 @@ ns.on("USER_WAYPOINT_UPDATED", function()
     if not (seen and seen[1] == wp.uiMapID and abs(seen[2] - wp.position.x) < 1e-5 and abs(seen[3] - wp.position.y) < 1e-5) then
       ns.char.pin = { wp.uiMapID, wp.position.x, wp.position.y }
       local d = pinStop()
+      if d and gone and close(gone, d) and not away(gone) then return aim() end
+      gone = nil
       if d then
         local n = 0
         for _, o in ipairs(ns.stops()) do
@@ -197,5 +199,6 @@ ns.on("PLAYER_LOGIN", function()
   ns.char.own = nil
   ZugZugGo.RegisterCallback(me, "StopRemoved", function(_, s, reached)
     if s.quest then done = reached and { s[1], s[2], s[3], id = s.quest } or nil end
+    if s.pin and reached then gone = { s[1], s[2], s[3] } end
   end)
 end)

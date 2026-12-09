@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Arrival at a quest's place no longer repeats when the game drops the quest from tracking and takes it up again right after the arrival
+- Arrival no longer repeats when another addon puts its map pin back at the place you just arrived at (seen with DaylightUI's quest marker)
 - A quest you arrived at can be clicked again for a new route once you are more than 100 yards away
 
 ## v1.2.1
