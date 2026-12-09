@@ -6,6 +6,7 @@
 ## SavedVariables: ZugZugGoDB
 ## SavedVariablesPerCharacter: ZugZugGoCharDB
 ## X-Website: https://github.com/shwill/wow-addon-ZugZugGo
+## X-Curse-Project-ID: 1856095
 ## X-License: All Rights Reserved
 
 Locale.lua
