@@ -154,7 +154,7 @@ local function passed(p, px, py)
 end
 
 local function stuck(dest, d)
-  if d > NEAR then
+  if d > NEAR or UnitAffectingCombat("player") then
     stall.dest = nil
     return
   end
