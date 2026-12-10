@@ -55,6 +55,7 @@ end
 
 function P:RefreshAllData()
   P.why = "no layer"
+  P.scale = nil
   if not layer then return end
   paint:begin()
   numbers()
@@ -76,9 +77,13 @@ function P:RefreshAllData()
   if not r or not m then return paint:finish() end
   local canvas = map:GetCanvas()
   local lm = map.GetPinFrameLevelsManager and map:GetPinFrameLevelsManager()
-  layer:SetFrameLevel((lm and lm:GetValidFrameLevel("PIN_FRAME_LEVEL_MAP_EXPLORATION") or 2002) + 10)
+  local om = OpenMapAPI
+  local top = om and om.IsStitched and om.ArtTopLevel and om.IsStitched() and om.ArtTopLevel()
+  layer:SetFrameLevel(top and top + 1 or (lm and lm:GetValidFrameLevel("PIN_FRAME_LEVEL_MAP_EXPLORATION") or 2002) + 10)
   local w, h = canvas:GetSize()
-  local s = 1 / map:GetCanvasScale()
+  P.scale = map:GetCanvasScale()
+  local s = 1 / P.scale
+  local gap = (4 * s) ^ 2
   local on = {}
   local function proj(c)
     local f = on[c]
@@ -115,8 +120,10 @@ function P:RefreshAllData()
     local px, py = at(list[1][1], list[1][2])
     for k = 2, #list do
       local x, y = at(list[k][1], list[k][2])
-      paint:line(px, py, x, y, 3 * s)
-      px, py = x, y
+      if k == #list or (x - px) ^ 2 + (y - py) ^ 2 >= gap then
+        paint:line(px, py, x, y, 3 * s)
+        px, py = x, y
+      end
     end
     drawn = drawn + 1
   end
@@ -125,9 +132,11 @@ function P:RefreshAllData()
       local c = {}
       for _, part in ipairs(L.parts) do
         local f = proj(part.cont)
-        for _, p in ipairs(f and part.pts or {}) do
+        local pts = f and part.pts or {}
+        for k, p in ipairs(pts) do
           local x, y = f(p[1], p[2])
-          c[#c + 1] = { x, y }
+          local q = k > 1 and k < #pts and c[#c]
+          if not q or (x - q[1]) ^ 2 + (y - q[2]) ^ 2 >= gap then c[#c + 1] = { x, y } end
         end
       end
       if not c[2] then return end
@@ -140,8 +149,10 @@ function P:RefreshAllData()
       local ax, ay = f(p[1][1], p[1][2])
       for k = 2, #p do
         local x, y = f(p[k][1], p[k][2])
-        paint:line(ax, ay, x, y, wd, col)
-        ax, ay = x, y
+        if k == #p or (x - ax) ^ 2 + (y - ay) ^ 2 >= gap then
+          paint:line(ax, ay, x, y, wd, col)
+          ax, ay = x, y
+        end
       end
     end
     drawn = drawn + 1
@@ -177,7 +188,9 @@ function P:RefreshAllData()
 end
 
 function P:OnMapChanged() self:RefreshAllData() end
-function P:OnCanvasScaleChanged() self:RefreshAllData() end
+function P:OnCanvasScaleChanged()
+  if self:GetMap():GetCanvasScale() ~= P.scale then self:RefreshAllData() end
+end
 function P:OnCanvasSizeChanged() self:RefreshAllData() end
 
 local function attach()
@@ -189,11 +202,35 @@ local function attach()
   tags:SetSize(1, 1)
   tags:SetPoint("TOPLEFT")
   WorldMapFrame:AddDataProvider(P)
+  local om = OpenMapAPI
+  if om and om.RegisterCallback then
+    om.RegisterCallback(P, "OpenMap_StitchedChanged", function() ns.redraw() end)
+  end
+  if om and om.RegisterMenuToggle then
+    om.RegisterMenuToggle("ZugZugGo", {
+      id = "route",
+      label = ns.L["Route on the world map"],
+      section = "ZugZugGo",
+      get = function() return ns.db.opt.map end,
+      set = function(on)
+        ns.db.opt.map = on and true or false
+        ns.redraw()
+      end,
+      onRightClick = function() ns.options() end,
+    })
+  end
 end
 
 function ns.mapInfo()
   if not layer then return "no layer" end
-  return format("layer vis %s lvl %d lines %d | %s", tostring(layer:IsVisible()), layer:GetFrameLevel(), paint.nl, P.why or "never refreshed")
+  local ms = 0
+  if WorldMapFrame:IsShown() then
+    local t = debugprofilestop()
+    P:RefreshAllData()
+    ms = debugprofilestop() - t
+  end
+  return format("layer vis %s lvl %d lines %d dots %d redraw %.2f ms | %s", tostring(layer:IsVisible()), layer:GetFrameLevel(), paint.nl, paint.nd, ms,
+    P.why or "never refreshed")
 end
 
 function ns.redraw()

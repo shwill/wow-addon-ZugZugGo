@@ -344,6 +344,10 @@ local function shim()
     opts = opts or {}
     if not (m and x and y) then return end
     local title = opts.title
+    local wp = opts.from == "OpenMap" and C_Map.GetUserWaypoint()
+    if wp and wp.uiMapID == m and math.abs(wp.position.x - x) < 1e-3 and math.abs(wp.position.y - y) < 1e-3 then
+      return { m, x, y, title = title, from = "OpenMap" }
+    end
     for u in pairs(uids) do
       if u[1] == m and u[2] == x and u[3] == y and u.title == title then return u end
     end

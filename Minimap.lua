@@ -133,6 +133,7 @@ ns.on("PLAYER_LOGIN", function()
   layer = CreateFrame("Frame", nil, Minimap)
   layer:SetAllPoints()
   layer:SetFrameLevel(Minimap:GetFrameLevel() + 5)
+  if C_AddOns.IsAddOnLoaded("OpenMap_MiniMap") then layer:SetIgnoreParentAlpha(true) end
   paint = ns.painter(layer, "CENTER")
   layer:SetScript("OnUpdate", function(_, e)
     last = last + e
