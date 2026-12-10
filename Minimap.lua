@@ -40,6 +40,19 @@ local function clipCircle(x1, y1, x2, y2, R)
 end
 
 local was = {}
+local omm
+
+local function frame()
+  local w, h = Minimap:GetSize()
+  if not omm then return w, h, 0, 0 end
+  local _, body = Minimap:GetPoint(1)
+  if not body or body == Minimap:GetParent() or not body.IsShown or not body:IsShown() then return w, h, 0, 0 end
+  local k = body:GetEffectiveScale() / Minimap:GetEffectiveScale()
+  local bx, by = body:GetCenter()
+  local mx, my = Minimap:GetCenter()
+  if not bx or not mx then return w, h, 0, 0 end
+  return body:GetWidth() * k, body:GetHeight() * k, bx * k - mx, by * k - my
+end
 
 local function clear()
   was.pts = nil
@@ -56,14 +69,15 @@ local function draw()
   if not r or IsInInstance() or ns.char.origin then return clear() end
   local px, py = ns.playerWorld(r.g)
   if not px then return clear() end
-  local w, h = Minimap:GetSize()
+  local w, h, ox, oy = frame()
   local view = C_Minimap.GetViewRadius()
-  local scale = (w / 2) / view
+  local scale = (Minimap:GetWidth() / 2) / view
   local rot = GetCVar("rotateMinimap") == "1" and GetPlayerFacing()
   if rot and issecretvalue(rot) then rot = nil end
   if was.pts == r.pts and was.i == r.i and was.rev == r.rev and was.px == px and was.py == py
-    and was.w == w and was.h == h and was.view == view and was.rot == rot then return end
+    and was.w == w and was.h == h and was.view == view and was.rot == rot and was.ox == ox and was.oy == oy and was.scale == scale then return end
   was.pts, was.i, was.rev, was.px, was.py, was.w, was.h, was.view, was.rot = r.pts, r.i, r.rev, px, py, w, h, view, rot
+  was.ox, was.oy, was.scale = ox, oy, scale
   paint:begin()
   local cs, sn = 1, 0
   if rot then cs, sn = cos(rot), sin(rot) end
@@ -72,17 +86,19 @@ local function draw()
     local sx, sy = -(y - py) * scale, (x - px) * scale
     return sx * cs + sy * sn, -sx * sn + sy * cs
   end
-  local list = ns.ahead(r, px, py, view * 1.5 + 60, true)
+  local far = (math.max(w, h) / 2 + math.max(math.abs(ox), math.abs(oy))) / scale
+  local list = ns.ahead(r, px, py, far * 1.5 + 60, true)
   local ax, ay = 0, 0
   for k = 2, #list do
     local bx, by = at(list[k][1], list[k][2])
     local x1, y1, x2, y2
-    if square then x1, y1, x2, y2 = clipSquare(ax, ay, bx, by, w / 2 - 2, h / 2 - 2)
-    else x1, y1, x2, y2 = clipCircle(ax, ay, bx, by, w / 2 - 2) end
-    if x1 then paint:line(x1, y1, x2, y2, 2) elseif k > 2 then break end
+    if square then x1, y1, x2, y2 = clipSquare(ax - ox, ay - oy, bx - ox, by - oy, w / 2 - 2, h / 2 - 2)
+    else x1, y1, x2, y2 = clipCircle(ax - ox, ay - oy, bx - ox, by - oy, w / 2 - 2) end
+    if x1 then paint:line(x1 + ox, y1 + oy, x2 + ox, y2 + oy, 2) elseif k > 2 then break end
     ax, ay = bx, by
   end
-  local inside = square and math.abs(ax) < w / 2 - 4 and math.abs(ay) < h / 2 - 4 or (not square and ax * ax + ay * ay < (w / 2 - 4) ^ 2)
+  local cx, cy = ax - ox, ay - oy
+  local inside = square and math.abs(cx) < w / 2 - 4 and math.abs(cy) < h / 2 - 4 or (not square and cx * cx + cy * cy < (w / 2 - 4) ^ 2)
   if inside and not (r.dest and r.dest.mini) then paint:dot(ax, ay, 9) end
   paint:finish()
 end
@@ -133,7 +149,8 @@ ns.on("PLAYER_LOGIN", function()
   layer = CreateFrame("Frame", nil, Minimap)
   layer:SetAllPoints()
   layer:SetFrameLevel(Minimap:GetFrameLevel() + 5)
-  if C_AddOns.IsAddOnLoaded("OpenMap_MiniMap") then layer:SetIgnoreParentAlpha(true) end
+  omm = C_AddOns.IsAddOnLoaded("OpenMap_MiniMap")
+  if omm then layer:SetIgnoreParentAlpha(true) end
   paint = ns.painter(layer, "CENTER")
   layer:SetScript("OnUpdate", function(_, e)
     last = last + e

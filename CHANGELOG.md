@@ -5,7 +5,7 @@
 - With OpenMap the route on the world map was drawn under OpenMap's map art: faint when zoomed out, hidden when zoomed in. It is now drawn on top of it
 - With OpenMap and without TomTom, a Ctrl-click on OpenMap's map no longer gives two stops at the same place
 - OpenMap's menu has a switch for the route on the world map (section ZugZugGo); right-click opens ZugZugGo's options
-- With OpenMap MiniMap the route on the minimap no longer fades away with the game's terrain
+- With OpenMap MiniMap the route on the minimap no longer fades away with the game's terrain, and zoomed far out it runs across the whole painted map
 - A long route on the world map costs less while you zoom and pan: bends closer than 4 pixels are drawn as one stretch, and a pan alone draws nothing again
 - While a route takes longer than a moment to work out, a spinning ring shows where the arrow is (in the middle of the screen with the arrow switched off), with a line from the goblin workshop under it
 
