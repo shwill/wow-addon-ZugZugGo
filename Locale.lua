@@ -55,6 +55,14 @@ local de = {
   ["Ctrl"] = "Strg",
   ["Open the world map (%s) and Ctrl-click where you want to go."] = "Öffne die Weltkarte (%s) und klick mit gedrückter Strg-Taste auf dein Ziel.",
   ["Follow the arrow to the next bend. The line on the map and the minimap shows the whole way."] = "Folge dem Pfeil zur nächsten Biegung. Die Linie auf Karte und Minimap zeigt den ganzen Weg.",
+  ["Arrow"] = "Pfeil",
+  ["The arrow on the screen with the distance and the time left."] = "Der Pfeil auf dem Bildschirm mit Entfernung und Restzeit.",
+  ["Arrow size"] = "Pfeilgröße",
+  ["How large the arrow and its text are."] = "Wie groß der Pfeil und sein Text sind.",
+  ["Route on the minimap"] = "Route auf der Minimap",
+  ["The line of the route on the minimap."] = "Die Linie der Route auf der Minimap.",
+  ["Route on the world map"] = "Route auf der Weltkarte",
+  ["The line of the route, its waypoints and their numbers on the world map."] = "Die Linie der Route, ihre Wegpunkte und deren Nummern auf der Weltkarte.",
   ["Ctrl-right-click the arrow to end the route."] = "Strg-Rechtsklick auf den Pfeil beendet die Route.",
 }
 

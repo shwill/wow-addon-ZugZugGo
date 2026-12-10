@@ -1,6 +1,6 @@
 # ZugZugGo
 
-Set a pin on the world map (Ctrl-click) and ZugZugGo plans the walk there along paths you can really take: around cliffs, up the switchback to the cave, over the bridge instead of through the river. The route is drawn on the world map and the minimap, and an arrow on the screen points to the next bend, turned by the camera. Your pin stays where you set it.
+Set a pin on the world map (Ctrl-click) and ZugZugGo plans the walk there along paths you can really take: around cliffs, up the switchback to the cave, over the bridge instead of through the river. The route is drawn on the world map and the minimap, and an arrow on the screen points along the way, turned by the camera: to the next bend, and past it where the way runs nearly straight. Your pin stays where you set it.
 
 A click on a quest in the quest tracker works like a pin: ZugZugGo leads you to where the game shows that quest. Click your pin again, or untrack the quest, and the quest route ends.
 
@@ -30,7 +30,7 @@ For a whole list, `/zug` opens a small window: paste any number of `/way` lines 
 
 ## How it gets its data
 
-The way graph is computed outside the game from the game's own collision geometry (a Recast navmesh of the zone). Every edge of the graph is a straight line that can be walked, so the arrow never points into a wall. A pin on a spot you cannot get to (a roof, behind a wall) counts as reached once you are within 40 yards of it and have not come closer for ten seconds. For routes into another zone, a small transit net knows where the zones meet and how far it is between those crossings; ZugZugGo plans over it and leads you leg by leg, the next zone's part when you get to the border. Where flying is faster, a leg leads to the flight master and ZugZugGo tells you where to fly; after the landing the walk goes on from there. Ships and zeppelins work the same way; ZugZugGo does not know when one arrives or leaves, the plan counts half a round trip of waiting. Mounted time uses the fastest ground speed seen while you were mounted. Water is crossed where that is short: a lake or a river yes, a long swim along the coast only where there is no way over land. In a zone that starts five or more levels above your character, the route keeps to the roads instead of cutting across the land where the mobs stand.
+The way graph is computed outside the game from the game's own collision geometry (a Recast navmesh of the zone). Every edge of the graph is a straight line that can be walked, so the route never runs through a wall; the arrow may cut a slight bend by a few yards. A pin on a spot you cannot get to (a roof, behind a wall) counts as reached once you are within 40 yards of it and have not come closer for ten seconds. For routes into another zone, a small transit net knows where the zones meet and how far it is between those crossings; ZugZugGo plans over it and leads you leg by leg, the next zone's part when you get to the border. Where flying is faster, a leg leads to the flight master and ZugZugGo tells you where to fly; after the landing the walk goes on from there. Ships and zeppelins work the same way; ZugZugGo does not know when one arrives or leaves, the plan counts half a round trip of waiting. The time on the arrow goes by the speed you have right now, with your mount, form or speed buff; the plan itself (walk or fly) uses the fastest ground speed seen while you were mounted. Water is crossed where that is short: a lake or a river yes, a long swim along the coast only where there is no way over land. In a zone that starts five or more levels above your character, the route keeps to the roads instead of cutting across the land where the mobs stand.
 
 Zones with a way graph: every zone of Kalimdor and the Eastern Kingdoms with the capital cities, and Zephras Isle. All of them ship in the addon (about 45 MB of memory).
 
@@ -48,6 +48,7 @@ Zones with a way graph: every zone of Kalimdor and the Eastern Kingdoms with the
 | `/zug log` | trail logging on or off (default off; when on, the planned route and the way you walked are kept in the saved variables, for finding errors in the graph) |
 | `/zug cam` | arrow follows the camera (default) or your character |
 | `/zug from` | test start: route from the current pin instead of from you; set a second pin as the destination (`/zug from off` ends it) |
+| `/zug options` | the options: arrow on or off and its size, route on the minimap on or off, route on the world map on or off (also under Options > AddOns > ZugZugGo) |
 | `/zug arrow` | put the arrow back to its place at the top (drag it to move it) |
 | `/zug debug` | positions, nearest graph node, route state |
 

@@ -93,6 +93,8 @@ function ns.yards(d)
   return format("%d yd", d + 0.5)
 end
 
+ns.OPT = { arrow = true, minimap = true, map = true, size = 100 }
+
 function ns.mountSpeed()
   return math.max(ns.char.mountSpeed or 0, 7 * 1.6)
 end
@@ -104,6 +106,10 @@ ns.on("ADDON_LOADED", function(name)
   ZugZugGoDB.log = nil
   ZugZugGoCharDB = ZugZugGoCharDB or {}
   ns.db, ns.char = ZugZugGoDB, ZugZugGoCharDB
+  ns.db.opt = ns.db.opt or {}
+  for k, v in pairs(ns.OPT) do
+    if ns.db.opt[k] == nil then ns.db.opt[k] = v end
+  end
 end)
 
 C_Timer.NewTicker(2, function()
@@ -128,6 +134,8 @@ SlashCmdList.ZUGZUGGO = function(msg)
     ns.setOrigin(arg ~= "off")
   elseif cmd == "arrow" then
     ns.resetArrow()
+  elseif cmd == "options" or cmd == "config" then
+    ns.options()
   elseif cmd == "help" then
     ns.tutorial()
   elseif cmd == "ui" then

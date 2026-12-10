@@ -4,6 +4,7 @@ local L = ns.L
 local ARRIVE, PASS, OFF, EPS, LOOK, SHORE = 10, 25, 40, 0.6, 200, 80
 local NEAR, WAIT = 40, 10
 local TAILS = 30
+local AIM, BEAM = 60, 4
 local sqrt = math.sqrt
 local route, ticker, trail
 local lastPlan, gen = 0, 0
@@ -240,6 +241,25 @@ local function tick()
 end
 
 function ns.route() return route end
+
+function ns.aim(px, py)
+  local p, i = route.pts, route.i
+  local tx, ty = p[i][1], p[i][2]
+  local run, k = d2(px, py, tx, ty), i
+  while k < #p and run < AIM do
+    local a, b = p[k], p[k + 1]
+    local seg = d2(a[1], a[2], b[1], b[2])
+    local f = seg > 0 and math.min(1, (AIM - run) / seg) or 1
+    local cx, cy = a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f
+    for m = i, k do
+      if segDist(p[m][1], p[m][2], px, py, cx, cy) > BEAM then return tx, ty end
+    end
+    tx, ty = cx, cy
+    if f < 1 then break end
+    run, k = run + seg, k + 1
+  end
+  return tx, ty
+end
 
 local function walk(ui, px, py, dx, dy, tnode, snode)
   local g = ns.graph(ui)

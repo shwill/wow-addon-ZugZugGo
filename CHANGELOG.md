@@ -1,5 +1,11 @@
 # ZugZugGo
 
+## Unreleased
+
+- Options (`/zug options`, or Options > AddOns > ZugZugGo): arrow on or off, arrow size from 50 to 150 %, route on the minimap on or off, route on the world map on or off
+- The arrow looks up to 60 yards ahead where the way runs nearly straight instead of pointing at every small bend, and turns to a new bend smoothly instead of snapping; on winding ways it still points at the next bend
+- The time on the arrow goes by your speed right now (mount, form, speed buff, swimming) instead of a fixed walking speed
+
 ## v1.3.0
 
 New

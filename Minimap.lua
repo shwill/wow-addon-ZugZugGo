@@ -48,6 +48,10 @@ local function clear()
 end
 
 local function draw()
+  if not ns.db.opt.minimap then
+    if paint.nl > 0 or paint.nd > 0 then clear() end
+    return
+  end
   local r = ns.route()
   if not r or IsInInstance() or ns.char.origin then return clear() end
   local px, py = ns.playerWorld(r.g)

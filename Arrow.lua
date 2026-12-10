@@ -12,10 +12,41 @@ local EYE = 1.8
 local psi, phi = 0, rad(30)
 local ga, gb = 0, rad(30)
 local shown, tilt = nil, pi / 2
+local asked, aimed, aimPts
+local TURN = 0.15
+
+local function scale() return ns.db.opt.size / 100 end
+
+local function place()
+  local a, s = ns.db.arrow, scale()
+  f:SetScale(s)
+  f:ClearAllPoints()
+  if a then f:SetPoint(a[1], UIParent, a[2], a[3] / s, a[4] / s) else f:SetPoint("TOP", UIParent, "TOP", 0, -100 / s) end
+end
+
+local function bearing(r, px, py, e)
+  local tx, ty = ns.aim(px, py)
+  local raw = atan2(ty - py, tx - px)
+  if aimPts ~= r.pts or not aimed then
+    aimPts, aimed = r.pts, raw
+  else
+    local d = (raw - aimed + pi) % (2 * pi) - pi
+    aimed = aimed + (abs(d) > 1.5 and d or d * (1 - math.exp(-e / TURN)))
+  end
+  return aimed
+end
+
+local function pace()
+  local _, run, _, swim = GetUnitSpeed("player")
+  local v = IsSwimming() and swim or run
+  if v and not issecretvalue(v) and v > 1 then return v end
+  return IsMounted() and ns.mountSpeed() or 7
+end
 
 local function save()
   local p, _, rp, x, y = f:GetPoint()
-  ns.db.arrow = { p, rp, x, y }
+  local s = scale()
+  ns.db.arrow = { p, rp, x * s, y * s }
 end
 
 -- the arrow lies on the ground: turned by psi (clockwise from straight ahead), seen from a camera pitched down by phi
@@ -104,14 +135,13 @@ local function solve(d, xs, ys, zoom, F)
   return ba, bb
 end
 
-local function fromCamera(r, px, py)
+local function fromCamera(r, px, py, to)
   if not (C_Navigation and C_Navigation.GetFrame) then return end
   local tx, ty = ns.anchor(r.g.cont)
   if not tx then return end
   local d = sqrt((tx - px) ^ 2 + (ty - py) ^ 2)
   if d < 5 then return end
-  local t = r.pts[r.i]
-  local turn = atan2(ty - py, tx - px) - atan2(t[2] - py, t[1] - px)
+  local turn = atan2(ty - py, tx - px) - to
   local nav = C_Navigation.GetFrame()
   if not nav or not C_Navigation.HasValidScreenPosition() then return end
   local us = UIParent:GetEffectiveScale()
@@ -136,11 +166,10 @@ local function fromCamera(r, px, py)
   return true
 end
 
-local function fromFacing(r, px, py)
+local function fromFacing(to)
   local face = GetPlayerFacing()
   if not face or issecretvalue(face) then return end
-  local t = r.pts[r.i]
-  psi = -(atan2(t[2] - py, t[1] - px) - face)
+  psi = -(to - face)
   phi = pi / 2
   return true
 end
@@ -148,8 +177,7 @@ end
 local function build()
   f = CreateFrame("Frame", "ZugZugGoArrow", UIParent)
   f:SetSize(120, 120)
-  local a = ns.db.arrow
-  if a then f:SetPoint(a[1], UIParent, a[2], a[3], a[4]) else f:SetPoint("TOP", UIParent, "TOP", 0, -100) end
+  place()
   f:SetMovable(true)
   f:EnableMouse(true)
   f:RegisterForDrag("LeftButton")
@@ -212,14 +240,15 @@ local function build()
   f:SetScript("OnUpdate", function(_, e)
     acc = acc + e
     if acc < 0.02 then return end
-    acc = 0
+    e, acc = acc, 0
     local r = ns.route()
     if not r then f:Hide() return end
     if IsInInstance() then return seen(false) end
     local px, py = ns.playerWorld(r.g)
     if not px then return seen(false) end
     seen(true)
-    local ok = ns.char.mode ~= "char" and fromCamera(r, px, py) or fromFacing(r, px, py)
+    local to = bearing(r, px, py, e)
+    local ok = ns.char.mode ~= "char" and fromCamera(r, px, py, to) or fromFacing(to)
     if ok then
       if not shown then shown = psi end
       local d = (psi - shown + pi) % (2 * pi) - pi
@@ -233,24 +262,27 @@ local function build()
     end
     local left = ns.remaining(px, py)
     dist:SetText(ns.yards(left))
-    local speed = IsMounted() and ns.mountSpeed() or 7
     local st = ns.stops()
     local head = st[1] and (st[1].title or #st > 1) and ns.stopLabel(st[1]) .. (#st > 1 and format(" (+%d)", #st - 1) or "") .. "  ·  " or ""
-    info:SetText(head .. ns.clock(left / speed + (r.afterSec or 0)))
+    info:SetText(head .. ns.clock(left / pace() + (r.afterSec or 0)))
   end)
   f:Hide()
 end
 
 function ns.showArrow(on)
   if not f then build() end
-  if on then f:Show() else f:Hide() end
+  if on ~= nil then asked = on end
+  if asked and ns.db.opt.arrow then f:Show() else f:Hide() end
+end
+
+function ns.sizeArrow()
+  if f then place() end
 end
 
 function ns.resetArrow()
   if not f then build() end
   ns.db.arrow = nil
-  f:ClearAllPoints()
-  f:SetPoint("TOP", UIParent, "TOP", 0, -100)
+  place()
 end
 
 function ns.arrowInfo()
