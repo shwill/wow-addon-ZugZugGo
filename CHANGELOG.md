@@ -5,7 +5,7 @@
 - Options (`/zug options`, or Options > AddOns > ZugZugGo): arrow on or off, arrow size from 50 to 150 % (the text under it keeps its size), route on the minimap on or off, route on the world map on or off
 - The arrow points at a spot that glides along the route ahead of you instead of at the next bend: up to 60 yards ahead on a straight way, only a few yards on a winding one, so it turns calmly and no longer swings when you walk a little beside the line
 - The help window (`/zug help`) says how ZugZugGo learns your flight points (open the flight map once with each character) and where the options are
-- Ctrl-click a spot on the minimap (an ore vein, a herb, anything you see there) and ZugZugGo leads you to it; the destination you had before stays and comes next. Can be switched off in the options
+- Ctrl-click a spot on the minimap (an ore vein, a herb, anything you see there) and ZugZugGo leads you to it; the destination you had before stays and comes next. No ping is sent for it. Can be switched off in the options
 - Ctrl-click on the world map sets your pin also on top of a map icon that swallows the click (a flight master's icon, for one)
 - A waypoint another addon sets as the place to go now (Questie: Ctrl-click on one of its map icons) becomes the destination and takes the place of your map pin, instead of queueing up behind it as waypoint 2
 - The time on the arrow goes by your speed right now (mount, form, speed buff, swimming) instead of a fixed walking speed

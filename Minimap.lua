@@ -125,6 +125,11 @@ function ns.redrawMinimap()
 end
 
 ns.on("PLAYER_LOGIN", function()
+  local ping = Minimap:GetScript("OnMouseUp")
+  Minimap:SetScript("OnMouseUp", function(self, button, ...)
+    if button == "LeftButton" and IsControlKeyDown() and ns.db.opt.click and not IsInInstance() then return end
+    if ping then return ping(self, button, ...) end
+  end)
   layer = CreateFrame("Frame", nil, Minimap)
   layer:SetAllPoints()
   layer:SetFrameLevel(Minimap:GetFrameLevel() + 5)
