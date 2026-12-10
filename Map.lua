@@ -58,6 +58,8 @@ function P:RefreshAllData()
   if not layer then return end
   paint:begin()
   numbers()
+  P.why = "switched off"
+  if not ns.db.opt.map then return paint:finish() end
   local r = ns.route()
   local map = self:GetMap()
   local m = map:GetMapID()

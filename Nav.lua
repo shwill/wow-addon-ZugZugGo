@@ -4,6 +4,7 @@ local L = ns.L
 local ARRIVE, PASS, OFF, EPS, LOOK, SHORE = 10, 25, 40, 0.6, 200, 80
 local NEAR, WAIT = 40, 10
 local TAILS = 30
+local AIM, BEAM, NEAREST, FOOT = 60, 4, 6, 40
 local sqrt = math.sqrt
 local route, ticker, trail
 local lastPlan, gen = 0, 0
@@ -240,6 +241,50 @@ local function tick()
 end
 
 function ns.route() return route end
+
+local function bulge(p, from, to, qx, qy, cx, cy)
+  local w = 0
+  for m = from, to do w = math.max(w, segDist(p[m][1], p[m][2], qx, qy, cx, cy)) end
+  return w
+end
+
+function ns.aim(px, py)
+  local p, i = route.pts, route.i
+  local bd, bk, bt, run = math.huge, i, 0, 0
+  for k = math.max(2, i - 1), #p do
+    local a, b = p[k - 1], p[k]
+    local dx, dy = b[1] - a[1], b[2] - a[2]
+    local l = dx * dx + dy * dy
+    local t = l > 0 and math.max(0, math.min(1, ((px - a[1]) * dx + (py - a[2]) * dy) / l)) or 0
+    local d = d2(px, py, a[1] + t * dx, a[2] + t * dy)
+    if d < bd - 0.01 then bd, bk, bt = d, k, t end
+    if k >= i then run = run + sqrt(l) end
+    if run > FOOT then break end
+  end
+  local a, b = p[bk - 1], p[bk]
+  local qx, qy = a[1] + bt * (b[1] - a[1]), a[2] + bt * (b[2] - a[2])
+  local tx, ty, fx, fy, k = qx, qy, qx, qy, bk
+  run = 0
+  while k <= #p and run < AIM do
+    local n = p[k]
+    local seg = d2(fx, fy, n[1], n[2])
+    local f = seg > 0 and math.min(1, (AIM - run) / seg) or 1
+    local cx, cy = fx + (n[1] - fx) * f, fy + (n[2] - fy) * f
+    if bulge(p, bk, k - 1, qx, qy, cx, cy) > BEAM then
+      local lo, hi = 0, f
+      for _ = 1, 7 do
+        local mid = (lo + hi) / 2
+        if bulge(p, bk, k - 1, qx, qy, fx + (n[1] - fx) * mid, fy + (n[2] - fy) * mid) > BEAM then hi = mid else lo = mid end
+      end
+      local g = math.max(lo, run < NEAREST and seg > 0 and math.min(1, (NEAREST - run) / seg) or 0)
+      return fx + (n[1] - fx) * g, fy + (n[2] - fy) * g
+    end
+    tx, ty = cx, cy
+    if f < 1 then break end
+    run, fx, fy, k = run + seg, n[1], n[2], k + 1
+  end
+  return tx, ty
+end
 
 local function walk(ui, px, py, dx, dy, tnode, snode)
   local g = ns.graph(ui)

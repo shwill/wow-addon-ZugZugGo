@@ -3,7 +3,7 @@ local L = ns.L
 
 local W, PAD, SLOT = 380, 14, 84
 local GOLD = { 1, 0.82, 0 }
-local win, rows, foot, step, since, ticker
+local win, rows, foot, note, step, since, ticker
 
 local function cap(parent, text)
   local c = CreateFrame("Frame", nil, parent, "BackdropTemplate")
@@ -87,6 +87,9 @@ local function paint()
     r:SetSize(W - 2 * PAD, h)
     y = y - h - 4
   end
+  note:ClearAllPoints()
+  note:SetPoint("TOPLEFT", PAD + 4, y - 4)
+  y = y - note:GetStringHeight() - 10
   foot:SetShown(step > #rows)
   foot:ClearAllPoints()
   foot:SetPoint("TOPLEFT", PAD + 4, y - 4)
@@ -125,6 +128,13 @@ local function build()
     row(win, 2, L["Follow the arrow to the next bend. The line on the map and the minimap shows the whole way."], "arrow"),
     row(win, 3, L["Ctrl-right-click the arrow to end the route."], "newplayertutorial-icon-mouse-rightbutton"),
   }
+  note = win:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  note:SetWidth(W - 2 * PAD - 8)
+  note:SetJustifyH("LEFT")
+  note:SetSpacing(2)
+  local fly = "Flights: open the flight map at a flight master once with each character. "
+    .. "From then on ZugZugGo knows your flight points and plans flights into the route."
+  note:SetText(L[fly] .. "\n\n" .. L["/zug options: arrow on or off and its size, lines on the map and the minimap on or off."])
   foot = win:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
   foot:SetWidth(W - 2 * PAD - 8)
   foot:SetJustifyH("LEFT")

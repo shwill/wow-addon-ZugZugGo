@@ -227,3 +227,34 @@ function ns.toggleUI()
     win:Show()
   end
 end
+
+local category
+
+local function register()
+  if category or not (Settings and Settings.RegisterVerticalLayoutCategory) then return end
+  category = Settings.RegisterVerticalLayoutCategory("ZugZugGo")
+  local function setting(key, kind, name, apply)
+    local s = Settings.RegisterAddOnSetting(category, "ZugZugGo_" .. key, key, ns.db.opt, kind, name, ns.OPT[key])
+    s:SetValueChangedCallback(apply)
+    return s
+  end
+  local bool, num = Settings.VarType.Boolean, Settings.VarType.Number
+  Settings.CreateCheckbox(category, setting("arrow", bool, L["Arrow"], function() ns.showArrow() end),
+    L["The arrow on the screen with the distance and the time left."])
+  local sizes = Settings.CreateSliderOptions(50, 150, 10)
+  sizes:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(v) return format("%d%%", v) end)
+  Settings.CreateSlider(category, setting("size", num, L["Arrow size"], function() ns.sizeArrow() end), sizes,
+    L["How large the arrow and its text are."])
+  Settings.CreateCheckbox(category, setting("minimap", bool, L["Route on the minimap"], function() ns.redraw() end),
+    L["The line of the route on the minimap."])
+  Settings.CreateCheckbox(category, setting("map", bool, L["Route on the world map"], function() ns.redraw() end),
+    L["The line of the route, its waypoints and their numbers on the world map."])
+  Settings.RegisterAddOnCategory(category)
+end
+
+function ns.options()
+  register()
+  if category then Settings.OpenToCategory(category:GetID()) end
+end
+
+ns.on("PLAYER_LOGIN", register)
