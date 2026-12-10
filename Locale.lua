@@ -65,6 +65,9 @@ local de = {
   ["The line of the route on the minimap."] = "Die Linie der Route auf der Minimap.",
   ["Route on the world map"] = "Route auf der Weltkarte",
   ["The line of the route, its waypoints and their numbers on the world map."] = "Die Linie der Route, ihre Wegpunkte und deren Nummern auf der Weltkarte.",
+  ["Spot on the minimap"] = "Punkt auf der Minimap",
+  ["Ctrl-click on the minimap"] = "Strg-Klick auf die Minimap",
+  ["Ctrl-click a spot on the minimap (an ore vein, a herb) to be led there. An earlier destination stays and comes next."] = "Strg-Klick auf einen Punkt der Minimap (eine Erzader, ein Kraut) führt dich dorthin. Ein früheres Ziel bleibt und kommt danach.",
   ["Ctrl-right-click the arrow to end the route."] = "Strg-Rechtsklick auf den Pfeil beendet die Route.",
 }
 

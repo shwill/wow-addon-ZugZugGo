@@ -2,6 +2,8 @@
 
 Set a pin on the world map (Ctrl-click) and ZugZugGo plans the walk there along paths you can really take: around cliffs, up the switchback to the cave, over the bridge instead of through the river. The route is drawn on the world map and the minimap, and an arrow on the screen points along the way, turned by the camera: at a spot on the route ahead of you, far ahead on a straight way and close on a winding one. Your pin stays where you set it.
 
+The minimap works too: Ctrl-click a spot on it, an ore vein or a herb you see there, and the route leads to it. If you were on your way somewhere, that destination stays and comes next once you have arrived at the spot. The game's ping, which every other click on the minimap sends, is left out for it.
+
 A click on a quest in the quest tracker works like a pin: ZugZugGo leads you to where the game shows that quest. Click your pin again, or untrack the quest, and the quest route ends.
 
 ```
@@ -48,7 +50,7 @@ Zones with a way graph: every zone of Kalimdor and the Eastern Kingdoms with the
 | `/zug log` | trail logging on or off (default off; when on, the planned route and the way you walked are kept in the saved variables, for finding errors in the graph) |
 | `/zug cam` | arrow follows the camera (default) or your character |
 | `/zug from` | test start: route from the current pin instead of from you; set a second pin as the destination (`/zug from off` ends it) |
-| `/zug options` | the options: arrow on or off and its size, route on the minimap on or off, route on the world map on or off (also under Options > AddOns > ZugZugGo) |
+| `/zug options` | the options: arrow on or off and its size, route on the minimap on or off, route on the world map on or off, Ctrl-click on the minimap on or off (also under Options > AddOns > ZugZugGo) |
 | `/zug arrow` | put the arrow back to its place at the top (drag it to move it) |
 | `/zug debug` | positions, nearest graph node, route state |
 

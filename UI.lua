@@ -249,6 +249,8 @@ local function register()
     L["The line of the route on the minimap."])
   Settings.CreateCheckbox(category, setting("map", bool, L["Route on the world map"], function() ns.redraw() end),
     L["The line of the route, its waypoints and their numbers on the world map."])
+  Settings.CreateCheckbox(category, setting("click", bool, L["Ctrl-click on the minimap"], function() end),
+    L["Ctrl-click a spot on the minimap (an ore vein, a herb) to be led there. An earlier destination stays and comes next."])
   Settings.RegisterAddOnCategory(category)
 end
 

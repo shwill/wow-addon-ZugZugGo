@@ -83,15 +83,53 @@ local function draw()
     ax, ay = bx, by
   end
   local inside = square and math.abs(ax) < w / 2 - 4 and math.abs(ay) < h / 2 - 4 or (not square and ax * ax + ay * ay < (w / 2 - 4) ^ 2)
-  if inside then paint:dot(ax, ay, 9) end
+  if inside and not (r.dest and r.dest.mini) then paint:dot(ax, ay, 9) end
   paint:finish()
 end
+
+local function click(button)
+  if button ~= "LeftButton" or not IsControlKeyDown() or not ns.db.opt.click or IsInInstance() then return end
+  if not Minimap:IsVisible() or not Minimap:IsMouseOver() then return end
+  local f = GetMouseFoci()[1]
+  if f and f ~= Minimap and f:HasScript("OnClick") and f:GetScript("OnClick") then return end
+  local px, py, cont = ns.here()
+  if not px then return end
+  local s = Minimap:GetEffectiveScale()
+  local cx, cy = GetCursorPosition()
+  local mx, my = Minimap:GetCenter()
+  local rx, ry = cx / s - mx, cy / s - my
+  local w, h = Minimap:GetSize()
+  local square = GetMinimapShape and GetMinimapShape() == "SQUARE"
+  if square and (math.abs(rx) > w / 2 or math.abs(ry) > h / 2) or not square and rx * rx + ry * ry > (w / 2) ^ 2 then return end
+  local scale = (w / 2) / C_Minimap.GetViewRadius()
+  local rot = GetCVar("rotateMinimap") == "1" and GetPlayerFacing()
+  if rot and issecretvalue(rot) then return end
+  local cs, sn = 1, 0
+  if rot then cs, sn = cos(rot), sin(rot) end
+  local sx, sy = rx * cs - ry * sn, rx * sn + ry * cs
+  local stop = { px + sy / scale, py - sx / scale, cont, map = C_Map.GetBestMapForUnit("player"), mini = true }
+  stop.title, stop.from = ns.L["Spot on the minimap"], "minimap"
+  local list, rest = {}, {}
+  for _, o in ipairs(ns.stops()) do
+    if o.corpse then list[#list + 1] = o elseif not o.mini then rest[#rest + 1] = o end
+  end
+  list[#list + 1] = stop
+  for _, o in ipairs(rest) do list[#list + 1] = o end
+  ns.setStops(list)
+end
+
+ns.on("GLOBAL_MOUSE_UP", click)
 
 function ns.redrawMinimap()
   if paint then draw() end
 end
 
 ns.on("PLAYER_LOGIN", function()
+  local ping = Minimap:GetScript("OnMouseUp")
+  Minimap:SetScript("OnMouseUp", function(self, button, ...)
+    if button == "LeftButton" and IsControlKeyDown() and ns.db.opt.click and not IsInInstance() then return end
+    if ping then return ping(self, button, ...) end
+  end)
   layer = CreateFrame("Frame", nil, Minimap)
   layer:SetAllPoints()
   layer:SetFrameLevel(Minimap:GetFrameLevel() + 5)
