@@ -93,7 +93,7 @@ function ns.yards(d)
   return format("%d yd", d + 0.5)
 end
 
-ns.OPT = { arrow = true, minimap = true, map = true, size = 100 }
+ns.OPT = { arrow = true, minimap = true, map = true, size = 100, click = true }
 
 function ns.mountSpeed()
   return math.max(ns.char.mountSpeed or 0, 7 * 1.6)
