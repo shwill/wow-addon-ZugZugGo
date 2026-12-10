@@ -77,7 +77,7 @@ ZugZugGo has a global table `ZugZugGo`. Coordinates are 0 to 1 on a uiMapID.
 | `ZugZugGo:GetDistance()` | yards left on the current route |
 | `ZugZugGo.RegisterCallback(owner, event, fn)` | events `StopAdded`, `StopRemoved` (stop, reached), `StopReached` (stop, left), `TargetChanged` (stop or nil) |
 
-Without TomTom, ZugZugGo also offers the common part of TomTom's API under `TomTom`, so addons that set TomTom waypoints lead you through ZugZugGo: `AddWaypoint`, `SetCustomWaypoint`, `AddWaypointToCurrentZone`, `RemoveWaypoint`, `ClearWaypoint`, `IsValidWaypoint`, `WaypointExists`, `SetCrazyArrow`, `ClearCrazyArrowPoint`, `GetDistanceToWaypoint`, `GetCurrentPlayerPosition` and the callbacks `WaypointAdded`, `WaypointRemoved`, `ArrowTargetChanged`. `TomTom.ZugZugGo` is `true` there. TomTom's arrow controls (`HijackCrazyArrow` and the like) and its settings are not emulated.
+Without TomTom, ZugZugGo also offers the common part of TomTom's API under `TomTom`, so addons that set TomTom waypoints lead you through ZugZugGo: `AddWaypoint`, `SetCustomWaypoint`, `AddWaypointToCurrentZone`, `RemoveWaypoint`, `ClearWaypoint`, `IsValidWaypoint`, `WaypointExists`, `SetCrazyArrow`, `ClearCrazyArrowPoint`, `GetDistanceToWaypoint`, `GetCurrentPlayerPosition` and the callbacks `WaypointAdded`, `WaypointRemoved`, `ArrowTargetChanged`. `TomTom.ZugZugGo` is `true` there. A waypoint added with `crazy = true` (as Questie does on a Ctrl-click on one of its map icons) becomes the destination at once and takes the place of a map pin; others are appended to the chain. TomTom's arrow controls (`HijackCrazyArrow` and the like) and its settings are not emulated.
 
 ## Install
 

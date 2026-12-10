@@ -358,7 +358,18 @@ local function shim()
     for k, v in pairs(opts) do u[k] = v end
     u.title, u.from = title, opts.from or opts.source or "?"
     uids[u] = s
-    if new then ns.addStop(s) end
+    if new and opts.crazy then
+      local list, rest, pin = {}, {}, nil
+      for _, o in ipairs(ns.stops()) do
+        if o.corpse then list[#list + 1] = o elseif o.pin then pin = true else rest[#rest + 1] = o end
+      end
+      list[#list + 1] = s
+      for _, o in ipairs(rest) do list[#list + 1] = o end
+      ns.setStops(list)
+      if pin then ns.dropPin() end
+    elseif new then
+      ns.addStop(s)
+    end
     tfire("WaypointAdded", u)
     return u
   end
