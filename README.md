@@ -1,6 +1,6 @@
 # ZugZugGo
 
-Set a pin on the world map (Ctrl-click) and ZugZugGo plans the walk there along paths you can really take: around cliffs, up the switchback to the cave, over the bridge instead of through the river. The route is drawn on the world map and the minimap, and an arrow on the screen points along the way, turned by the camera: to the next bend, and past it where the way runs nearly straight. Your pin stays where you set it.
+Set a pin on the world map (Ctrl-click) and ZugZugGo plans the walk there along paths you can really take: around cliffs, up the switchback to the cave, over the bridge instead of through the river. The route is drawn on the world map and the minimap, and an arrow on the screen points along the way, turned by the camera: at a spot on the route ahead of you, far ahead on a straight way and close on a winding one. Your pin stays where you set it.
 
 A click on a quest in the quest tracker works like a pin: ZugZugGo leads you to where the game shows that quest. Click your pin again, or untrack the quest, and the quest route ends.
 

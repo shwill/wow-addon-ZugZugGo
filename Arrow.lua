@@ -1,7 +1,7 @@
 local _, ns = ...
 local L = ns.L
 
-local f, tex, dist, info
+local f, tex, dist, info, text
 local sides, shade = {}, nil
 local top, half, bevels = {}, nil, {}
 local LIGHT = { -0.55, 0.83 }
@@ -20,6 +20,7 @@ local function scale() return ns.db.opt.size / 100 end
 local function place()
   local a, s = ns.db.arrow, scale()
   f:SetScale(s)
+  text:SetScale(1 / s)
   f:ClearAllPoints()
   if a then f:SetPoint(a[1], UIParent, a[2], a[3] / s, a[4] / s) else f:SetPoint("TOP", UIParent, "TOP", 0, -100 / s) end
 end
@@ -177,7 +178,6 @@ end
 local function build()
   f = CreateFrame("Frame", "ZugZugGoArrow", UIParent)
   f:SetSize(120, 120)
-  place()
   f:SetMovable(true)
   f:EnableMouse(true)
   f:RegisterForDrag("LeftButton")
@@ -221,13 +221,17 @@ local function build()
     t:SetVertexColor(ns.FILL[1] * k, ns.FILL[2] * k, ns.FILL[3] * k)
     sides[i] = t
   end
-  dist = f:CreateFontString(nil, "OVERLAY")
+  text = CreateFrame("Frame", nil, f)
+  text:SetSize(1, 1)
+  text:SetPoint("TOP", tex, "BOTTOM", 0, 2)
+  dist = text:CreateFontString(nil, "OVERLAY")
   dist:SetFont("Fonts\\FRIZQT__.TTF", 15, "OUTLINE")
-  dist:SetPoint("TOP", tex, "BOTTOM", 0, 2)
-  info = f:CreateFontString(nil, "OVERLAY")
+  dist:SetPoint("TOP")
+  info = text:CreateFontString(nil, "OVERLAY")
   info:SetFont("Fonts\\FRIZQT__.TTF", 11, "OUTLINE")
   info:SetPoint("TOP", dist, "BOTTOM", 0, -2)
   info:SetTextColor(0.85, 0.85, 0.85)
+  place()
   local acc = 0
   local live = true
   local function seen(on)

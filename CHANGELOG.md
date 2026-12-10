@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- Options (`/zug options`, or Options > AddOns > ZugZugGo): arrow on or off, arrow size from 50 to 150 %, route on the minimap on or off, route on the world map on or off
-- The arrow looks up to 60 yards ahead where the way runs nearly straight instead of pointing at every small bend, and turns to a new bend smoothly instead of snapping; on winding ways it still points at the next bend
+- Options (`/zug options`, or Options > AddOns > ZugZugGo): arrow on or off, arrow size from 50 to 150 % (the text under it keeps its size), route on the minimap on or off, route on the world map on or off
+- The arrow points at a spot that glides along the route ahead of you instead of at the next bend: up to 60 yards ahead on a straight way, only a few yards on a winding one, so it turns calmly and no longer swings when you walk a little beside the line
 - The help window (`/zug help`) says how ZugZugGo learns your flight points (open the flight map once with each character) and where the options are
 - The time on the arrow goes by your speed right now (mount, form, speed buff, swimming) instead of a fixed walking speed
 
