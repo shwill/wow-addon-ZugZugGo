@@ -132,8 +132,9 @@ local function build()
   note:SetWidth(W - 2 * PAD - 8)
   note:SetJustifyH("LEFT")
   note:SetSpacing(2)
-  note:SetText(L["Flights: open the flight map at a flight master once with each character. From then on ZugZugGo knows your flight points and plans flights into the route."]
-    .. "\n\n" .. L["/zug options: arrow on or off and its size, lines on the map and the minimap on or off."])
+  local fly = "Flights: open the flight map at a flight master once with each character. "
+    .. "From then on ZugZugGo knows your flight points and plans flights into the route."
+  note:SetText(L[fly] .. "\n\n" .. L["/zug options: arrow on or off and its size, lines on the map and the minimap on or off."])
   foot = win:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
   foot:SetWidth(W - 2 * PAD - 8)
   foot:SetJustifyH("LEFT")
