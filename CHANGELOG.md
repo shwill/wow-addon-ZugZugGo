@@ -7,6 +7,7 @@
 - OpenMap's menu has a switch for the route on the world map (section ZugZugGo); right-click opens ZugZugGo's options
 - With OpenMap MiniMap the route on the minimap no longer fades away with the game's terrain, and zoomed far out it runs across the whole painted map
 - A long route on the world map costs less while you zoom and pan: bends closer than 4 pixels are drawn as one stretch, and a pan alone draws nothing again
+- In the game's addon list ZugZugGo is filed under Map and shows its logo
 - While a route takes longer than a moment to work out, a spinning ring shows where the arrow is (in the middle of the screen with the arrow switched off), with a line from the goblin workshop under it
 
 ## v1.4.0
