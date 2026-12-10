@@ -211,6 +211,7 @@ local function attach()
       id = "route",
       label = ns.L["Route on the world map"],
       section = "ZugZugGo",
+      icon = ns.MEDIA .. "logo",
       get = function() return ns.db.opt.map end,
       set = function(on)
         ns.db.opt.map = on and true or false
