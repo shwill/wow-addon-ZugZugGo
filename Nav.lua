@@ -3,6 +3,7 @@ local L = ns.L
 
 local ARRIVE, PASS, OFF, EPS, LOOK, SHORE = 10, 25, 40, 0.6, 200, 80
 local NEAR, WAIT = 40, 10
+local SPOT, WORK = 18, 30
 local TAILS = 30
 local AIM, BEAM, NEAREST, FOOT = 60, 4, 6, 40
 local sqrt = math.sqrt
@@ -204,7 +205,7 @@ local function tick()
   local p, i = route.pts, route.i
   while i <= #p do
     local to = i < #p and ahead(p, i, px, py)
-    if d2(px, py, p[i][1], p[i][2]) <= ARRIVE then
+    if d2(px, py, p[i][1], p[i][2]) <= (i == #p and route.dest.mini and SPOT or ARRIVE) then
       i = i + 1
     elseif to then
       i = to
@@ -239,6 +240,17 @@ local function tick()
     end
   end
 end
+
+local function atWork(unit)
+  local r = route
+  if unit ~= "player" or not r or not r.dest.mini or not r.px or r.flying or r.sailing or r.legs and r.leg < #r.legs then return end
+  if d2(r.px, r.py, r.dest[1], r.dest[2]) > WORK then return end
+  endTrail("arrived")
+  ns.arrived(r.dest)
+end
+
+ns.on("UNIT_SPELLCAST_START", atWork)
+ns.on("UNIT_SPELLCAST_CHANNEL_START", atWork)
 
 function ns.route() return route end
 
