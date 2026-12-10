@@ -63,8 +63,15 @@ Zones with a way graph: every zone of Kalimdor and the Eastern Kingdoms with the
 - Ships and zeppelins: no timetable. The plan counts half a round trip of waiting at the dock, so the time shown for such a route is an average.
 - Flight paths count only after you have opened the flight map at a flight master once (that is when the game tells addons which ones you know). Flight times are worked out from the length of the line the taxi flies.
 - Quests: those the game itself shows a place for. A dungeon or raid quest without one leads to the entrance of the dungeon it is filed under in the quest log; other quests without a place give no route. A quest the game starts tracking on its own when you accept it starts a route only when no route or waypoint is active; otherwise click it.
+- A long route (across zones, with flights or ships) can take a second or two to work out. A spinning ring shows meanwhile where the arrow is, or in the middle of the screen if the arrow is switched off.
 - The arrow turns with the camera as long as the game's marker for your pin or quest is on the screen; otherwise it goes by the direction your character faces.
 - Not in the graph: jumping down, swimming in deep water, doors and other moving objects, hostile mobs.
+
+## With OpenMap
+
+ZugZugGo works with OpenMap's stitched world map: the route is drawn on top of OpenMap's map art at every zoom, also across the zones next to the one you are in. A Ctrl-click on OpenMap's map drops one of OpenMap's own pins; the pin OpenMap follows is the game's map pin, and that is where ZugZugGo leads you. OpenMap's menu has a switch "Route on the world map" in a section ZugZugGo (right-click: ZugZugGo's options).
+
+If you open the map while you are in combat, OpenMap shows it on a frame of its own and the route does not show on the world map until the fight is over (a map that was open before the fight keeps it; the arrow and the minimap line go on). The same holds with the game's Gamepad UI.
 
 ## For other addons
 

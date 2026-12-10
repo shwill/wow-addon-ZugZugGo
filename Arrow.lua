@@ -273,10 +273,92 @@ local function build()
   f:Hide()
 end
 
+local QUIPS = {
+  "Hold on, the map is upside down.",
+  "Measuring the road with a piece of string...",
+  "Who took the good compass?",
+  "Asking a kodo for directions.",
+  "Time is money, friend. Almost done.",
+  "Oiling the cogs of the route machine.",
+  "The intern is counting the steps again.",
+  "Shortcut found. Shortcut exploded. Looking again.",
+  "Bribing the cartographers' guild...",
+  "Zug zug. Work work.",
+  "Checking for cliffs. You are welcome.",
+  "Nine out of ten goblins would walk this way.",
+  "Rounding up the corners. Corners are expensive.",
+  "Somebody sat on the blueprint.",
+  "Drawing the line with the good crayon.",
+  "Checking if the bridge is still there.",
+  "Two goblins, three opinions, one route.",
+  "Arguing with the zeppelin timetable...",
+  "Do not touch that lever. Not that one either.",
+  "Paying the troll at the bridge. Again.",
+  "Calculating... carry the one... drop the wrench.",
+  "The route is in here somewhere.",
+  "Satisfaction guaranteed. Refunds not.",
+  "Avoiding the murlocs. Mostly.",
+  "Sharpening the pencil with an axe.",
+  "Left at the big rock. No, the other big rock.",
+  "Winding up the gyrocompass...",
+  "Good routes take time. Cheap ones too.",
+}
+local spin, job, since, quip, said, saidAt
+
+local function say()
+  local k
+  repeat k = math.random(#QUIPS) until k ~= said
+  said, saidAt = k, GetTime()
+  quip:SetText(L[QUIPS[k]])
+end
+local watch = CreateFrame("Frame")
+watch:Hide()
+watch:SetScript("OnUpdate", function(self)
+  if not job or coroutine.status(job) == "dead" then
+    job = nil
+    if spin then spin:Hide() end
+    return self:Hide()
+  end
+  if spin and spin:IsShown() then
+    if GetTime() - saidAt > 2.5 then say() end
+    return
+  end
+  if GetTime() - since < 0.3 or IsInInstance() then return end
+  if not f then build() end
+  if not spin then
+    spin = CreateFrame("Frame", nil, UIParent, "SpinnerWithShadowTemplate")
+    quip = spin:CreateFontString(nil, "OVERLAY")
+    quip:SetFont("Fonts\\FRIZQT__.TTF", 12, "OUTLINE")
+    quip:SetTextColor(1, 0.93, 0.55)
+    quip:SetWidth(280)
+    quip:SetPoint("TOP", spin, "BOTTOM", 0, -6)
+  end
+  spin:ClearAllPoints()
+  say()
+  quip:SetShown(not (ns.db.opt.arrow and f:IsShown() and f:GetAlpha() > 0))
+  if not ns.db.opt.arrow then
+    spin:SetSize(48, 48)
+    spin:SetPoint("CENTER", UIParent, "CENTER")
+  elseif f:IsShown() and f:GetAlpha() > 0 then
+    spin:SetSize(22, 22)
+    spin:SetPoint("CENTER", tex, "TOPRIGHT", 6, -6)
+  else
+    spin:SetSize(48, 48)
+    spin:SetPoint("CENTER", tex, "CENTER")
+  end
+  spin:Show()
+end)
+
+function ns.busy(fn)
+  job, since = ns.run(fn), GetTime()
+  watch:Show()
+end
+
 function ns.showArrow(on)
   if not f then build() end
   if on ~= nil then asked = on end
   if asked and ns.db.opt.arrow then f:Show() else f:Hide() end
+  if spin then spin:Hide() end
 end
 
 function ns.sizeArrow()

@@ -303,6 +303,8 @@ runner:SetScript("OnUpdate", function(self)
 end)
 
 function ns.run(fn)
-  jobs[#jobs + 1] = coroutine.create(fn)
+  local co = coroutine.create(fn)
+  jobs[#jobs + 1] = co
   runner:Show()
+  return co
 end

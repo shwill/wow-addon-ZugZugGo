@@ -523,7 +523,7 @@ function ns.nextLeg()
   local from = h and d2(px, py, hx, hy) < 60 and ns.hubNode(leg.key, h) or nil
   r.pending = true
   local mine = gen
-  ns.run(function()
+  ns.busy(function()
     local tx, ty, tnode = ns.legTarget(leg, r.dest)
     local pts = walk(leg.key, px, py, tx, ty, tnode, from)
     if mine ~= gen or route ~= r then return end
@@ -590,7 +590,7 @@ function ns.plan(quiet, dest, auto)
   gen = gen + 1
   local mine = gen
   if both then
-    ns.run(function()
+    ns.busy(function()
       if mine ~= gen then return end
       local pts, total = walk(ui, px, py, dx, dy)
       if mine ~= gen then return end
@@ -617,7 +617,7 @@ function ns.plan(quiet, dest, auto)
   if not sk or not dk then
     return fail(format(L["Pin is outside the way graph of %s."], GetLocale() == "deDE" and raw.nameDE or raw.name))
   end
-  ns.run(function()
+  ns.busy(function()
     if mine ~= gen then return end
     local legs, sec, yd = ns.chain(sk, px, py, dk, dx, dy)
     if mine ~= gen then return end
