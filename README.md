@@ -71,7 +71,7 @@ Zones with a way graph: every zone of Kalimdor and the Eastern Kingdoms with the
 
 ZugZugGo works with OpenMap's stitched world map: the route is drawn on top of OpenMap's map art at every zoom, also across the zones next to the one you are in. A Ctrl-click on OpenMap's map drops one of OpenMap's own pins; the pin OpenMap follows is the game's map pin, and that is where ZugZugGo leads you. OpenMap's menu has a switch "Route on the world map" in a section ZugZugGo (right-click: ZugZugGo's options).
 
-While you are in combat, and with the game's Gamepad UI, OpenMap shows its map on a frame of its own; the route does not show on the world map then (the arrow and the minimap line go on).
+If you open the map while you are in combat, OpenMap shows it on a frame of its own and the route does not show on the world map until the fight is over (a map that was open before the fight keeps it; the arrow and the minimap line go on). The same holds with the game's Gamepad UI.
 
 ## For other addons
 
