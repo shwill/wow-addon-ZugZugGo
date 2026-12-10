@@ -159,6 +159,46 @@ ns.on("USER_WAYPOINT_UPDATED", function()
   aim()
 end)
 
+local press
+
+local function onCanvas(f)
+  local canvas = WorldMapFrame:GetCanvas()
+  for _ = 1, 8 do
+    if not f then return end
+    if f == canvas then return true end
+    f = f:GetParent()
+  end
+end
+
+ns.on("GLOBAL_MOUSE_DOWN", function(button)
+  press = nil
+  if button ~= "LeftButton" or not IsControlKeyDown() or not (WorldMapFrame and WorldMapFrame:IsShown()) then return end
+  local f = GetMouseFoci()[1]
+  if not f or f == WorldMapFrame.ScrollContainer or not onCanvas(f) then return end
+  if f.pinTemplate == "WaypointLocationPinTemplate" or f:HasScript("OnClick") and f:GetScript("OnClick") then return end
+  local wp = C_Map.GetUserWaypoint()
+  local x, y = GetCursorPosition()
+  press = { x, y, wp and wp.uiMapID, wp and wp.position.x, wp and wp.position.y }
+end)
+
+ns.on("GLOBAL_MOUSE_UP", function(button)
+  local p = press
+  press = nil
+  if not p or button ~= "LeftButton" or not WorldMapFrame:IsShown() then return end
+  local x, y = GetCursorPosition()
+  if abs(x - p[1]) > 4 or abs(y - p[2]) > 4 then return end
+  local sc = WorldMapFrame.ScrollContainer
+  local u, v = sc:NormalizeUIPosition(sc:GetCursorPosition())
+  local m = WorldMapFrame:GetMapID()
+  C_Timer.After(0.05, function()
+    local wp = C_Map.GetUserWaypoint()
+    if (wp and wp.uiMapID) ~= p[3] or wp and (wp.position.x ~= p[4] or wp.position.y ~= p[5]) then return end
+    if not m or not C_Map.CanSetUserWaypointOnMap(m) then return end
+    C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(m, u, v))
+    PlaySound(SOUNDKIT.UI_MAP_WAYPOINT_CONTROL_CLICK)
+  end)
+end)
+
 ns.on("SUPER_TRACKING_CHANGED", function()
   C_Timer.After(0, function()
     local id = C_SuperTrack.GetSuperTrackedQuestID()
