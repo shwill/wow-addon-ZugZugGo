@@ -1,14 +1,22 @@
 # ZugZugGo
 
-## Unreleased
+## v1.5.0
 
-- With OpenMap the route on the world map was drawn under OpenMap's map art: faint when zoomed out, hidden when zoomed in. It is now drawn on top of it
-- With OpenMap and without TomTom, a Ctrl-click on OpenMap's map no longer gives two stops at the same place
-- OpenMap's menu has a switch for the route on the world map (section ZugZugGo); right-click opens ZugZugGo's options
-- With OpenMap MiniMap the route on the minimap no longer fades away with the game's terrain, and zoomed far out it runs across the whole painted map
-- A long route on the world map costs less while you zoom and pan: bends closer than 4 pixels are drawn as one stretch, and a pan alone draws nothing again
+New
+
+- Works with OpenMap: the route on the world map is drawn on top of OpenMap's stitched map at every zoom (it was faint when zoomed out and hidden when zoomed in). If you open the map during a fight, the route shows once the fight is over
+- OpenMap's menu has a switch "Route on the world map" in a section ZugZugGo; right-click opens ZugZugGo's options
+- With OpenMap MiniMap the route on the minimap stays visible over the painted map, also zoomed far out
+- While a long route is worked out, a spinning ring shows where the arrow is (in the middle of the screen with the arrow switched off), with a line from the goblin workshop under it
 - In the game's addon list ZugZugGo is filed under Map and shows its logo
-- While a route takes longer than a moment to work out, a spinning ring shows where the arrow is (in the middle of the screen with the arrow switched off), with a line from the goblin workshop under it
+
+Changed
+
+- A long route on the world map costs less while you zoom and pan the map
+
+Fixed
+
+- With OpenMap and without TomTom, a Ctrl-click on OpenMap's map gave two stops at the same place
 
 ## v1.4.0
 
