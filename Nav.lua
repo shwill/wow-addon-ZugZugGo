@@ -2,6 +2,7 @@ local _, ns = ...
 local L = ns.L
 
 local ARRIVE, PASS, OFF, EPS, LOOK, SHORE = 10, 25, 40, 0.6, 200, 80
+local DROPSOON = 60
 local NEAR, WAIT = 40, 10
 local SPOT, WORK = 18, 30
 local TAILS = 30
@@ -23,6 +24,9 @@ end
 
 local function simplify(pts, eps)
   local keep = { [1] = true, [#pts] = true }
+  for i = 2, #pts - 1 do
+    if pts[i].drop then keep[i], keep[i - 1] = true, true end
+  end
   local stack = { { 1, #pts } }
   while #stack > 0 do
     local a, b = unpack(table.remove(stack))
@@ -94,6 +98,20 @@ local function graphFor(px, py, cont, d)
   table.sort(names)
   if near then return near[1], near[2] end
   return nil, nil, table.concat(names, ", ")
+end
+
+function ns.dropAhead(px, py)
+  if not route then return end
+  local p, i = route.pts, route.i
+  local d = d2(px, py, p[i][1], p[i][2])
+  for k = i, math.min(#p, i + 4) do
+    if p[k].drop then
+      if k == i then return p[k].drop, 0 end
+      return p[k].drop, d - d2(p[k - 1][1], p[k - 1][2], p[k][1], p[k][2])
+    end
+    if k < #p then d = d + d2(p[k][1], p[k][2], p[k + 1][1], p[k + 1][2]) end
+    if d > DROPSOON then return end
+  end
 end
 
 function ns.remaining(px, py)

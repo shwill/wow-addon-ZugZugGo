@@ -251,6 +251,10 @@ local function register()
     L["The line of the route, its waypoints and their numbers on the world map."])
   Settings.CreateCheckbox(category, setting("click", bool, L["Ctrl-click on the minimap"], function() end),
     L["Ctrl-click a spot on the minimap (an ore vein, a herb) to be led there. An earlier destination stays and comes next."])
+  Settings.CreateCheckbox(category, setting("drops", bool, L["Ways down ledges"], function()
+    local r = ns.route()
+    if r then ns.plan(true, r.dest, true) end
+  end), L["Routes may lead down ledges and steep banks up to 12 yards high, where there is no way back up. The arrow says so before you get there."])
   Settings.RegisterAddOnCategory(category)
 end
 

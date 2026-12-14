@@ -12,6 +12,10 @@ ZugZugGo Route: 2504 yd on foot, 1 flight(s), 0 ride(s) by ship, zeppelin or tra
 ZugZugGo Take the flight to Freewind Post, Thousand Needles.
 ```
 
+## Down a ledge where it is shorter
+
+Where a ledge or a steep bank up to 12 yards high saves a detour, the route leads down it: off the hill straight to the road below instead of all the way round. A fall of that height does no damage. Such a step goes one way only, so the route never asks you to climb it. Before you reach it the arrow says so ("Down 10 yd in 30 yd"). Example: from the hilltop east of Sun Rock Retreat in Stonetalon down to the flight master, 756 yards instead of 1,193. If you would rather walk around, switch off "Ways down ledges" in the options.
+
 ## Waypoints one after another
 
 `/way` sets waypoints by coordinates, as players know it from quest guides. Several waypoints make a chain: ZugZugGo walks you to the first, then on to the next.
@@ -50,12 +54,13 @@ Zones with a way graph: every zone of Kalimdor and the Eastern Kingdoms with the
 | `/zug log` | trail logging on or off (default off; when on, the planned route and the way you walked are kept in the saved variables, for finding errors in the graph) |
 | `/zug cam` | arrow follows the camera (default) or your character |
 | `/zug from` | test start: route from the current pin instead of from you; set a second pin as the destination (`/zug from off` ends it) |
-| `/zug options` | the options: arrow on or off and its size, route on the minimap on or off, route on the world map on or off, Ctrl-click on the minimap on or off (also under Options > AddOns > ZugZugGo) |
+| `/zug options` | the options: arrow on or off and its size, route on the minimap on or off, route on the world map on or off, Ctrl-click on the minimap on or off, ways down ledges on or off (also under Options > AddOns > ZugZugGo) |
 | `/zug arrow` | put the arrow back to its place at the top (drag it to move it) |
 | `/zug debug` | positions, nearest graph node, route state |
 
 ## Caveats
 
+- Ways down ledges are worked out from the game's terrain and only a few have been walked in the game. Look before you step: a few yards beside the spot the ledge can be higher.
 - Nothing is shown inside dungeons and raids: the game gives addons no position there.
 - Waypoints in a zone without a way graph are not taken.
 - On foot across zone borders, by flight path, ship, zeppelin and (Alliance) the Deeprun Tram between Stormwind and Ironforge where that is faster, also to another continent (Zephras Isle included). Portals are not used.
