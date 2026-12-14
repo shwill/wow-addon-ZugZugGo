@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Planning that hangs or keeps being restarted is now recorded (position, destination, time per step, waiting jobs); `/zug debug` shows the last plans
 - Routes may lead down ledges and steep banks up to 12 yards high where that is shorter (one way: there is no path back up); the arrow says "Down 10 yd in 30 yd" before you get there. Switch: "Ways down ledges" in the options
 
 ## v1.5.0

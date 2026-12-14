@@ -13,6 +13,7 @@ local de = {
   ["Route stopped."] = "Route gestoppt.",
   ["Set a pin on the map first (Ctrl-click)."] = "Setz zuerst einen Pin auf der Karte (Strg-Klick).",
   ["Trail logging %s."] = "Spuraufzeichnung %s.",
+  ["Planning is stuck. Recorded; /reload saves the record."] = "Die Planung hängt. Aufgezeichnet; /reload sichert die Aufzeichnung.",
   ["on"] = "an",
   ["Test start set at the pin. Set another pin as the destination; /zug from off goes back to your position."] = "Teststart auf den Pin gesetzt. Setz jetzt einen zweiten Pin als Ziel; /zug from off nimmt wieder deine Position.",
   ["Test start removed, routes start at you again."] = "Teststart entfernt, Routen beginnen wieder bei dir.",

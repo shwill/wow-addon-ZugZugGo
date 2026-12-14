@@ -313,13 +313,16 @@ function ns.dijkstra(g, starts, want, limit)
 end
 
 local jobs = {}
+local info = setmetatable({}, { __mode = "k" })
 local runner = CreateFrame("Frame")
 runner:Hide()
 runner:SetScript("OnUpdate", function(self)
   local t0 = debugprofilestop()
   while jobs[1] and debugprofilestop() - t0 < 8 do
     local co = jobs[1]
+    local m, a = info[co], debugprofilestop()
     local ok, err = coroutine.resume(co)
+    m.n, m.ms = m.n + 1, m.ms + debugprofilestop() - a
     if not ok then
       table.remove(jobs, 1)
       geterrorhandler()(err)
@@ -330,9 +333,29 @@ runner:SetScript("OnUpdate", function(self)
   if not jobs[1] then self:Hide() end
 end)
 
-function ns.run(fn)
+function ns.run(fn, label)
   local co = coroutine.create(fn)
   jobs[#jobs + 1] = co
+  info[co] = { label = label or "job", at = GetTime(), n = 0, ms = 0 }
   runner:Show()
   return co
+end
+
+function ns.jobs()
+  local out = {}
+  for k, co in ipairs(jobs) do
+    local m = info[co]
+    out[k] = format("%s %s age %.1f s, %d resumes, %.0f ms", m.label, coroutine.status(co), GetTime() - m.at, m.n, m.ms)
+  end
+  out[#out + 1] = runner:IsShown() and "runner on" or "runner off"
+  return out
+end
+
+function ns.headJob()
+  return jobs[1] and info[jobs[1]]
+end
+
+function ns.jobStat()
+  local m = info[coroutine.running()]
+  if m then return m.n, floor(m.ms) end
 end

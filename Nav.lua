@@ -11,6 +11,62 @@ local sqrt = math.sqrt
 local route, ticker, trail
 local lastPlan, gen = 0, 0
 local lastErr
+local cur, starved, told, head = nil, 0, nil, nil
+
+local function jam(why)
+  local d = ns.db.debug
+  local s = { why = why, t = time(), fps = math.floor(GetFramerate()), jobs = ns.jobs(), starved = starved, gen = cur and cur.gen }
+  local px, py = ns.here()
+  s.x, s.y = px and math.floor(px), py and math.floor(py)
+  local r = route
+  if r then
+    s.ui, s.i, s.n, s.pending, s.leg = r.ui, r.i, #r.pts, r.pending, r.leg
+    s.mode = r.flying and "flying" or r.sailing and "sailing" or nil
+    s.left = px and r.pts[r.i] and math.floor(ns.remaining(px, py)) or nil
+  end
+  d.stalls[#d.stalls + 1] = s
+  while #d.stalls > 12 do table.remove(d.stalls, 1) end
+  if not told then
+    told = true
+    ns.print(L["Planning is stuck. Recorded; /reload saves the record."])
+  end
+end
+
+local function note(auto, dest, px, py)
+  local d = ns.db.debug or { plans = {}, stalls = {} }
+  ns.db.debug = d
+  if cur and not cur.out then
+    cur.out, cur.took = "superseded", GetTime() - cur.g
+    starved = starved + 1
+  else
+    starved = 0
+  end
+  cur = { t = time(), g = GetTime(), gen = gen + 1, auto = auto or nil, x = px and math.floor(px), y = py and math.floor(py),
+    dx = math.floor(dest[1]), dy = math.floor(dest[2]), dc = dest[3], dmap = dest.map, mini = dest.mini and true or nil }
+  d.plans[#d.plans + 1] = cur
+  while #d.plans > 40 do table.remove(d.plans, 1) end
+  if starved == 2 or starved > 2 and starved % 12 == 0 then jam("starved") end
+  return cur
+end
+
+local function close(rec, out, r)
+  if not rec or rec.out then return end
+  rec.out, rec.took = out, GetTime() - rec.g
+  rec.n, rec.ms = ns.jobStat()
+  if r then rec.yd, rec.pts, rec.ui = math.floor(r.total), #r.pts, r.ui end
+end
+
+C_Timer.NewTicker(2, function()
+  if cur and not cur.out and not cur.slow and GetTime() - cur.g > 8 then
+    cur.slow = true
+    jam("slow")
+  end
+  local m = ns.headJob()
+  if m and m ~= head and GetTime() - m.at > 10 and ns.db.debug then
+    head = m
+    jam("job")
+  end
+end)
 local stall = {}
 
 local function d2(ax, ay, bx, by) return sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) end
@@ -414,7 +470,7 @@ local function preview(r)
         ns.redraw()
       end
     end
-  end)
+  end, "preview")
 end
 
 local function trace(a, b)
@@ -475,7 +531,7 @@ function ns.chainLines()
       if not wantTails then return end
       if tails[todo[3]] then tails[todo[3]] = lines end
       ns.redraw()
-    end)
+    end, "tail")
   end
   return out
 end
@@ -490,6 +546,7 @@ local function begin(r, quiet)
   r.i, r.flat, r.px, r.py = 2, flatten(r.pts), r.pts[1][1], r.pts[1][2]
   route = r
   lastErr = nil
+  close(cur, "route", r)
   ns.char.dest = r.dest
   startTrail(r)
   if not quiet then
@@ -552,7 +609,7 @@ function ns.nextLeg()
     if trail then trail.plans[#trail.plans + 1] = r.flat end
     ns.redraw()
     ns.showArrow(not ns.char.origin)
-  end)
+  end, "leg " .. n)
 end
 
 function ns.landed()
@@ -573,7 +630,9 @@ end
 function ns.plan(quiet, dest, auto)
   lastPlan = GetTime()
   if not next(ns.graphs) then return end
+  local rec
   local function fail(text)
+    close(rec, text)
     if auto and text == lastErr then return end
     lastErr = text
     ns.print(text)
@@ -593,14 +652,17 @@ function ns.plan(quiet, dest, auto)
     if not quiet then ns.print(L["Set a pin on the map first (Ctrl-click)."]) end
     return
   end
+  rec = note(auto, dest, px, py)
   if not px then return fail(L["Your position is not known here."]) end
   local dx, dy = dest[1], dest[2]
   if cont == dest[3] and not ns.char.origin and d2(px, py, dx, dy) <= ARRIVE then
     endTrail("arrived")
+    close(rec, "arrived")
     return ns.arrived(dest)
   end
   local ui, raw, known, both = graphFor(px, py, cont, dest)
   local sk, dk = ns.keyAt(startMap(), px, py, cont), ns.keyAt(dest.map, dx, dy, dest[3])
+  rec.sk, rec.dk, rec.both = sk, dk, both
   if not ui then return fail(format(L["No way graph here. Known: %s."], known)) end
   if both and sk and dk then
     if sk ~= dk then both = false else ui, raw = sk, ns.graphs[sk] end
@@ -611,11 +673,13 @@ function ns.plan(quiet, dest, auto)
     ns.busy(function()
       if mine ~= gen then return end
       local pts, total = walk(ui, px, py, dx, dy)
+      rec.walk = GetTime() - rec.g
       if mine ~= gen then return end
       if not pts then return fail(total) end
       local cap = total / ns.speed() - 30
       if total > 1500 and ns.transitBound(px, py, dx, dy, raw.cont) < cap then
         local legs, sec, yd = ns.chain(ui, px, py, ui, dx, dy, cap * ns.speed())
+        rec.chain = GetTime() - rec.g
         if mine ~= gen then return end
         if legs and (legs.fly or legs.sail) and sec < cap then
           local leg = legs[1]
@@ -629,7 +693,7 @@ function ns.plan(quiet, dest, auto)
         end
       end
       begin({ ui = ui, g = raw, pts = pts, dest = dest, total = total }, quiet)
-    end)
+    end, "plan " .. mine)
     return
   end
   if not sk or not dk then
@@ -638,8 +702,10 @@ function ns.plan(quiet, dest, auto)
   ns.busy(function()
     if mine ~= gen then return end
     local legs, sec, yd = ns.chain(sk, px, py, dk, dx, dy)
+    rec.chain = GetTime() - rec.g
     if mine ~= gen then return end
     local key, one, len = direct(sk, dk, px, py, dx, dy)
+    rec.walk = GetTime() - rec.g
     if mine ~= gen then return end
     if one and (not legs or len / ns.speed() <= sec) then
       return begin({ ui = key, g = ns.graphs[key], pts = one, dest = dest, total = len }, quiet)
@@ -652,7 +718,7 @@ function ns.plan(quiet, dest, auto)
     if not pts then return fail(L["No way found on foot."]) end
     begin({ ui = leg.key, g = ns.graphs[leg.key], pts = pts, dest = dest, total = yd, walkYd = yd, sec = sec, legs = legs, leg = 1,
       after = leg.after, afterSec = leg.afterSec }, quiet)
-  end)
+  end, "plan " .. mine)
 end
 
 function ns.stop(silent, keep)
@@ -710,8 +776,16 @@ function ns.debug()
   ns.print("start map", tostring(sm), si and si.mapType or "-", si and si.parentMapID or "-", "key", tostring(px and ns.keyAt(sm, px, py, cont)),
     "dest map", tostring(dest and dest.map), "key", tostring(dest and ns.keyAt(dest.map, dest[1], dest[2], dest[3])))
   if route then ns.print("route", route.i, "/", #route.pts, ns.yards(ns.remaining(px, py))) end
+  for _, j in ipairs(ns.jobs()) do ns.print("job", j) end
+  local dbg = ns.db.debug
+  for k = math.max(1, dbg and #dbg.plans - 5 or 1), dbg and #dbg.plans or 0 do
+    local e = dbg.plans[k]
+    ns.print(format("plan %d %s %s -> %s%s%s", e.gen, date("%H:%M:%S", e.t), e.auto and "auto" or "asked", e.out or "running",
+      e.took and format(" %.1f s", e.took) or "", e.yd and " " .. e.yd .. " yd" or ""))
+  end
+  ns.print("stalls", dbg and #dbg.stalls or 0)
   for _, e in ipairs(ns.char.track or {}) do
-    ns.print(format("track %s quest %d%s%s%s", date("%H:%M:%S", e.at), e.id, e.click and " click" or "", e.done and " arrived " .. e.done or "",
+    ns.print(format("track %s quest %d%s%s%s", date("%H:%M:%S", e.at), e.id or 0, e.click and " click" or "", e.done and " arrived " .. e.done or "",
       e.stop and " in chain" or ""))
   end
   for _, e in ipairs(ns.char.log or {}) do

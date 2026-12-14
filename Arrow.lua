@@ -351,8 +351,8 @@ watch:SetScript("OnUpdate", function(self)
   spin:Show()
 end)
 
-function ns.busy(fn)
-  job, since = ns.run(fn), GetTime()
+function ns.busy(fn, label)
+  job, since = ns.run(fn, label), GetTime()
   watch:Show()
 end
 
