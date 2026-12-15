@@ -14,7 +14,7 @@ ZugZugGo Take the flight to Freewind Post, Thousand Needles.
 
 ## Down a ledge where it is shorter
 
-Where a ledge or a steep bank up to 12 yards high saves a detour, the route leads down it: off the hill straight to the road below instead of all the way round. A fall of that height does no damage. Such a step goes one way only, so the route never asks you to climb it. Before you reach it the arrow says so ("Down 10 yd in 30 yd"). Example: from the hilltop east of Sun Rock Retreat in Stonetalon down to the flight master, 756 yards instead of 1,193. If you would rather walk around, switch off "Ways down ledges" in the options.
+Where a ledge or a steep bank up to 12 yards high saves a detour, the route leads down it: off the hill straight to the road below instead of all the way round. A fall of that height does no damage. Such a step goes one way only, so the route never asks you to climb it. Before you reach it the arrow says so ("Down 10 yd in 30 yd"). Example: from the hilltop east of Sun Rock Retreat in Stonetalon down to the flight master, 756 yards instead of 1,193.
 
 ## Waypoints one after another
 
@@ -54,7 +54,7 @@ Zones with a way graph: every zone of Kalimdor and the Eastern Kingdoms with the
 | `/zug log` | trail logging on or off (default off; when on, the planned route and the way you walked are kept in the saved variables, for finding errors in the graph) |
 | `/zug cam` | arrow follows the camera (default) or your character |
 | `/zug from` | test start: route from the current pin instead of from you; set a second pin as the destination (`/zug from off` ends it) |
-| `/zug options` | the options: arrow on or off and its size, route on the minimap on or off, route on the world map on or off, Ctrl-click on the minimap on or off, ways down ledges on or off (also under Options > AddOns > ZugZugGo) |
+| `/zug options` | the options: arrow on or off and its size, route on the minimap on or off, route on the world map on or off, Ctrl-click on the minimap on or off (also under Options > AddOns > ZugZugGo) |
 | `/zug arrow` | put the arrow back to its place at the top (drag it to move it) |
 | `/zug debug` | positions, nearest graph node, route state, the last routes worked out |
 

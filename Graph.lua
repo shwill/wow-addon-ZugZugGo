@@ -64,10 +64,6 @@ function ns.drop(g, p)
   return tx, ty, tz, bx, by, bz, B[byte(D, p + 8)]
 end
 
-local function drops()
-  return not ns.db.opt or ns.db.opt.drops ~= false
-end
-
 function ns.danger(g)
   local lo = ZugZugGoLevels and ZugZugGoLevels[g.raw.ui]
   return lo and lo - UnitLevel("player") >= ABOVE or false
@@ -156,7 +152,6 @@ function ns.astar(g, s, t)
   local off, road = danger and DANGER or 1, danger and ROAD or 1
   local lead = road < 1 and road or 1
   local dist, prev, done, sw, via = { [s] = 0 }, {}, {}, {}, {}
-  local fall = drops()
   local hk, hv, hn = { 0 }, { s }, 1
   local function relax(u, v, nd, wet, how)
     local old = dist[v]
@@ -222,7 +217,7 @@ function ns.astar(g, s, t)
         end
       end
       for _, e in ipairs(g.x[u] or {}) do
-        if not done[e[1]] and (fall or not e[3]) then relax(u, e[1], du + e[2], nil, e[3]) end
+        if not done[e[1]] then relax(u, e[1], du + e[2], nil, e[3]) end
       end
       steps = steps + 1
       if steps % 1000 == 0 then yield() end
@@ -244,7 +239,6 @@ function ns.dijkstra(g, starts, want, limit)
   local left = 0
   for _ in pairs(want) do left = left + 1 end
   local dist, done, found, sw = {}, {}, {}, {}
-  local fall = drops()
   local hk, hv, hn = {}, {}, 0
   local function push(k, v)
     hn = hn + 1
@@ -300,7 +294,7 @@ function ns.dijkstra(g, starts, want, limit)
       end
       for _, e in ipairs(g.x[u] or {}) do
         local v, nd = e[1], du + e[2]
-        if not done[v] and (fall or not e[3]) and (not dist[v] or nd < dist[v]) then
+        if not done[v] and (not dist[v] or nd < dist[v]) then
           dist[v], sw[v] = nd, nil
           push(nd, v)
         end

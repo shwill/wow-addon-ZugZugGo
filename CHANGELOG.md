@@ -6,7 +6,6 @@ New
 
 - Ways down: where a ledge or a steep bank up to 12 yards high saves a detour, the route leads down it instead of all the way round. A fall of that height does no damage. Such a step goes one way only, so no route asks you to climb it
 - Before you reach such a step the arrow says so: "Down 10 yd in 30 yd"
-- Options: "Ways down ledges" switches this off if you would rather walk around
 
 Changed
 
