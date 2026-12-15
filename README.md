@@ -56,7 +56,7 @@ Zones with a way graph: every zone of Kalimdor and the Eastern Kingdoms with the
 | `/zug from` | test start: route from the current pin instead of from you; set a second pin as the destination (`/zug from off` ends it) |
 | `/zug options` | the options: arrow on or off and its size, route on the minimap on or off, route on the world map on or off, Ctrl-click on the minimap on or off, ways down ledges on or off (also under Options > AddOns > ZugZugGo) |
 | `/zug arrow` | put the arrow back to its place at the top (drag it to move it) |
-| `/zug debug` | positions, nearest graph node, route state |
+| `/zug debug` | positions, nearest graph node, route state, the last routes worked out |
 
 ## Caveats
 

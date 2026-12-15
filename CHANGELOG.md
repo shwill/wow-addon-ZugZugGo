@@ -1,9 +1,16 @@
 # ZugZugGo
 
-## Unreleased
+## v1.6.0
 
-- Planning that hangs or keeps being restarted is now recorded (position, destination, time per step, waiting jobs); `/zug debug` shows the last plans
-- Routes may lead down ledges and steep banks up to 12 yards high where that is shorter (one way: there is no path back up); the arrow says "Down 10 yd in 30 yd" before you get there. Switch: "Ways down ledges" in the options
+New
+
+- Ways down: where a ledge or a steep bank up to 12 yards high saves a detour, the route leads down it instead of all the way round. A fall of that height does no damage. Such a step goes one way only, so no route asks you to climb it
+- Before you reach such a step the arrow says so: "Down 10 yd in 30 yd"
+- Options: "Ways down ledges" switches this off if you would rather walk around
+
+Changed
+
+- If working out a route hangs or keeps starting over, ZugZugGo notes what it was doing and says so once in the chat; `/zug debug` shows the last routes it worked out
 
 ## v1.5.0
 
