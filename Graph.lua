@@ -45,8 +45,23 @@ function ns.graph(ui)
     table.insert(g.x[a], { b, w })
     table.insert(g.x[b], { a, w })
   end
+  local D = ZugZugGoDrops and ZugZugGoDrops[ui]
+  for p = 1, D and #D or 0, 27 do
+    local a = v3(D, p)
+    g.x[a] = g.x[a] or {}
+    table.insert(g.x[a], { v3(D, p + 3), B[byte(D, p + 6)] * 64 + B[byte(D, p + 7)], p })
+  end
+  g.D = D
   G[ui] = g
   return g
+end
+
+function ns.drop(g, p)
+  local D, o = g.D, g.o
+  local function at(q) return v3(D, q) / 4 - 64 + o[1], v3(D, q + 3) / 4 - 64 + o[2], v3(D, q + 6) / 4 - 64 + o[3] end
+  local tx, ty, tz = at(p + 9)
+  local bx, by, bz = at(p + 18)
+  return tx, ty, tz, bx, by, bz, B[byte(D, p + 8)]
 end
 
 function ns.danger(g)
@@ -70,10 +85,12 @@ function ns.group(g, i)
     g.j = j
     for a, list in pairs(g.x) do
       for _, e in ipairs(list) do
-        local pa, pb = ns.part(g, a), ns.part(g, e[1])
-        while j[pa] do pa = j[pa] end
-        while j[pb] do pb = j[pb] end
-        if pa ~= pb then j[pb] = pa end
+        if not e[3] then
+          local pa, pb = ns.part(g, a), ns.part(g, e[1])
+          while j[pa] do pa = j[pa] end
+          while j[pb] do pb = j[pb] end
+          if pa ~= pb then j[pb] = pa end
+        end
       end
     end
   end
@@ -134,13 +151,13 @@ function ns.astar(g, s, t)
   local danger = ns.danger(g)
   local off, road = danger and DANGER or 1, danger and ROAD or 1
   local lead = road < 1 and road or 1
-  local dist, prev, done, sw = { [s] = 0 }, {}, {}, {}
+  local dist, prev, done, sw, via = { [s] = 0 }, {}, {}, {}, {}
   local hk, hv, hn = { 0 }, { s }, 1
-  local function relax(u, v, nd, wet)
+  local function relax(u, v, nd, wet, how)
     local old = dist[v]
     if not old or nd < old then
       local vx, vy = at(v)
-      dist[v], prev[v], sw[v] = nd, u, wet
+      dist[v], prev[v], sw[v], via[v] = nd, u, wet, how
       hn = hn + 1
       hk[hn], hv[hn] = nd + sqrt((vx - tx) ^ 2 + (vy - ty) ^ 2) * lead, v
       local c = hn
@@ -174,6 +191,11 @@ function ns.astar(g, s, t)
         while v do
           local x, y, z = at(v)
           table.insert(path, 1, { x, y, z })
+          if via[v] then
+            local rx, ry, rz, bx, by, bz, h = ns.drop(g, via[v])
+            table.insert(path, 1, { bx, by, bz, drop = h })
+            table.insert(path, 1, { rx, ry, rz })
+          end
           v = prev[v]
         end
         return path, dist[t]
@@ -195,7 +217,7 @@ function ns.astar(g, s, t)
         end
       end
       for _, e in ipairs(g.x[u] or {}) do
-        if not done[e[1]] then relax(u, e[1], du + e[2]) end
+        if not done[e[1]] then relax(u, e[1], du + e[2], nil, e[3]) end
       end
       steps = steps + 1
       if steps % 1000 == 0 then yield() end
@@ -285,13 +307,16 @@ function ns.dijkstra(g, starts, want, limit)
 end
 
 local jobs = {}
+local info = setmetatable({}, { __mode = "k" })
 local runner = CreateFrame("Frame")
 runner:Hide()
 runner:SetScript("OnUpdate", function(self)
   local t0 = debugprofilestop()
   while jobs[1] and debugprofilestop() - t0 < 8 do
     local co = jobs[1]
+    local m, a = info[co], debugprofilestop()
     local ok, err = coroutine.resume(co)
+    m.n, m.ms = m.n + 1, m.ms + debugprofilestop() - a
     if not ok then
       table.remove(jobs, 1)
       geterrorhandler()(err)
@@ -302,9 +327,29 @@ runner:SetScript("OnUpdate", function(self)
   if not jobs[1] then self:Hide() end
 end)
 
-function ns.run(fn)
+function ns.run(fn, label)
   local co = coroutine.create(fn)
   jobs[#jobs + 1] = co
+  info[co] = { label = label or "job", at = GetTime(), n = 0, ms = 0 }
   runner:Show()
   return co
+end
+
+function ns.jobs()
+  local out = {}
+  for k, co in ipairs(jobs) do
+    local m = info[co]
+    out[k] = format("%s %s age %.1f s, %d resumes, %.0f ms", m.label, coroutine.status(co), GetTime() - m.at, m.n, m.ms)
+  end
+  out[#out + 1] = runner:IsShown() and "runner on" or "runner off"
+  return out
+end
+
+function ns.headJob()
+  return jobs[1] and info[jobs[1]]
+end
+
+function ns.jobStat()
+  local m = info[coroutine.running()]
+  if m then return m.n, floor(m.ms) end
 end

@@ -268,6 +268,8 @@ local function build()
     dist:SetText(ns.yards(left))
     local st = ns.stops()
     local head = st[1] and (st[1].title or #st > 1) and ns.stopLabel(st[1]) .. (#st > 1 and format(" (+%d)", #st - 1) or "") .. "  ·  " or ""
+    local h, far = ns.dropAhead(px, py)
+    if h then head = format(far > 3 and L["Down %d yd in %s"] or L["Down %d yd here"], math.max(h, 1), ns.yards(far)) .. "  ·  " end
     info:SetText(head .. ns.clock(left / pace() + (r.afterSec or 0)))
   end)
   f:Hide()
@@ -349,8 +351,8 @@ watch:SetScript("OnUpdate", function(self)
   spin:Show()
 end)
 
-function ns.busy(fn)
-  job, since = ns.run(fn), GetTime()
+function ns.busy(fn, label)
+  job, since = ns.run(fn, label), GetTime()
   watch:Show()
 end
 

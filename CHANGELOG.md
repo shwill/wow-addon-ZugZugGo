@@ -1,5 +1,16 @@
 # ZugZugGo
 
+## v1.6.0
+
+New
+
+- Ways down: where a ledge or a steep bank up to 12 yards high saves a detour, the route leads down it instead of all the way round. A fall of that height does no damage. Such a step goes one way only, so no route asks you to climb it
+- Before you reach such a step the arrow says so: "Down 10 yd in 30 yd"
+
+Changed
+
+- If working out a route hangs or keeps starting over, ZugZugGo notes what it was doing and says so once in the chat; `/zug debug` shows the last routes it worked out
+
 ## v1.5.0
 
 New
