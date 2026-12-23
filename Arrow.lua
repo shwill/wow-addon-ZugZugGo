@@ -354,6 +354,7 @@ end)
 function ns.busy(fn, label)
   job, since = ns.run(fn, label), GetTime()
   watch:Show()
+  return job
 end
 
 function ns.showArrow(on)
