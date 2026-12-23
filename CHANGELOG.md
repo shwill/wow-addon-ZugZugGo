@@ -1,5 +1,12 @@
 # ZugZugGo
 
+## Unreleased
+
+Fixed
+
+- A long route that took more than five seconds to work out started over again and again while you moved off the old route, so the arrow never got a new one. It now finishes, and starts at the place you have reached by then
+- "Planning is stuck" no longer shows after a route was simply stopped or just took a little longer
+
 ## v1.6.0
 
 New

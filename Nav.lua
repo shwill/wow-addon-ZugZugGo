@@ -4,6 +4,7 @@ local L = ns.L
 local ARRIVE, PASS, OFF, EPS, LOOK, SHORE = 10, 25, 40, 0.6, 200, 80
 local DROPSOON = 60
 local NEAR, WAIT = 40, 10
+local SLOW = 20
 local SPOT, WORK = 18, 30
 local TAILS = 30
 local AIM, BEAM, NEAREST, FOOT = 60, 4, 6, 40
@@ -11,6 +12,7 @@ local sqrt = math.sqrt
 local route, ticker, trail
 local lastPlan, gen = 0, 0
 local lastErr
+local work, workGen
 local cur, starved, told, head = nil, 0, nil, nil
 
 local function jam(why)
@@ -57,12 +59,12 @@ local function close(rec, out, r)
 end
 
 C_Timer.NewTicker(2, function()
-  if cur and not cur.out and not cur.slow and GetTime() - cur.g > 8 then
+  if cur and not cur.out and not cur.slow and GetTime() - cur.g > SLOW then
     cur.slow = true
     jam("slow")
   end
   local m = ns.headJob()
-  if m and m ~= head and GetTime() - m.at > 10 and ns.db.debug then
+  if m and m ~= head and GetTime() - m.at > SLOW and ns.db.debug then
     head = m
     jam("job")
   end
@@ -70,6 +72,11 @@ end)
 local stall = {}
 
 local function d2(ax, ay, bx, by) return sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) end
+
+local function due()
+  if work and workGen == gen and coroutine.status(work) ~= "dead" then return end
+  return GetTime() - lastPlan > 5
+end
 
 local function segDist(px, py, ax, ay, bx, by)
   local dx, dy = bx - ax, by - ay
@@ -253,7 +260,7 @@ local function tick()
       ns.stop(true, true)
       return ns.plan(true, d, true)
     end
-    if not (c == sv.c and d2(x, y, sv.x, sv.y) < 150) and ns.offCourse(sv.id, x, y, c) > 60 and GetTime() - lastPlan > 5 then
+    if not (c == sv.c and d2(x, y, sv.x, sv.y) < 150) and ns.offCourse(sv.id, x, y, c) > 60 and due() then
       ns.plan(true, route.dest, true)
     end
     return
@@ -269,7 +276,7 @@ local function tick()
   end
   if route.flying then
     local f = route.flying
-    if not UnitOnTaxi("player") and d2(px, py, f.x, f.y) > 150 and GetTime() - lastPlan > 5 then
+    if not UnitOnTaxi("player") and d2(px, py, f.x, f.y) > 150 and due() then
       ns.plan(true, route.dest, true)
     end
     return
@@ -305,7 +312,7 @@ local function tick()
     route.di, route.dx, route.dy = i, px, py
     ns.redraw()
   end
-  if not UnitOnTaxi("player") and segDist(px, py, p[i - 1][1], p[i - 1][2], p[i][1], p[i][2]) > OFF and GetTime() - lastPlan > 5 then
+  if not UnitOnTaxi("player") and segDist(px, py, p[i - 1][1], p[i - 1][2], p[i][1], p[i][2]) > OFF and due() then
     local key = IsSwimming() and (ns.keyAt(C_Map.GetBestMapForUnit("player"), px, py, route.g.cont) or route.ui)
     if key and #ns.near(ns.graph(key), px, py, SHORE) == 0 then
       lastPlan = GetTime()
@@ -403,6 +410,16 @@ local function walk(ui, px, py, dx, dy, tnode, snode)
   local total = 0
   for k = 2, #pts do total = total + d2(pts[k][1], pts[k][2], pts[k - 1][1], pts[k - 1][2]) end
   return pts, total
+end
+
+local function walkOn(ui, px, py, cont, tx, ty, tnode, pts, total)
+  local x, y, c = ns.here()
+  if x and c == cont and d2(x, y, px, py) > ARRIVE then
+    local p, t = walk(ui, x, y, tx, ty, tnode)
+    if p then return p, t end
+  end
+  if pts then return pts, total end
+  return walk(ui, px, py, tx, ty, tnode)
 end
 
 local function gap(k, x, y)
@@ -545,7 +562,7 @@ end
 local function begin(r, quiet)
   r.i, r.flat, r.px, r.py = 2, flatten(r.pts), r.pts[1][1], r.pts[1][2]
   route = r
-  lastErr = nil
+  lastErr, lastPlan = nil, GetTime()
   close(cur, "route", r)
   ns.char.dest = r.dest
   startTrail(r)
@@ -669,8 +686,9 @@ function ns.plan(quiet, dest, auto)
   end
   gen = gen + 1
   local mine = gen
+  workGen = mine
   if both then
-    ns.busy(function()
+    work = ns.busy(function()
       if mine ~= gen then return end
       local pts, total = walk(ui, px, py, dx, dy)
       rec.walk = GetTime() - rec.g
@@ -684,7 +702,7 @@ function ns.plan(quiet, dest, auto)
         if legs and (legs.fly or legs.sail) and sec < cap then
           local leg = legs[1]
           local tx, ty, tnode = ns.legTarget(leg, dest)
-          local first = walk(leg.key, px, py, tx, ty, tnode)
+          local first = walkOn(leg.key, px, py, cont, tx, ty, tnode)
           if mine ~= gen then return end
           if first then
             return begin({ ui = leg.key, g = ns.graphs[leg.key], pts = first, dest = dest, total = yd, walkYd = yd, sec = sec, legs = legs,
@@ -692,6 +710,8 @@ function ns.plan(quiet, dest, auto)
           end
         end
       end
+      pts, total = walkOn(ui, px, py, cont, dx, dy, nil, pts, total)
+      if mine ~= gen then return end
       begin({ ui = ui, g = raw, pts = pts, dest = dest, total = total }, quiet)
     end, "plan " .. mine)
     return
@@ -699,7 +719,7 @@ function ns.plan(quiet, dest, auto)
   if not sk or not dk then
     return fail(format(L["Pin is outside the way graph of %s."], GetLocale() == "deDE" and raw.nameDE or raw.name))
   end
-  ns.busy(function()
+  work = ns.busy(function()
     if mine ~= gen then return end
     local legs, sec, yd = ns.chain(sk, px, py, dk, dx, dy)
     rec.chain = GetTime() - rec.g
@@ -708,12 +728,14 @@ function ns.plan(quiet, dest, auto)
     rec.walk = GetTime() - rec.g
     if mine ~= gen then return end
     if one and (not legs or len / ns.speed() <= sec) then
+      one, len = walkOn(key, px, py, cont, dx, dy, nil, one, len)
+      if mine ~= gen then return end
       return begin({ ui = key, g = ns.graphs[key], pts = one, dest = dest, total = len }, quiet)
     end
     if not legs then return fail(L["No way found on foot."]) end
     local leg = legs[1]
     local tx, ty, tnode = ns.legTarget(leg, dest)
-    local pts = walk(leg.key, px, py, tx, ty, tnode)
+    local pts = walkOn(leg.key, px, py, cont, tx, ty, tnode)
     if mine ~= gen then return end
     if not pts then return fail(L["No way found on foot."]) end
     begin({ ui = leg.key, g = ns.graphs[leg.key], pts = pts, dest = dest, total = yd, walkYd = yd, sec = sec, legs = legs, leg = 1,
@@ -731,6 +753,7 @@ function ns.stop(silent, keep)
     ns.dropPin()
   end
   gen = gen + 1
+  close(cur, "stopped")
   route = nil
   ns.char.dest = nil
   if ticker then ticker:Cancel() ticker = nil end
